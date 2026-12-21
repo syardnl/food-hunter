@@ -9,3 +9,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 1.6 screen colours | | Phone | Pending | Map > "Theme preview" debug button |
 | 1.7 build | 2026-12-21 | `gradlew assembleDebug` | Pass | |
 | 1.7 tabs, Back, hidden bottom bar | | Phone | Pending | Use the debug buttons on Map |
+| 1.8 build | 2026-12-21 | `gradlew assembleDebug` | Pass | |
+| 1.8 cold start, rotation during splash | | API 24 emulator + phone | Pending | |

@@ -10,6 +10,7 @@ import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
+import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
@@ -36,9 +37,13 @@ public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
     private NavController navController;
+    private boolean firstScreenChosen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Hold the logo until SplashFragment has routed to Login or Map.
+        SplashScreen.installSplashScreen(this)
+                .setKeepOnScreenCondition(() -> !firstScreenChosen);
         super.onCreate(savedInstanceState);
         enableLightEdgeToEdge();
         binding = ActivityMainBinding.inflate(getLayoutInflater());
@@ -75,6 +80,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void onDestinationChanged(@NonNull NavDestination destination) {
+        firstScreenChosen = destination.getId() != R.id.splashFragment;
+
         boolean showBottomNav = !DESTINATIONS_WITHOUT_BOTTOM_NAV.contains(destination.getId());
         binding.bottomNav.setVisibility(showBottomNav ? View.VISIBLE : View.GONE);
         ViewCompat.requestApplyInsets(binding.main);

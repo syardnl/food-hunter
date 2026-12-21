@@ -33,6 +33,10 @@
     <string name="tab_me">Me</string>
     <string name="tab_me_description">Your profile</string>
 
+    <!-- Temporary session buttons, debug builds only -->
+    <string name="debug_continue_as_guest">Debug: continue as guest</string>
+    <string name="debug_clear_guest">Debug: clear guest flag and go to Login</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>
