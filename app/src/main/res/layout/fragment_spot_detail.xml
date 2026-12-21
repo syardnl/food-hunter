@@ -157,7 +157,7 @@
                 android:textColor="?attr/colorOnBackground"
                 tools:text="Food Hunter rating: ★ 4.5 (2)" />
 
-            <!-- Its text stays dark while it is disabled, because it then says when to return. -->
+            <!-- Its text stays readable while it is disabled, because it then says when to return. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/check_in_button"
                 android:layout_width="match_parent"
@@ -165,7 +165,7 @@
                 android:layout_marginTop="@dimen/spacing_16"
                 android:minHeight="@dimen/touch_target_min"
                 android:text="@string/check_in_eligible"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="@color/button_check_in_content" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/check_in_progress"
