@@ -56,16 +56,16 @@ public class PetFragment extends Fragment {
             return; // Guests are asked to sign in before they get here.
         }
         binding.form.setVisibility(View.GONE);
-        binding.progress.setVisibility(View.VISIBLE);
         profiles.getProfile().observe(getViewLifecycleOwner(), this::render);
         profiles.getProblem().observe(getViewLifecycleOwner(), problem -> {
-            if (problem != null) {
-                binding.progress.setVisibility(View.GONE);
-                Snackbar.make(binding.getRoot(), ErrorText.of(problem),
-                                Snackbar.LENGTH_INDEFINITE)
-                        .setAction(R.string.action_retry, v -> profiles.observe(uid)).show();
-            }
+            int shown = problem == null ? View.GONE : View.VISIBLE;
+            binding.message.setVisibility(shown);
+            binding.retryButton.setVisibility(shown);
+            binding.message.setText(ErrorText.of(problem));
+            binding.progress.setVisibility(problem == null
+                    && profiles.getProfile().getValue() == null ? View.VISIBLE : View.GONE);
         });
+        binding.retryButton.setOnClickListener(v -> profiles.observe(uid));
         profiles.observe(uid);
         actions = new ViewModelProvider(this).get(PetViewModel.class);
         binding.snackButton.setOnClickListener(v -> actions.snack(uid));

@@ -29,7 +29,8 @@ public class LeaderboardRepository {
      */
     @NonNull
     public Task<List<LeaderboardEntry>> loadTop(@NonNull String periodKey) {
-        return entries(periodKey).orderBy("points", Query.Direction.DESCENDING).limit(TOP).get()
+        return Confirmed.orOffline(entries(periodKey)
+                .orderBy("points", Query.Direction.DESCENDING).limit(TOP).get())
                 .continueWith(task -> {
                     List<LeaderboardEntry> entries = new ArrayList<>();
                     for (DocumentSnapshot document : task.getResult()) {

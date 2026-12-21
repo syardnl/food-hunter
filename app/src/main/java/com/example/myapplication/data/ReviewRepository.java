@@ -53,7 +53,8 @@ public class ReviewRepository {
      */
     @NonNull
     public Task<List<ReviewItem>> loadReviews(@NonNull String spotKey) {
-        return meta(spotKey).collection("reviews").whereEqualTo("status", STATUS_PUBLISHED).get()
+        return Confirmed.orOffline(meta(spotKey).collection("reviews")
+                .whereEqualTo("status", STATUS_PUBLISHED).get())
                 .onSuccessTask(documents -> {
                     List<Review> reviews = documents.toObjects(Review.class);
                     Collections.sort(reviews, NEWEST_FIRST);

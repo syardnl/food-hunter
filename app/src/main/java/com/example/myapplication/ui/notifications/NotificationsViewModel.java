@@ -60,8 +60,10 @@ public class NotificationsViewModel extends ViewModel {
         }
         stop();
         historyProblem.setValue(null);
-        listener = repository.observeNotifications(uid, history::setValue,
-                historyProblem::setValue);
+        listener = repository.observeNotifications(uid, items -> {
+            historyProblem.setValue(null); // The connection may be back.
+            history.setValue(items);
+        }, historyProblem::setValue);
     }
 
     public void markRead(@NonNull String uid, @NonNull NotificationItem item) {

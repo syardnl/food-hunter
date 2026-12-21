@@ -56,7 +56,12 @@ public class ProfileFragment extends Fragment {
             viewModel.getProblem().observe(getViewLifecycleOwner(), problem -> {
                 binding.problem.setVisibility(problem == null ? View.GONE : View.VISIBLE);
                 binding.problem.setText(ErrorText.of(problem));
+                binding.retryButton.setVisibility(problem == null ? View.GONE : View.VISIBLE);
+                binding.progress.setVisibility(problem == null
+                        && viewModel.getProfile().getValue() == null
+                        ? View.VISIBLE : View.GONE);
             });
+            binding.retryButton.setOnClickListener(v -> viewModel.observe(user.getUid()));
             viewModel.observe(user.getUid());
         }
         opens(binding.petCard, R.id.petFragment);
@@ -97,6 +102,7 @@ public class ProfileFragment extends Fragment {
         int points = profile.getTotalPoints();
         int streak = StreakCalculator.displayStreak(profile.getLastActiveLocalDate(),
                 profile.getCurrentStreak(), PeriodKeys.localDate(System.currentTimeMillis()));
+        binding.progress.setVisibility(View.GONE);
         binding.stats.setVisibility(View.VISIBLE);
         binding.points.setText(getString(R.string.profile_points, points));
         binding.rank.setText(getString(R.string.profile_rank,

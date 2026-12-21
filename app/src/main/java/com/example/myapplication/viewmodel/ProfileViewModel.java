@@ -40,7 +40,10 @@ public class ProfileViewModel extends ViewModel {
         }
         stop();
         problem.setValue(null);
-        listener = repository.observeProfile(uid, profile::setValue, problem::setValue);
+        listener = repository.observeProfile(uid, newProfile -> {
+            problem.setValue(null); // The connection may be back.
+            profile.setValue(newProfile);
+        }, problem::setValue);
     }
 
     /** Null at first, false while logging out, true when it is done. */

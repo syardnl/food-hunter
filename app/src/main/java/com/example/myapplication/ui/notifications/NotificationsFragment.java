@@ -84,16 +84,16 @@ public class NotificationsFragment extends Fragment {
         });
         binding.settingsButton.setOnClickListener(
                 v -> NotificationPermission.openSettings(requireContext()));
-        binding.progress.setVisibility(View.VISIBLE);
         profiles.getProfile().observe(getViewLifecycleOwner(), profile -> render());
         profiles.getProblem().observe(getViewLifecycleOwner(), problem -> {
-            if (problem != null) {
-                binding.progress.setVisibility(View.GONE);
-                Snackbar.make(binding.getRoot(), ErrorText.of(problem),
-                                Snackbar.LENGTH_INDEFINITE)
-                        .setAction(R.string.action_retry, v -> profiles.observe(uid)).show();
-            }
+            int shown = problem == null ? View.GONE : View.VISIBLE;
+            binding.message.setVisibility(shown);
+            binding.retryButton.setVisibility(shown);
+            binding.message.setText(ErrorText.of(problem));
+            binding.progress.setVisibility(problem == null
+                    && profiles.getProfile().getValue() == null ? View.VISIBLE : View.GONE);
         });
+        binding.retryButton.setOnClickListener(v -> profiles.observe(uid));
         viewModel.getSaveProblem().observe(getViewLifecycleOwner(), problem -> {
             if (problem != null) {
                 viewModel.saveProblemShown();

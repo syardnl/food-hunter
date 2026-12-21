@@ -199,3 +199,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 19.6 phone B reviews a spot of phone A: A is told while the app is open, or at the next opening; own reviews and the switched-off alert stay silent (T18, without a server) | | Phone | Pending | |
 | 20.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 140 unit tests |
 | 20.1 every screen looks consistent side by side | | Phone | Pending | |
+| 20.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 141 unit tests |
+| 20.2 airplane mode: History, Leaderboard, Favourites, Notifications, Profile and Si Nasi say that there is no internet instead of being empty, and Retry works | | Phone | Pending | |

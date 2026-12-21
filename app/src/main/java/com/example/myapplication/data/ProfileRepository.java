@@ -76,7 +76,9 @@ public class ProfileRepository {
                     if (profile != null) {
                         onProfile.accept(profile);
                     } else {
-                        onProblem.accept(problem != null ? problem : noProfile());
+                        onProblem.accept(problem != null ? problem
+                                : document.getMetadata().isFromCache() ? Confirmed.offline()
+                                : noProfile());
                     }
                 });
     }

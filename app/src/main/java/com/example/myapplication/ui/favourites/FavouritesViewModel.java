@@ -88,6 +88,7 @@ public class FavouritesViewModel extends AndroidViewModel {
         uid = newUid;
         problem.setValue(null);
         listener = favourites.observeFavourites(newUid, newKeys -> {
+            problem.setValue(null); // The connection may be back.
             keys = newKeys;
             for (String key : newKeys) {
                 if (!loaded.containsKey(key)) {
