@@ -289,6 +289,10 @@
     <string name="review_photo">Photo by %1$s</string>
     <string name="review_unknown_author">Former user</string>
 
+    <!-- Favourites -->
+    <string name="favourite_added">Saved to favourites</string>
+    <string name="favourite_removed">Removed from favourites</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

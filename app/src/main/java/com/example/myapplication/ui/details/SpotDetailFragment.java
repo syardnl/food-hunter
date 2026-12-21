@@ -34,6 +34,7 @@ import com.example.myapplication.ui.add.AddSpotFragment;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.util.Directions;
+import com.example.myapplication.util.SpotKeys;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.Outcome;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -91,7 +92,14 @@ public class SpotDetailFragment extends Fragment {
         });
         viewModel.getReviews().observe(getViewLifecycleOwner(), this::showReviews);
         viewModel.getDeletion().observe(getViewLifecycleOwner(), this::renderDeletion);
-        AccountGate.onReturn(this, R.id.spotDetailFragment, this::run);
+        setUpFavourite();
+        AccountGate.onReturn(this, R.id.spotDetailFragment, action -> {
+            if (action == PendingAction.FAVOURITE) {
+                setFavourite(true); // The guest asked to save it, so never remove it here.
+            } else {
+                run(action);
+            }
+        });
         binding.retryButton.setOnClickListener(v -> viewModel.load(spotKey()));
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
         viewModel.load(spotKey());
@@ -112,11 +120,44 @@ public class SpotDetailFragment extends Fragment {
 
     /** Runs right after the tap, or after a guest has signed in to do it. */
     private void run(@NonNull PendingAction action) {
-        if (action == PendingAction.WRITE_REVIEW) {
+        if (action == PendingAction.FAVOURITE) {
+            setFavourite(!Boolean.TRUE.equals(viewModel.getFavourite().getValue()));
+        } else if (action == PendingAction.WRITE_REVIEW) {
             NavHostFragment.findNavController(this).navigate(R.id.reviewFragment,
                     ReviewFragment.arguments(spotKey()));
         } else {
             showMessage(R.string.coming_later);
+        }
+    }
+
+    private void setUpFavourite() {
+        if (SpotKeys.parse(spotKey()) == null) {
+            return;
+        }
+        String uid = new AuthRepository(requireContext()).getUid();
+        viewModel.observeFavourite(spotKey(), uid);
+        viewModel.getFavourite().observe(getViewLifecycleOwner(), favourite -> {
+            // Guests can always tap it, which asks them to sign in.
+            binding.favouriteButton.setEnabled(uid == null || favourite != null);
+            boolean saved = Boolean.TRUE.equals(favourite);
+            binding.favouriteButton.setImageResource(
+                    saved ? R.drawable.ic_heart : R.drawable.ic_heart_outline);
+            binding.favouriteButton.setContentDescription(
+                    getString(saved ? R.string.favourite_remove : R.string.favourite_add));
+        });
+        viewModel.getFavouriteProblem().observe(getViewLifecycleOwner(), problem -> {
+            if (problem != null) {
+                showMessage(ErrorText.of(problem));
+                viewModel.favouriteProblemShown();
+            }
+        });
+    }
+
+    private void setFavourite(boolean save) {
+        String uid = new AuthRepository(requireContext()).getUid();
+        if (uid != null) {
+            viewModel.setFavourite(spotKey(), uid, save);
+            showMessage(save ? R.string.favourite_added : R.string.favourite_removed);
         }
     }
 

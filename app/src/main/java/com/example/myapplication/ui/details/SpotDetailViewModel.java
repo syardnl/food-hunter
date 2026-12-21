@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.myapplication.data.FavouriteRepository;
 import com.example.myapplication.data.ReviewRepository;
 import com.example.myapplication.data.SpotRepository;
 import com.example.myapplication.data.SpotUnavailableException;
@@ -15,6 +16,7 @@ import com.example.myapplication.model.ReviewItem;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.util.SpotKeys;
 import com.example.myapplication.viewmodel.Outcome;
+import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.Collections;
 import java.util.List;
@@ -59,6 +61,11 @@ public class SpotDetailViewModel extends AndroidViewModel {
     private final SpotRepository spots;
     private final ReviewRepository reviewRepository = new ReviewRepository();
     private final MutableLiveData<Reviews> reviews = new MutableLiveData<>();
+    private final FavouriteRepository favourites = new FavouriteRepository();
+    private final MutableLiveData<Boolean> favourite = new MutableLiveData<>();
+    private final MutableLiveData<Exception> favouriteProblem = new MutableLiveData<>();
+    @Nullable
+    private ListenerRegistration favouriteListener;
     private final MutableLiveData<Outcome> deletion = new MutableLiveData<>();
     private final MutableLiveData<State> state =
             new MutableLiveData<>(new State(false, null, null));
@@ -71,6 +78,49 @@ public class SpotDetailViewModel extends AndroidViewModel {
     @NonNull
     public LiveData<State> getState() {
         return state;
+    }
+
+    /** Null until it is known, and for guests. */
+    @NonNull
+    public LiveData<Boolean> getFavourite() {
+        return favourite;
+    }
+
+    /** Set when a favourite could not be saved or removed. */
+    @NonNull
+    public LiveData<Exception> getFavouriteProblem() {
+        return favouriteProblem;
+    }
+
+    public void favouriteProblemShown() {
+        favouriteProblem.setValue(null);
+    }
+
+    /** Call it every time the screen is shown: a guest may have signed in meanwhile. */
+    public void observeFavourite(@NonNull String spotKey, @Nullable String uid) {
+        stopObservingFavourite();
+        favourite.setValue(null);
+        if (uid != null) {
+            favouriteListener =
+                    favourites.observeIsFavourite(uid, spotKey, favourite::setValue);
+        }
+    }
+
+    public void setFavourite(@NonNull String spotKey, @NonNull String uid, boolean save) {
+        (save ? favourites.addFavourite(uid, spotKey) : favourites.removeFavourite(uid, spotKey))
+                .addOnFailureListener(favouriteProblem::setValue);
+    }
+
+    private void stopObservingFavourite() {
+        if (favouriteListener != null) {
+            favouriteListener.remove();
+            favouriteListener = null;
+        }
+    }
+
+    @Override
+    protected void onCleared() {
+        stopObservingFavourite();
     }
 
     /** Null until the first answer. */
