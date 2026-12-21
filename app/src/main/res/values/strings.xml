@@ -334,6 +334,16 @@
     <string name="time_hours_minutes">%1$d h %2$d min</string>
     <string name="time_minutes">%1$d min</string>
 
+    <!-- Check-in problems -->
+    <string name="check_in_problem_title">Not checked in</string>
+    <string name="check_in_too_far">You\'re %1$s away. Move within 100 m.</string>
+    <string name="check_in_inaccurate">Your location is only accurate to %1$d m, and a check-in needs 50 m. Try outdoors or near a window.</string>
+    <string name="check_in_needs_precise">A check-in needs your precise location. Turn on precise location for Food Hunter.</string>
+    <string name="check_in_no_location">A check-in needs your location, to see that you are near the food spot.</string>
+
+    <!-- Check-in success -->
+    <string name="check_in_done">Checked in</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

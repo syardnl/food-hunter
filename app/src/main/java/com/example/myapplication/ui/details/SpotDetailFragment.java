@@ -1,7 +1,9 @@
 package com.example.myapplication.ui.details;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
 import android.view.LayoutInflater;
@@ -20,12 +22,14 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.data.Photo;
 import com.example.myapplication.data.PhotoRepository;
+import com.example.myapplication.data.RewardRepository;
 import com.example.myapplication.databinding.FragmentSpotDetailBinding;
 import com.example.myapplication.databinding.ItemReviewBinding;
 import com.example.myapplication.model.Review;
 import com.example.myapplication.model.ReviewItem;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
+import com.example.myapplication.service.LocationProvider;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.PhotoViews;
@@ -35,7 +39,9 @@ import com.example.myapplication.ui.add.AddSpotFragment;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.qr.QrShareDialog;
+import com.example.myapplication.util.CheckInRules;
 import com.example.myapplication.util.Directions;
+import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.SpotKeys;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.Outcome;
@@ -50,6 +56,9 @@ public class SpotDetailFragment extends Fragment {
     private static final String ARG_SPOT_KEY = "spotKey";
     private static final int REVIEWS_STEP = 10;
     private static final long BUTTON_UPDATE_MILLIS = 15_000;
+
+    private final PermissionHelper permission =
+            new PermissionHelper(this, this::onLocationAccess);
 
     private FragmentSpotDetailBinding binding;
     private final PhotoRepository photos = new PhotoRepository();
@@ -129,9 +138,88 @@ public class SpotDetailFragment extends Fragment {
         } else if (action == PendingAction.WRITE_REVIEW) {
             NavHostFragment.findNavController(this).navigate(R.id.reviewFragment,
                     ReviewFragment.arguments(spotKey()));
-        } else {
-            showMessage(R.string.coming_later);
+        } else if (action == PendingAction.CHECK_IN) {
+            startCheckIn();
         }
+    }
+
+    private void startCheckIn() {
+        if (PermissionHelper.currentAccess(requireContext())
+                == PermissionHelper.LocationAccess.PRECISE) {
+            checkIn();
+        } else {
+            permission.requestLocation();
+        }
+    }
+
+    private void onLocationAccess(@NonNull PermissionHelper.LocationAccess access) {
+        if (binding == null) {
+            return;
+        }
+        if (access == PermissionHelper.LocationAccess.PRECISE) {
+            checkIn();
+        } else {
+            showCheckInProblem(getString(access == PermissionHelper.LocationAccess.APPROXIMATE
+                    ? R.string.check_in_needs_precise : R.string.check_in_no_location),
+                    R.string.action_open_settings,
+                    () -> PermissionHelper.openAppSettings(requireContext()));
+        }
+    }
+
+    private void checkIn() {
+        String uid = new AuthRepository(requireContext()).getUid();
+        SpotItem spot = viewModel.getState().getValue().spot;
+        if (uid != null && spot != null) { // Null only while the spot is still loading.
+            checkIn.checkIn(uid, spot);
+        }
+    }
+
+    private void renderCheckIn(@NonNull CheckInViewModel.State state) {
+        showCheckInButton();
+        binding.checkInProgress.setVisibility(state.working ? View.VISIBLE : View.GONE);
+        if (state.problem != null) {
+            checkIn.shown();
+            explain(state.problem);
+        } else if (state.result != null) {
+            checkIn.shown();
+            showCheckedIn(state.result);
+        }
+    }
+
+    private void showCheckedIn(@NonNull RewardRepository.Result result) {
+        showMessage(R.string.check_in_done);
+    }
+
+    private void explain(@NonNull CheckInViewModel.Problem problem) {
+        if (problem.location == LocationProvider.Problem.LOCATION_OFF) {
+            showCheckInProblem(getString(R.string.location_off), R.string.action_turn_on_location,
+                    () -> startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)));
+        } else if (problem.position == CheckInRules.Answer.TOO_FAR) {
+            showCheckInProblem(getString(R.string.check_in_too_far,
+                    SpotText.distance(requireContext(), viewModel.getState().getValue().spot
+                            .withDistance(problem.distanceMetres))), 0, null);
+        } else if (problem.position == CheckInRules.Answer.TOO_INACCURATE) {
+            showCheckInProblem(getString(R.string.check_in_inaccurate,
+                    (int) Math.ceil(problem.accuracyMetres)), 0, null);
+        } else if (problem.saving != null) {
+            showCheckInProblem(getString(ErrorText.of(problem.saving)), 0, null);
+        } else {
+            showCheckInProblem(getString(R.string.location_no_fix), 0, null);
+        }
+    }
+
+    /** @param settingsLabel 0 if there is no setting that helps */
+    private void showCheckInProblem(String message, @StringRes int settingsLabel,
+            @Nullable Runnable openSettings) {
+        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.check_in_problem_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.action_retry, (d, which) -> startCheckIn())
+                .setNegativeButton(R.string.action_cancel, null);
+        if (openSettings != null) {
+            dialog.setNeutralButton(settingsLabel, (d, which) -> openSettings.run());
+        }
+        dialog.show();
     }
 
     private void setUpFavourite() {
@@ -164,13 +252,14 @@ public class SpotDetailFragment extends Fragment {
         checkIn = new ViewModelProvider(this).get(CheckInViewModel.class);
         checkIn.observeCooldown(spotKey(), new AuthRepository(requireContext()).getUid());
         checkIn.getAvailableAt().observe(getViewLifecycleOwner(), time -> showCheckInButton());
+        checkIn.getState().observe(getViewLifecycleOwner(), this::renderCheckIn);
     }
 
     /** Guests see the normal button, which asks them to sign in. */
     private void showCheckInButton() {
         long availableAt = checkIn.getAvailableAt().getValue();
         boolean waiting = System.currentTimeMillis() < availableAt;
-        binding.checkInButton.setEnabled(!waiting);
+        binding.checkInButton.setEnabled(!waiting && !checkIn.getState().getValue().working);
         binding.checkInButton.setText(waiting ? getString(R.string.check_in_cooldown,
                 TimeLeft.until(requireContext(), availableAt))
                 : getString(R.string.check_in_eligible));
