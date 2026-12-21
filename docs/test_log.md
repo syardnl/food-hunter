@@ -210,3 +210,11 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | Check in, leave Spot detail, wait more than 15 s: no crash | | Phone | Pending | Not yet tested after the fix. Before it, the app crashed about 15 s after a check-in |
 | Open a spot during its cooldown, go back, wait more than 15 s: no crash | | Phone | Pending | Not yet tested |
 | Press Back while the QR scanner is reading a code: no crash | | Phone | Pending | Not yet tested |
+| UI redesign on `feature/ui`, build + unit tests + lint | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest lintDebug` | Pass | 149 unit tests, lint 0 errors |
+| Check in button contrast | 2026-12-21 | Robolectric, computed from the inflated button | Pass | White on purple 5.6:1 when enabled; dark on pale grey 10.6:1 during the cooldown |
+| `feature/ui` merged into `main`, build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 149 unit tests |
+| Filters sheet in the new design | | Phone | Pending | |
+| Tapped map marker in the new design | | Phone | Pending | |
+| Spot owner menu in the new design | | Phone | Pending | |
+| Leaderboard in the new design | | Phone | Pending | |
+| Notifications in the new design | | Phone | Pending | |
