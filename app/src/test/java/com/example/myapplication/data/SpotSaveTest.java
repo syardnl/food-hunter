@@ -40,11 +40,4 @@ public class SpotSaveTest {
         assertFalse(PhotoChange.REMOVE.hasPhotoAfter(true));
         assertTrue(PhotoChange.replaceWith(new byte[1]).hasPhotoAfter(false));
     }
-
-    @Test
-    public void nothingIsAwardedYet() {
-        RewardRepository rewards = new RewardRepository();
-        assertEquals(0, rewards.rewardNewSpot("a").getResult().pointsAwarded);
-        assertEquals(0, rewards.processReview("community_a").getResult().pointsAwarded);
-    }
 }

@@ -46,7 +46,8 @@ public class ReviewViewModel extends ViewModel {
     private final MutableLiveData<Outcome> outcome = new MutableLiveData<>();
     private boolean loading;
     private boolean deleting;
-    private int pointsAwarded;
+    @Nullable
+    private RewardRepository.Result reward;
 
     public ReviewViewModel(@NonNull SavedStateHandle saved) {
         this.saved = saved;
@@ -64,8 +65,10 @@ public class ReviewViewModel extends ViewModel {
         return outcome;
     }
 
-    public int getPointsAwarded() {
-        return pointsAwarded;
+    /** Null if the points could not be added. */
+    @Nullable
+    public RewardRepository.Result getReward() {
+        return reward;
     }
 
     public void problemShown() {
@@ -100,7 +103,7 @@ public class ReviewViewModel extends ViewModel {
         if (outcome.getValue() == null) {
             deleting = false;
             run(reviews.saveReview(spotKey, uid, rating, comment, photo.getChange())
-                    .onSuccessTask(ignored -> reward(spotKey)));
+                    .onSuccessTask(ignored -> reward(uid, spotKey)));
         }
     }
 
@@ -118,9 +121,9 @@ public class ReviewViewModel extends ViewModel {
     }
 
     /** The review is saved by now, so a failed reward is not a failed submission. */
-    private Task<Void> reward(String spotKey) {
-        return rewards.processReview(spotKey).continueWith(task -> {
-            pointsAwarded = task.isSuccessful() ? task.getResult().pointsAwarded : 0;
+    private Task<Void> reward(String uid, String spotKey) {
+        return rewards.processReview(uid, spotKey).continueWith(task -> {
+            reward = task.isSuccessful() ? task.getResult() : null;
             return null;
         });
     }

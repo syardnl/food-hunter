@@ -87,6 +87,7 @@ final class ModelSamples {
         profile.setMonthlyPoints(60);
         profile.setLastActiveLocalDate("2026-12-21");
         profile.setCurrentStreak(3);
+        profile.setLastEventId("event1");
         profile.setPet(pet);
         profile.setPreferences(preferences);
         return profile;
@@ -95,6 +96,7 @@ final class ModelSamples {
     static CheckIn checkIn() {
         CheckIn checkIn = new CheckIn();
         checkIn.setSpotKey("community_spot1");
+        checkIn.setSpotName("Warung Mak Teh");
         checkIn.setEventAt(TIME);
         checkIn.setMethod("GPS");
         checkIn.setDistanceMetres(42.5);

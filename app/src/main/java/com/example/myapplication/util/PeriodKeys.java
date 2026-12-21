@@ -44,6 +44,17 @@ public final class PeriodKeys {
                 calendar.get(Calendar.MONTH) + 1);
     }
 
+    /** The start of the next Malaysian day, in epoch milliseconds. */
+    public static long nextMidnight(long epochMillis) {
+        Calendar calendar = malaysiaCalendar(epochMillis);
+        calendar.add(Calendar.DAY_OF_MONTH, 1);
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+        return calendar.getTimeInMillis();
+    }
+
     private static Calendar malaysiaCalendar(long epochMillis) {
         // Not Calendar.getInstance(): that can return a non-Gregorian calendar for some locales.
         Calendar calendar =

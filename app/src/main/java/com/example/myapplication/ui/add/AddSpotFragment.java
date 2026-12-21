@@ -24,6 +24,7 @@ import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.PhotoField;
+import com.example.myapplication.ui.RewardText;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.details.SpotDetailFragment;
@@ -252,9 +253,8 @@ public class AddSpotFragment extends Fragment {
             NavHostFragment.findNavController(this).popBackStack();
             return;
         }
-        String done = getString(R.string.spot_published);
-        showMessage(submission.pointsAwarded > 0
-                ? getString(R.string.points_awarded, done, submission.pointsAwarded) : done);
+        showMessage(RewardText.of(requireContext(), getString(R.string.spot_published),
+                submission.reward));
         NavHostFragment.findNavController(this).navigate(R.id.spotDetailFragment,
                 SpotDetailFragment.arguments(submission.savedKey),
                 new NavOptions.Builder().setPopUpTo(R.id.mapFragment, false).build());

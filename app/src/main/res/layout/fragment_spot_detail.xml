@@ -215,7 +215,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_8"
                 android:minHeight="@dimen/touch_target_min"
-                android:text="@string/action_check_in" />
+                android:text="@string/check_in_eligible" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/check_in_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/please_wait"
+                android:indeterminate="true"
+                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/share_qr_button"

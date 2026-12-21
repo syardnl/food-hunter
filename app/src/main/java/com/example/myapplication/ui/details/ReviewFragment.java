@@ -16,6 +16,7 @@ import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.databinding.FragmentReviewBinding;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.PhotoField;
+import com.example.myapplication.ui.RewardText;
 import com.example.myapplication.util.AccountInput;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.Outcome;
@@ -141,9 +142,8 @@ public class ReviewFragment extends Fragment {
         if (viewModel().isDeleting()) {
             return getString(R.string.review_deleted);
         }
-        String done = getString(R.string.review_saved);
-        int points = viewModel().getPointsAwarded();
-        return points > 0 ? getString(R.string.points_awarded, done, points) : done;
+        return RewardText.of(requireContext(), getString(R.string.review_saved),
+                viewModel().getReward());
     }
 
     /** Uses the activity's view, so the message stays when this screen closes. */

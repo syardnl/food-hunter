@@ -139,3 +139,44 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 12.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 111 unit tests |
 | 12.2 three spots including a Geoapify one, deleted spot, second user sees an empty list (T13) | | Phone | Pending | |
 | 9.1–12.2 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + all rules tests | Pass | 111 unit tests, 40 rules tests, lint 0 errors. No screen, camera or real Firestore write was tested on a phone |
+
+## feature/gamification
+
+| Test | Date | Device or tool | Result | Notes |
+|---|---|---|---|---|
+| 13.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 113 unit tests |
+| 13.1 a normal QR app reads the expected text, share sheet sends the image, points unchanged | | Phone | Pending | |
+| 13.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 113 unit tests |
+| 13.2 preview shows, permission denied is explained, camera and light stop when leaving | | Phone | Pending | |
+| 13.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 113 unit tests |
+| 13.3 two phones: same spot opens; payment, website and v2 codes rejected; deleted spot unavailable; points unchanged (T06, T07) | | Phone | Pending | |
+| 14.8 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 116 unit tests |
+| 14.8 after publishing the rules: a new spot gives +20 and a first review +5 on the real project | | Phone | Pending | |
+| 14.8 security rules | 2026-12-21 | Firestore emulator, `npm test` | Pass | 61 rules tests |
+| 15.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 117 unit tests |
+| 15.1 guest is asked to sign in, eligible user sees +10, after a check-in the time left counts down | | Phone | Pending | |
+| 15.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 120 unit tests |
+| 15.2 300 m away shows the distance without saving, location off or denied explains and offers Retry (T09) | | Phone | Pending | |
+| 15.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 120 unit tests |
+| 15.3 at a real spot: +10, total, streak, vibration, Firestore has event, cooldown, history and 3 leaderboard entries (T08) | | Phone | Pending | |
+| 15.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 120 unit tests |
+| 15.4 two quick taps give one +10, two phones at the same moment give one +10 (T10) | | Phone | Pending | |
+| 15.5 independent cooldowns | 2026-12-21 | Firestore emulator, `rewards.test.js` | Pass | Same spot refused within 24 h, accepted after 24 h; other spots and other users accepted at once. No code needed |
+| 15.5 two real spots one after the other (T11) | | Phone | Pending | |
+| 16.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 120 unit tests |
+| 16.1 values update within seconds after a check-in; 99, 100 and 500 points show Hunter, Pro Hunter and Legend | | Phone | Pending | |
+| 16.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 121 unit tests |
+| 16.2 two check-ins show with correct Malaysian times | | Phone | Pending | |
+| 16.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 121 unit tests |
+| 16.3 podium 1 to 3, own row highlighted or pinned, tabs differ (T16) | | Phone | Pending | |
+| 16.3 security rules | 2026-12-21 | Firestore emulator, `npm test` | Pass | 62 rules tests |
+| 16.4 period boundaries | 2026-12-21 | `RewardPlanTest` + Firestore emulator, `reward-writes.test.js` | Pass | Sunday 23:50 and Monday 00:10 MYT: week 51 and week 52, both December. 1 January 2027 00:05 MYT: week 53 of 2026 and month 2027-01. The emulator clock cannot be set, so the test reads the time from a document |
+| 17.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 122 unit tests |
+| 17.1 all nine pictures look right and like one character | | Phone | Pending | |
+| 17.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 122 unit tests |
+| 17.2 stats fall over hours, hungry after 8 h, weak after 24 h, never below 0 | | Phone | Pending | |
+| 17.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 122 unit tests |
+| 17.3 snack +30 once a day, second shows time to midnight, second tap within an hour refused, points unchanged (T15) | | Phone | Pending | |
+| 17.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 123 unit tests |
+| 17.4 a reward from 95 to 105 points shows the message once and changes the picture | | Phone | Pending | |
+| 13.1–17.4 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + all rules tests | Pass | 123 unit tests, 62 rules tests, lint 0 errors. No screen, camera, GPS or real Firestore reward was tested on a phone |

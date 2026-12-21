@@ -1,9 +1,13 @@
 package com.example.myapplication.ui.details;
 
 import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,20 +24,32 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.data.Photo;
 import com.example.myapplication.data.PhotoRepository;
+import com.example.myapplication.data.RewardRepository;
+import com.example.myapplication.databinding.DialogCheckInBinding;
 import com.example.myapplication.databinding.FragmentSpotDetailBinding;
 import com.example.myapplication.databinding.ItemReviewBinding;
+import com.example.myapplication.model.PetMood;
+import com.example.myapplication.model.PetStage;
 import com.example.myapplication.model.Review;
 import com.example.myapplication.model.ReviewItem;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
+import com.example.myapplication.service.LocationProvider;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
+import com.example.myapplication.ui.PetText;
 import com.example.myapplication.ui.PhotoViews;
+import com.example.myapplication.ui.RewardText;
 import com.example.myapplication.ui.SpotText;
+import com.example.myapplication.ui.TimeLeft;
 import com.example.myapplication.ui.add.AddSpotFragment;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
+import com.example.myapplication.ui.qr.QrShareDialog;
+import com.example.myapplication.util.CheckInRules;
 import com.example.myapplication.util.Directions;
+import com.example.myapplication.util.PermissionHelper;
+import com.example.myapplication.util.RankRules;
 import com.example.myapplication.util.SpotKeys;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.Outcome;
@@ -47,6 +63,10 @@ public class SpotDetailFragment extends Fragment {
 
     private static final String ARG_SPOT_KEY = "spotKey";
     private static final int REVIEWS_STEP = 10;
+    private static final long BUTTON_UPDATE_MILLIS = 15_000;
+
+    private final PermissionHelper permission =
+            new PermissionHelper(this, this::onLocationAccess);
 
     private FragmentSpotDetailBinding binding;
     private final PhotoRepository photos = new PhotoRepository();
@@ -54,6 +74,8 @@ public class SpotDetailFragment extends Fragment {
     /** A few at a time, because every review can have a photo to download. */
     private int reviewsShown = REVIEWS_STEP;
     private SpotDetailViewModel viewModel;
+    private CheckInViewModel checkIn;
+    private final Runnable updateCheckInButton = this::showCheckInButton;
 
     @NonNull
     public static Bundle arguments(@NonNull String spotKey) {
@@ -78,8 +100,6 @@ public class SpotDetailFragment extends Fragment {
         binding.backButton.setOnClickListener(
                 v -> NavHostFragment.findNavController(this).popBackStack());
         CreditsDialog.showOnClick(binding.credits);
-        binding.shareButton.setOnClickListener(v -> showMessage(R.string.coming_later));
-        binding.shareQrButton.setOnClickListener(v -> showMessage(R.string.coming_later));
         onAccountClick(binding.favouriteButton, PendingAction.FAVOURITE);
         onAccountClick(binding.checkInButton, PendingAction.CHECK_IN);
         onAccountClick(binding.writeReviewButton, PendingAction.WRITE_REVIEW);
@@ -93,6 +113,7 @@ public class SpotDetailFragment extends Fragment {
         viewModel.getReviews().observe(getViewLifecycleOwner(), this::showReviews);
         viewModel.getDeletion().observe(getViewLifecycleOwner(), this::renderDeletion);
         setUpFavourite();
+        setUpCheckIn();
         AccountGate.onReturn(this, R.id.spotDetailFragment, action -> {
             if (action == PendingAction.FAVOURITE) {
                 setFavourite(true); // The guest asked to save it, so never remove it here.
@@ -125,9 +146,115 @@ public class SpotDetailFragment extends Fragment {
         } else if (action == PendingAction.WRITE_REVIEW) {
             NavHostFragment.findNavController(this).navigate(R.id.reviewFragment,
                     ReviewFragment.arguments(spotKey()));
-        } else {
-            showMessage(R.string.coming_later);
+        } else if (action == PendingAction.CHECK_IN) {
+            startCheckIn();
         }
+    }
+
+    private void startCheckIn() {
+        if (PermissionHelper.currentAccess(requireContext())
+                == PermissionHelper.LocationAccess.PRECISE) {
+            checkIn();
+        } else {
+            permission.requestLocation();
+        }
+    }
+
+    private void onLocationAccess(@NonNull PermissionHelper.LocationAccess access) {
+        if (binding == null) {
+            return;
+        }
+        if (access == PermissionHelper.LocationAccess.PRECISE) {
+            checkIn();
+        } else {
+            showCheckInProblem(getString(access == PermissionHelper.LocationAccess.APPROXIMATE
+                    ? R.string.check_in_needs_precise : R.string.check_in_no_location),
+                    R.string.action_open_settings,
+                    () -> PermissionHelper.openAppSettings(requireContext()));
+        }
+    }
+
+    private void checkIn() {
+        String uid = new AuthRepository(requireContext()).getUid();
+        SpotItem spot = viewModel.getState().getValue().spot;
+        if (uid != null && spot != null) { // Null only while the spot is still loading.
+            checkIn.checkIn(uid, spot);
+        }
+    }
+
+    private void renderCheckIn(@NonNull CheckInViewModel.State state) {
+        showCheckInButton();
+        binding.checkInProgress.setVisibility(state.working ? View.VISIBLE : View.GONE);
+        if (state.problem != null) {
+            checkIn.shown();
+            explain(state.problem);
+        } else if (state.result != null) {
+            checkIn.shown();
+            showCheckedIn(state.result);
+        }
+    }
+
+    private void showCheckedIn(@NonNull RewardRepository.Result result) {
+        if (result.refusal != null) {
+            Snackbar.make(binding.getRoot(), getString(R.string.check_in_too_early,
+                    TimeLeft.until(requireContext(), result.availableAt)),
+                    Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        DialogCheckInBinding views = DialogCheckInBinding.inflate(getLayoutInflater());
+        PetStage stage = RankRules.petStageFor(result.totalPoints);
+        views.pet.setImageResource(PetText.picture(stage, PetMood.HAPPY)); // Just fed.
+        views.pet.setContentDescription(
+                PetText.describe(requireContext(), stage, PetMood.HAPPY));
+        views.points.setText(getString(R.string.check_in_points, result.pointsAwarded));
+        views.total.setText(getString(R.string.check_in_total, result.totalPoints));
+        views.streak.setText(getString(R.string.check_in_streak, result.streak));
+        if (result.evolvedTo != null) {
+            views.evolved.setVisibility(View.VISIBLE);
+            views.evolved.setText(getString(R.string.pet_evolved,
+                    getString(RewardText.stage(result.evolvedTo))));
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setView(views.getRoot())
+                .setPositiveButton(R.string.check_in_done_button, null)
+                .show();
+        // A short vibration that needs no permission and respects the phone's touch settings.
+        binding.getRoot().performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.LONG_PRESS);
+        viewModel.loadReviews(spotKey()); // An older review now has the badge.
+    }
+
+    private void explain(@NonNull CheckInViewModel.Problem problem) {
+        if (problem.location == LocationProvider.Problem.LOCATION_OFF) {
+            showCheckInProblem(getString(R.string.location_off), R.string.action_turn_on_location,
+                    () -> startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)));
+        } else if (problem.position == CheckInRules.Answer.TOO_FAR) {
+            showCheckInProblem(getString(R.string.check_in_too_far,
+                    SpotText.distance(requireContext(), viewModel.getState().getValue().spot
+                            .withDistance(problem.distanceMetres))), 0, null);
+        } else if (problem.position == CheckInRules.Answer.TOO_INACCURATE) {
+            showCheckInProblem(getString(R.string.check_in_inaccurate,
+                    (int) Math.ceil(problem.accuracyMetres)), 0, null);
+        } else if (problem.saving != null) {
+            showCheckInProblem(getString(RewardRepository.isRefusedByRules(problem.saving)
+                    ? R.string.check_in_refused : ErrorText.of(problem.saving)), 0, null);
+        } else {
+            showCheckInProblem(getString(R.string.location_no_fix), 0, null);
+        }
+    }
+
+    /** @param settingsLabel 0 if there is no setting that helps */
+    private void showCheckInProblem(String message, @StringRes int settingsLabel,
+            @Nullable Runnable openSettings) {
+        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.check_in_problem_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.action_retry, (d, which) -> startCheckIn())
+                .setNegativeButton(R.string.action_cancel, null);
+        if (openSettings != null) {
+            dialog.setNeutralButton(settingsLabel, (d, which) -> openSettings.run());
+        }
+        dialog.show();
     }
 
     private void setUpFavourite() {
@@ -151,6 +278,30 @@ public class SpotDetailFragment extends Fragment {
                 viewModel.favouriteProblemShown();
             }
         });
+    }
+
+    private void setUpCheckIn() {
+        if (SpotKeys.parse(spotKey()) == null) {
+            return;
+        }
+        checkIn = new ViewModelProvider(this).get(CheckInViewModel.class);
+        checkIn.observeCooldown(spotKey(), new AuthRepository(requireContext()).getUid());
+        checkIn.getAvailableAt().observe(getViewLifecycleOwner(), time -> showCheckInButton());
+        checkIn.getState().observe(getViewLifecycleOwner(), this::renderCheckIn);
+    }
+
+    /** Guests see the normal button, which asks them to sign in. */
+    private void showCheckInButton() {
+        long availableAt = checkIn.getAvailableAt().getValue();
+        boolean waiting = System.currentTimeMillis() < availableAt;
+        binding.checkInButton.setEnabled(!waiting && !checkIn.getState().getValue().working);
+        binding.checkInButton.setText(waiting ? getString(R.string.check_in_cooldown,
+                TimeLeft.until(requireContext(), availableAt))
+                : getString(R.string.check_in_eligible));
+        binding.checkInButton.removeCallbacks(updateCheckInButton);
+        if (waiting) {
+            binding.checkInButton.postDelayed(updateCheckInButton, BUTTON_UPDATE_MILLIS);
+        }
     }
 
     private void setFavourite(boolean save) {
@@ -203,6 +354,10 @@ public class SpotDetailFragment extends Fragment {
                 : getString(R.string.spot_photo, spot.getName()));
         PhotoViews.show(binding.photo, photo, photos,
                 getResources().getDisplayMetrics().widthPixels);
+        View.OnClickListener share = v -> QrShareDialog.show(getChildFragmentManager(),
+                spot.getSpotKey(), spot.getName());
+        binding.shareButton.setOnClickListener(share);
+        binding.shareQrButton.setOnClickListener(share);
         binding.directionsButton.setOnClickListener(v -> {
             if (!Directions.open(context, spot.getLatitude(), spot.getLongitude(),
                     spot.getName())) {
@@ -303,6 +458,7 @@ public class SpotDetailFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        binding.checkInButton.removeCallbacks(updateCheckInButton);
         binding = null;
     }
 }

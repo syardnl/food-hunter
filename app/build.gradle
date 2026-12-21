@@ -75,6 +75,7 @@ dependencies {
     implementation libs.maplibre.turf
     implementation libs.recyclerview
     implementation libs.exifinterface
+    implementation libs.zxing.embedded
     testImplementation libs.junit
     testImplementation libs.json
     androidTestImplementation libs.ext.junit

@@ -18,6 +18,15 @@
     <!-- Space below a centred marker, so that its tip marks the exact centre. -->
     <dimen name="pin_height">30dp</dimen>
     <dimen name="review_photo_size">96dp</dimen>
+    <dimen name="scan_frame_size">260dp</dimen>
+    <dimen name="pet_preview_size">120dp</dimen>
+    <dimen name="avatar_size">64dp</dimen>
+    <dimen name="podium_first">104dp</dimen>
+    <dimen name="podium_second">76dp</dimen>
+    <dimen name="podium_third">52dp</dimen>
+    <dimen name="pet_size">220dp</dimen>
+    <dimen name="stat_bar_height">12dp</dimen>
+    <dimen name="qr_size">280dp</dimen>
     <dimen name="login_logo_size">96dp</dimen>
 
     <dimen name="text_heading_large">28sp</dimen>

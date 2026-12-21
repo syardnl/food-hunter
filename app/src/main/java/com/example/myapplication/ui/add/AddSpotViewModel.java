@@ -53,25 +53,28 @@ public class AddSpotViewModel extends AndroidViewModel {
 
     public static final class Submission {
 
-        static final Submission IDLE = new Submission(false, null, 0, null, null);
+        static final Submission IDLE = new Submission(false, null, null, null, null);
 
         public final boolean working;
         /** Set once the spot is saved. */
         @Nullable
         public final String savedKey;
-        public final int pointsAwarded;
+        /** Null if nothing was rewarded because of a problem, or when editing. */
+        @Nullable
+        public final RewardRepository.Result reward;
         @Nullable
         public final Exception problem;
         /** Nothing was saved, because this similar spot exists nearby. */
         @Nullable
         public final String duplicateName;
 
-        private Submission(boolean working, @Nullable String savedKey, int pointsAwarded,
-                @Nullable Exception problem, @Nullable String duplicateName) {
+        private Submission(boolean working, @Nullable String savedKey,
+                @Nullable RewardRepository.Result reward, @Nullable Exception problem,
+                @Nullable String duplicateName) {
             this.duplicateName = duplicateName;
             this.working = working;
             this.savedKey = savedKey;
-            this.pointsAwarded = pointsAwarded;
+            this.reward = reward;
             this.problem = problem;
         }
     }
@@ -168,7 +171,7 @@ public class AddSpotViewModel extends AndroidViewModel {
         if (submission.getValue().working) {
             return;
         }
-        submission.setValue(new Submission(true, null, 0, null, null));
+        submission.setValue(new Submission(true, null, null, null, null));
         String id = spotId();
         if (editing || allowDuplicate) {
             write(id, draft, uid);
@@ -178,7 +181,7 @@ public class AddSpotViewModel extends AndroidViewModel {
             if (similar == null) {
                 write(id, draft, uid);
             } else {
-                submission.setValue(new Submission(false, null, 0, null, similar));
+                submission.setValue(new Submission(false, null, null, null, similar));
             }
         });
     }
@@ -186,17 +189,18 @@ public class AddSpotViewModel extends AndroidViewModel {
     private void write(String id, SpotDraft draft, String uid) {
         spots.saveSpot(id, uid, draft, photo.getChange())
                 // Editing never awards points.
-                .onSuccessTask(ignored -> editing ? Tasks.forResult(0) : reward(id))
-                .addOnSuccessListener(points -> submission.setValue(new Submission(false,
-                        SpotKeys.build(SpotSource.COMMUNITY, id), points, null, null)))
+                .onSuccessTask(ignored -> editing
+                        ? Tasks.<RewardRepository.Result>forResult(null) : reward(uid, id))
+                .addOnSuccessListener(reward -> submission.setValue(new Submission(false,
+                        SpotKeys.build(SpotSource.COMMUNITY, id), reward, null, null)))
                 .addOnFailureListener(e ->
-                        submission.setValue(new Submission(false, null, 0, e, null)));
+                        submission.setValue(new Submission(false, null, null, e, null)));
     }
 
     /** The spot is saved by now, so a failed reward is not a failed submission. */
-    private Task<Integer> reward(String id) {
-        return rewards.rewardNewSpot(id).continueWith(
-                task -> task.isSuccessful() ? task.getResult().pointsAwarded : 0);
+    private Task<RewardRepository.Result> reward(String uid, String id) {
+        return rewards.rewardNewSpot(uid, id).continueWith(
+                task -> task.isSuccessful() ? task.getResult() : null);
     }
 
     private String spotId() {
