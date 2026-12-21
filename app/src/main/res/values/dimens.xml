@@ -17,6 +17,7 @@
     <dimen name="location_preview_height">160dp</dimen>
     <!-- Space below a centred marker, so that its tip marks the exact centre. -->
     <dimen name="pin_height">30dp</dimen>
+    <dimen name="review_photo_size">96dp</dimen>
     <dimen name="login_logo_size">96dp</dimen>
 
     <dimen name="text_heading_large">28sp</dimen>

@@ -3,6 +3,7 @@ package com.example.myapplication.ui.details;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.text.format.DateUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,6 +21,9 @@ import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.data.Photo;
 import com.example.myapplication.data.PhotoRepository;
 import com.example.myapplication.databinding.FragmentSpotDetailBinding;
+import com.example.myapplication.databinding.ItemReviewBinding;
+import com.example.myapplication.model.Review;
+import com.example.myapplication.model.ReviewItem;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.ui.CreditsDialog;
@@ -35,14 +39,19 @@ import com.example.myapplication.viewmodel.Outcome;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.List;
+
 /** Everything about one spot. Its only argument is the canonical spot key. */
 public class SpotDetailFragment extends Fragment {
 
     private static final String ARG_SPOT_KEY = "spotKey";
+    private static final int REVIEWS_STEP = 10;
 
     private FragmentSpotDetailBinding binding;
     private final PhotoRepository photos = new PhotoRepository();
     private MapViewModel mapViewModel;
+    /** A few at a time, because every review can have a photo to download. */
+    private int reviewsShown = REVIEWS_STEP;
     private SpotDetailViewModel viewModel;
 
     @NonNull
@@ -75,6 +84,12 @@ public class SpotDetailFragment extends Fragment {
         onAccountClick(binding.writeReviewButton, PendingAction.WRITE_REVIEW);
         binding.editButton.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.editSpotFragment, AddSpotFragment.editArguments(spotKey())));
+        binding.reviewsRetryButton.setOnClickListener(v -> viewModel.loadReviews(spotKey()));
+        binding.moreReviewsButton.setOnClickListener(v -> {
+            reviewsShown += REVIEWS_STEP;
+            showReviews(viewModel.getReviews().getValue());
+        });
+        viewModel.getReviews().observe(getViewLifecycleOwner(), this::showReviews);
         viewModel.getDeletion().observe(getViewLifecycleOwner(), this::renderDeletion);
         AccountGate.onReturn(this, R.id.spotDetailFragment, this::run);
         binding.retryButton.setOnClickListener(v -> viewModel.load(spotKey()));
@@ -153,6 +168,54 @@ public class SpotDetailFragment extends Fragment {
                 showMessage(R.string.no_maps_app);
             }
         });
+    }
+
+    private void showReviews(@NonNull SpotDetailViewModel.Reviews reviews) {
+        List<ReviewItem> items = reviews.items;
+        boolean failed = reviews.problem != null;
+        binding.reviewsStatus.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.reviewsStatus.setText(failed ? getString(R.string.reviews_failed,
+                getString(ErrorText.of(reviews.problem))) : getString(R.string.reviews_none));
+        binding.reviewsRetryButton.setVisibility(failed ? View.VISIBLE : View.GONE);
+        binding.moreReviewsButton.setVisibility(
+                items.size() > reviewsShown ? View.VISIBLE : View.GONE);
+
+        String uid = new AuthRepository(requireContext()).getUid();
+        binding.writeReviewButton.setText(R.string.action_write_review);
+        binding.reviewRows.removeAllViews();
+        for (int i = 0; i < items.size(); i++) {
+            if (i < reviewsShown) {
+                addReviewRow(items.get(i));
+            }
+            if (items.get(i).review.getAuthorId().equals(uid)) {
+                binding.writeReviewButton.setText(R.string.title_edit_review);
+            }
+        }
+    }
+
+    private void addReviewRow(ReviewItem item) {
+        ItemReviewBinding row =
+                ItemReviewBinding.inflate(getLayoutInflater(), binding.reviewRows, true);
+        Review review = item.review;
+        String author = item.authorName == null
+                ? getString(R.string.review_unknown_author) : item.authorName;
+        String date = review.getCreatedAt() == null ? "" : " · " + DateUtils.formatDateTime(
+                requireContext(), review.getCreatedAt().toDate().getTime(),
+                DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_YEAR
+                        | DateUtils.FORMAT_ABBREV_MONTH);
+        row.author.setText(author);
+        row.starsDate.setText(getString(R.string.review_stars, review.getRating()) + date);
+        row.starsDate.setContentDescription(
+                getString(R.string.review_stars_spoken, review.getRating()) + date);
+        row.badge.setVisibility(review.isCheckinBadge() ? View.VISIBLE : View.GONE);
+        showOptional(row.comment, review.getComment());
+        Photo photo = Photo.ofReview(spotKey(), review);
+        if (photo != null) {
+            row.photo.setVisibility(View.VISIBLE);
+            row.photo.setContentDescription(getString(R.string.review_photo, author));
+            PhotoViews.show(row.photo, photo, photos,
+                    getResources().getDimensionPixelSize(R.dimen.review_photo_size));
+        }
     }
 
     private void confirmDelete(SpotItem spot) {

@@ -271,6 +271,42 @@
                 android:layout_marginTop="@dimen/spacing_8"
                 android:minHeight="@dimen/touch_target_min"
                 android:text="@string/action_write_review" />
+
+            <TextView
+                android:id="@+id/reviews_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnBackground"
+                android:visibility="gone"
+                tools:text="@string/reviews_none"
+                tools:visibility="visible" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/reviews_retry_button"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/action_retry"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/review_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/more_reviews_button"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/reviews_more"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

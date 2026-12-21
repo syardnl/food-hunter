@@ -8,11 +8,16 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.myapplication.data.ReviewRepository;
 import com.example.myapplication.data.SpotRepository;
 import com.example.myapplication.data.SpotUnavailableException;
+import com.example.myapplication.model.ReviewItem;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.util.SpotKeys;
 import com.example.myapplication.viewmodel.Outcome;
+
+import java.util.Collections;
+import java.util.List;
 
 /** Loads one spot by its canonical key. */
 public class SpotDetailViewModel extends AndroidViewModel {
@@ -38,7 +43,22 @@ public class SpotDetailViewModel extends AndroidViewModel {
         }
     }
 
+    public static final class Reviews {
+
+        @NonNull
+        public final List<ReviewItem> items;
+        @Nullable
+        public final Exception problem;
+
+        private Reviews(List<ReviewItem> items, @Nullable Exception problem) {
+            this.items = items;
+            this.problem = problem;
+        }
+    }
+
     private final SpotRepository spots;
+    private final ReviewRepository reviewRepository = new ReviewRepository();
+    private final MutableLiveData<Reviews> reviews = new MutableLiveData<>();
     private final MutableLiveData<Outcome> deletion = new MutableLiveData<>();
     private final MutableLiveData<State> state =
             new MutableLiveData<>(new State(false, null, null));
@@ -51,6 +71,19 @@ public class SpotDetailViewModel extends AndroidViewModel {
     @NonNull
     public LiveData<State> getState() {
         return state;
+    }
+
+    /** Null until the first answer. */
+    @NonNull
+    public LiveData<Reviews> getReviews() {
+        return reviews;
+    }
+
+    public void loadReviews(@NonNull String spotKey) {
+        reviewRepository.loadReviews(spotKey)
+                .addOnSuccessListener(items -> reviews.setValue(new Reviews(items, null)))
+                .addOnFailureListener(e -> reviews.setValue(
+                        new Reviews(Collections.emptyList(), e)));
     }
 
     /** Null while nothing has been tried. */
@@ -80,7 +113,10 @@ public class SpotDetailViewModel extends AndroidViewModel {
         }
         state.setValue(new State(true, state.getValue().spot, null));
         spots.loadByKey(spotKey)
-                .addOnSuccessListener(spot -> state.setValue(new State(false, spot, null)))
+                .addOnSuccessListener(spot -> {
+                    state.setValue(new State(false, spot, null));
+                    loadReviews(spot.getSpotKey());
+                })
                 .addOnFailureListener(e -> state.setValue(new State(false, null, e)));
     }
 }

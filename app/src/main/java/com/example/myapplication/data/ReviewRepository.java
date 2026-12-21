@@ -2,8 +2,10 @@ package com.example.myapplication.data;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.example.myapplication.model.Review;
+import com.example.myapplication.model.ReviewItem;
 import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.util.RatingTotals;
 import com.example.myapplication.util.SpotKeys;
@@ -11,11 +13,17 @@ import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldPath;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.Transaction;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -25,8 +33,56 @@ import java.util.Map;
 public class ReviewRepository {
 
     private static final String STATUS_PUBLISHED = "PUBLISHED";
+    /** Firestore accepts at most 30 values in one "in" query. */
+    private static final int NAME_BATCH = 30;
+    /** A review without a time is still being saved, so it is the newest. */
+    @VisibleForTesting
+    static final Comparator<Review> NEWEST_FIRST = Comparator.comparing(Review::getCreatedAt,
+            Comparator.nullsFirst(Comparator.reverseOrder()));
 
     private final FirebaseFirestore firestore = FirebaseFirestore.getInstance();
+
+    /**
+     * All reviews of a spot, newest first. Sorting happens here, so no Firestore index is needed.
+     * Names that cannot be loaded are null.
+     */
+    @NonNull
+    public Task<List<ReviewItem>> loadReviews(@NonNull String spotKey) {
+        return meta(spotKey).collection("reviews").whereEqualTo("status", STATUS_PUBLISHED).get()
+                .onSuccessTask(documents -> {
+                    List<Review> reviews = documents.toObjects(Review.class);
+                    Collections.sort(reviews, NEWEST_FIRST);
+                    return addNames(reviews);
+                });
+    }
+
+    private Task<List<ReviewItem>> addNames(List<Review> reviews) {
+        List<Task<QuerySnapshot>> batches = new ArrayList<>();
+        for (int start = 0; start < reviews.size(); start += NAME_BATCH) {
+            List<String> uids = new ArrayList<>();
+            for (Review review : reviews.subList(start,
+                    Math.min(start + NAME_BATCH, reviews.size()))) {
+                uids.add(review.getAuthorId());
+            }
+            batches.add(firestore.collection("publicProfiles")
+                    .whereIn(FieldPath.documentId(), uids).get());
+        }
+        return Tasks.whenAllComplete(batches).continueWith(ignored -> {
+            Map<String, String> names = new HashMap<>();
+            for (Task<QuerySnapshot> batch : batches) {
+                if (batch.isSuccessful()) {
+                    for (DocumentSnapshot profile : batch.getResult()) {
+                        names.put(profile.getId(), profile.getString("displayName"));
+                    }
+                }
+            }
+            List<ReviewItem> items = new ArrayList<>();
+            for (Review review : reviews) {
+                items.add(new ReviewItem(review, names.get(review.getAuthorId())));
+            }
+            return items;
+        });
+    }
 
     /** The result is null if the user has not reviewed this spot. */
     @NonNull

@@ -279,6 +279,16 @@
     <string name="review_delete_title">Delete your review?</string>
     <string name="review_delete_message">Your rating, comment and photo will be removed. You can write a new review later.</string>
 
+    <!-- Review list -->
+    <string name="reviews_none">No reviews yet</string>
+    <string name="reviews_failed">Reviews could not be loaded. %1$s</string>
+    <string name="reviews_more">Show more reviews</string>
+    <string name="review_stars">★ %1$d</string>
+    <string name="review_stars_spoken">%1$d out of 5 stars</string>
+    <string name="review_badge">Checked in nearby</string>
+    <string name="review_photo">Photo by %1$s</string>
+    <string name="review_unknown_author">Former user</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>
