@@ -348,6 +348,10 @@
     <string name="check_in_streak">%1$d-day streak</string>
     <string name="check_in_done_button">Great</string>
 
+    <!-- Repeated check-ins -->
+    <string name="check_in_too_early">You already checked in here. You can check in again in %1$s.</string>
+    <string name="check_in_refused">The check-in was refused. The spot may be deleted, or your phone\'s date and time may be wrong.</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

@@ -159,3 +159,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 15.2 300 m away shows the distance without saving, location off or denied explains and offers Retry (T09) | | Phone | Pending | |
 | 15.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 120 unit tests |
 | 15.3 at a real spot: +10, total, streak, vibration, Firestore has event, cooldown, history and 3 leaderboard entries (T08) | | Phone | Pending | |
+| 15.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 120 unit tests |
+| 15.4 two quick taps give one +10, two phones at the same moment give one +10 (T10) | | Phone | Pending | |

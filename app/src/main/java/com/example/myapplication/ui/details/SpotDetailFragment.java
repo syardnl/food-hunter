@@ -190,8 +190,11 @@ public class SpotDetailFragment extends Fragment {
     }
 
     private void showCheckedIn(@NonNull RewardRepository.Result result) {
-        if (result.pointsAwarded == 0) {
-            return; // The button now says how long to wait.
+        if (result.refusal != null) {
+            Snackbar.make(binding.getRoot(), getString(R.string.check_in_too_early,
+                    TimeLeft.until(requireContext(), result.availableAt)),
+                    Snackbar.LENGTH_LONG).show();
+            return;
         }
         DialogCheckInBinding views = DialogCheckInBinding.inflate(getLayoutInflater());
         views.points.setText(getString(R.string.check_in_points, result.pointsAwarded));
@@ -219,7 +222,8 @@ public class SpotDetailFragment extends Fragment {
             showCheckInProblem(getString(R.string.check_in_inaccurate,
                     (int) Math.ceil(problem.accuracyMetres)), 0, null);
         } else if (problem.saving != null) {
-            showCheckInProblem(getString(ErrorText.of(problem.saving)), 0, null);
+            showCheckInProblem(getString(RewardRepository.isRefusedByRules(problem.saving)
+                    ? R.string.check_in_refused : ErrorText.of(problem.saving)), 0, null);
         } else {
             showCheckInProblem(getString(R.string.location_no_fix), 0, null);
         }
