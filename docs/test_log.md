@@ -15,3 +15,4 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 2.1 approval by all four members | | Pull request | Pending | Items marked *(proposed)* need a decision |
 | 2.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | `ModelMappingTest`, 8 tests |
 | 2.2 round trip | | Firestore emulator (step 3.1) | Pending | `FirestoreModelRoundTripTest` compiles; not run |
+| 2.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | `SpotKeysTest`, 8 tests |
