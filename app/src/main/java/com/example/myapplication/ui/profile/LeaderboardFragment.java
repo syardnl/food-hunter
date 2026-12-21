@@ -18,6 +18,7 @@ import com.example.myapplication.databinding.FragmentLeaderboardBinding;
 import com.example.myapplication.databinding.ItemLeaderboardBinding;
 import com.example.myapplication.databinding.ItemPodiumBinding;
 import com.example.myapplication.model.LeaderboardEntry;
+import com.example.myapplication.ui.EmptyState;
 import com.example.myapplication.ui.ErrorText;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.tabs.TabLayout;
@@ -77,9 +78,14 @@ public class LeaderboardFragment extends Fragment {
         boolean failed = state.problem != null;
         boolean empty = !state.loading && !failed && top.isEmpty();
         binding.progress.setVisibility(state.loading ? View.VISIBLE : View.INVISIBLE);
-        binding.message.setVisibility(failed || empty ? View.VISIBLE : View.GONE);
-        binding.message.setText(
-                failed ? ErrorText.of(state.problem) : R.string.leaderboard_empty);
+        binding.message.setVisibility(failed ? View.VISIBLE : View.GONE);
+        binding.message.setText(ErrorText.of(state.problem));
+        if (empty) {
+            EmptyState.show(binding.empty, R.string.leaderboard_empty,
+                    R.string.leaderboard_empty_hint, R.string.action_open_map, this::openMap);
+        } else {
+            EmptyState.hide(binding.empty);
+        }
         binding.retryButton.setVisibility(failed ? View.VISIBLE : View.GONE);
 
         binding.podium.setVisibility(top.isEmpty() ? View.GONE : View.VISIBLE);
@@ -94,10 +100,15 @@ public class LeaderboardFragment extends Fragment {
                 addRow(top.get(i), i + 1);
             }
         }
+        // In an empty list the message above already says how to join.
         binding.ownPoints.setVisibility(
-                state.loading || failed || ownShown ? View.GONE : View.VISIBLE);
+                state.loading || failed || empty || ownShown ? View.GONE : View.VISIBLE);
         binding.ownPoints.setText(state.own == null ? getString(R.string.leaderboard_yours_none)
                 : getString(R.string.leaderboard_yours, state.own.points));
+    }
+
+    private void openMap() {
+        NavHostFragment.findNavController(this).popBackStack(R.id.mapFragment, false);
     }
 
     private void showPodium(ItemPodiumBinding place, List<LeaderboardEntry> top, int rank,

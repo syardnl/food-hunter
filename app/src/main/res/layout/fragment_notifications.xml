@@ -177,6 +177,11 @@
                 android:text="@string/action_retry"
                 android:visibility="gone" />
 
+            <include
+                android:id="@+id/empty"
+                layout="@layout/view_empty_state"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/rows"
                 android:layout_width="match_parent"

@@ -304,6 +304,19 @@
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             app:layout_behavior="@string/appbar_scrolling_view_behavior"
             tools:listitem="@layout/item_spot" />
+
+        <!-- Hidden as a whole, because a visible one would catch the taps on the list. -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/empty_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+            <include
+                android:id="@+id/empty"
+                layout="@layout/view_empty_state" />
+        </androidx.core.widget.NestedScrollView>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <TextView

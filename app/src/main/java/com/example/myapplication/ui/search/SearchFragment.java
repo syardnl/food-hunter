@@ -23,6 +23,8 @@ import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.ui.CreditsDialog;
+import com.example.myapplication.ui.EmptyState;
+import com.example.myapplication.ui.NearbyMessage;
 import com.example.myapplication.ui.NearbyMessageView;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
@@ -177,6 +179,8 @@ public class SearchFragment extends Fragment {
     private void showResults() {
         MapViewModel.Nearby nearby = viewModel.getNearby().getValue();
         binding.resultsButton.setVisibility(View.GONE);
+        binding.resultsCount.setVisibility(View.VISIBLE);
+        binding.emptyScroll.setVisibility(View.GONE);
         if (nearby.result == null) {
             adapter.submitList(Collections.emptyList());
             binding.resultsCount.setText(nearby.loading ? "" : getString(
@@ -190,13 +194,30 @@ public class SearchFragment extends Fragment {
         List<SpotItem> all = nearby.result.items;
         List<SpotItem> shown = SpotFilters.apply(all, filter());
         adapter.submitList(shown);
-        if (shown.isEmpty() && !all.isEmpty()) {
-            binding.resultsCount.setText(R.string.search_no_match);
-            showButton(R.string.action_clear_filters, this::clearFilters);
+        if (shown.isEmpty()) {
+            binding.resultsCount.setVisibility(View.GONE);
+            showEmpty(nearby);
             return;
         }
         binding.resultsCount.setText(
                 getString(R.string.search_count, shown.size(), all.size()));
+    }
+
+    private void showEmpty(@NonNull MapViewModel.Nearby nearby) {
+        if (!nearby.result.items.isEmpty()) {
+            binding.emptyScroll.setVisibility(View.VISIBLE);
+            EmptyState.show(binding.empty, R.string.search_no_match,
+                    R.string.search_no_match_hint, R.string.action_clear_filters,
+                    this::clearFilters);
+        } else if (!nearby.loading
+                && NearbyMessage.of(nearby.result) == NearbyMessage.EMPTY) {
+            // Takes the place of the short message that the map shows.
+            binding.nearby.nearbyMessage.setVisibility(View.GONE);
+            binding.emptyScroll.setVisibility(View.VISIBLE);
+            EmptyState.show(binding.empty, R.string.nearby_empty, R.string.nearby_empty_hint,
+                    R.string.action_add_hidden_gem, this::addSpot);
+        }
+        // Otherwise the nearby message says what went wrong, or the search is still running.
     }
 
     private void showButton(int text, @NonNull Runnable onClick) {

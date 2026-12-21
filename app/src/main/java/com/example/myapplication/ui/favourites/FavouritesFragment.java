@@ -15,6 +15,7 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.databinding.FragmentFavouritesBinding;
 import com.example.myapplication.ui.CreditsDialog;
+import com.example.myapplication.ui.EmptyState;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.details.SpotDetailFragment;
 import com.example.myapplication.viewmodel.MapViewModel;
@@ -61,11 +62,19 @@ public class FavouritesFragment extends Fragment implements FavouriteAdapter.Lis
         boolean empty = rows != null && rows.isEmpty();
         binding.progress.setVisibility(
                 rows == null && problem == null ? View.VISIBLE : View.GONE);
-        binding.message.setVisibility(problem != null || empty ? View.VISIBLE : View.GONE);
-        binding.message.setText(problem != null ? getString(ErrorText.of(problem))
-                : getString(R.string.favourites_empty) + "\n"
-                        + getString(R.string.favourites_empty_hint));
+        binding.message.setVisibility(problem != null ? View.VISIBLE : View.GONE);
+        binding.message.setText(ErrorText.of(problem));
         binding.retryButton.setVisibility(problem != null ? View.VISIBLE : View.GONE);
+        if (empty && problem == null) {
+            EmptyState.show(binding.empty, R.string.favourites_empty,
+                    R.string.favourites_empty_hint, R.string.action_open_map, this::openMap);
+        } else {
+            EmptyState.hide(binding.empty);
+        }
+    }
+
+    private void openMap() {
+        NavHostFragment.findNavController(this).popBackStack(R.id.mapFragment, false);
     }
 
     @Override

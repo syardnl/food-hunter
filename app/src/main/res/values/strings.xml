@@ -143,6 +143,7 @@
 
     <!-- Loading, empty and error states -->
     <string name="nearby_empty">No food spots found within 3 km</string>
+    <string name="nearby_empty_hint">If you know a place here, you can add it.</string>
     <string name="action_add_hidden_gem">Add a hidden gem</string>
     <string name="action_retry">Retry</string>
     <string name="nearby_old_places">%1$s Showing places saved on %2$s.</string>
@@ -176,7 +177,8 @@
     <string name="rating_value">★ %1$s (%2$d)</string>
     <string name="rating_spoken">Rated %1$s out of 5 by %2$d users</string>
     <string name="search_count">Showing %1$d of %2$d nearby spots</string>
-    <string name="search_no_match">No spots match. Try other words or filters.</string>
+    <string name="search_no_match">No spots match</string>
+    <string name="search_no_match_hint">Try other words or filters.</string>
     <string name="action_clear_filters">Clear filters</string>
     <string name="search_open_map_first">Open the map to load food spots near you.</string>
     <string name="action_open_map">Open map</string>
@@ -369,7 +371,8 @@
     <string name="mood_weak">weak</string>
 
     <!-- Check-in history -->
-    <string name="history_empty">No check-ins yet. Open a food spot nearby and check in there.</string>
+    <string name="history_empty">No check-ins yet</string>
+    <string name="history_empty_hint">Open a food spot nearby and check in there.</string>
     <string name="history_row">%1$s\n%2$s away · +%3$d points</string>
     <string name="history_time_zone">Times are Malaysia time.</string>
 
@@ -377,7 +380,8 @@
     <string name="leaderboard_week">Week</string>
     <string name="leaderboard_month">Month</string>
     <string name="leaderboard_all">All-time</string>
-    <string name="leaderboard_empty">Nobody has earned points in this period yet. Check in to be the first!</string>
+    <string name="leaderboard_empty">No points in this period yet</string>
+    <string name="leaderboard_empty_hint">Check in at a food spot to be the first on this list.</string>
     <string name="leaderboard_points">%1$d pts</string>
     <string name="leaderboard_you">%1$s (you)</string>
     <string name="leaderboard_rank">#%1$d</string>
@@ -435,7 +439,8 @@
 
     <!-- Notification history -->
     <string name="notify_history">History</string>
-    <string name="notify_history_empty">No notifications yet.</string>
+    <string name="notify_history_empty">No notifications yet</string>
+    <string name="notify_history_empty_hint">Reminders that you turn on above are also listed here.</string>
     <string name="notify_unread">%1$s · Unread</string>
     <string name="map_notifications_unread">Notifications, %1$d unread</string>
     <string name="unread_many">9+</string>

@@ -21,6 +21,7 @@ import com.example.myapplication.model.HunterProfile;
 import com.example.myapplication.model.NotificationItem;
 import com.example.myapplication.service.Notifier;
 import com.example.myapplication.service.PetReminder;
+import com.example.myapplication.ui.EmptyState;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.util.MalaysiaTime;
 import com.example.myapplication.util.NotificationPermission;
@@ -115,9 +116,15 @@ public class NotificationsFragment extends Fragment {
         Exception problem = viewModel.getHistoryProblem().getValue();
         binding.historyRetryButton.setVisibility(problem == null ? View.GONE : View.VISIBLE);
         binding.historyMessage.setVisibility(
-                problem != null || items == null || items.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.historyMessage.setText(problem != null ? ErrorText.of(problem)
-                : items == null ? R.string.please_wait : R.string.notify_history_empty);
+                problem != null || items == null ? View.VISIBLE : View.GONE);
+        binding.historyMessage.setText(
+                problem != null ? ErrorText.of(problem) : R.string.please_wait);
+        if (problem == null && items != null && items.isEmpty()) {
+            EmptyState.show(binding.empty, R.string.notify_history_empty,
+                    R.string.notify_history_empty_hint);
+        } else {
+            EmptyState.hide(binding.empty);
+        }
         binding.rows.removeAllViews();
         if (items == null || problem != null) {
             return;

@@ -96,6 +96,11 @@
             android:orientation="vertical"
             android:padding="@dimen/spacing_16">
 
+            <include
+                android:id="@+id/empty"
+                layout="@layout/view_empty_state"
+                android:visibility="gone" />
+
             <!-- Second, first, third: like a real podium. Every place shows its number. -->
             <LinearLayout
                 android:id="@+id/podium"

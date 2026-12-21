@@ -27,6 +27,7 @@
     <dimen name="badge_size">20dp</dimen>
     <dimen name="avatar_size">48dp</dimen>
     <dimen name="profile_pet_size">128dp</dimen>
+    <dimen name="empty_picture_size">112dp</dimen>
     <dimen name="list_row_height">48dp</dimen>
     <dimen name="podium_first">104dp</dimen>
     <dimen name="podium_second">76dp</dimen>
