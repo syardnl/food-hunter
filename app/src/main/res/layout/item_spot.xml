@@ -21,6 +21,7 @@
         <!-- Step 10.5 shows the photo here. -->
         <ImageView
             android:id="@+id/thumbnail"
+            android:importantForAccessibility="no"
             android:layout_width="@dimen/spot_thumbnail_size"
             android:layout_height="@dimen/spot_thumbnail_size"
             android:src="@drawable/ic_logo" />

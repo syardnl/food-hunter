@@ -167,7 +167,7 @@ Names are *(proposed)* unless the class already exists. Every asynchronous metho
 | `AuthRepository` | `isSignedIn`, `isGuest`, `setGuest`, `signInWithEmail`, `register`, `sendPasswordReset`, `signInWithGoogle`, `signOut`, `getCurrentUser` |
 | `ProfileRepository` | `ensureProfile` |
 | `PlacesRepository` | `searchNearby`, `fetchDetails` |
-| `SpotRepository` | `loadNearbyCommunity`, `loadNearby`, `loadByKey`, `createSpot`, `updateSpot`, `deleteSpot` |
+| `SpotRepository` | `loadNearby`, `loadByKey`, `createSpot`, `updateSpot`, `deleteSpot` |
 | `ReviewRepository` | `loadReviews`, `loadOwnReview`, `saveReview`, `deleteReview` |
 | `FavouriteRepository` | `observeFavourites`, `isFavourite`, `addFavourite`, `removeFavourite` |
 | `RewardRepository` | `checkIn`, `rewardNewSpot`, `processReview`, `dailySnack`, `petTap` |

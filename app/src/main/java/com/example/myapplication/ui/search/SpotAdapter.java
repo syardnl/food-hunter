@@ -40,7 +40,7 @@ public class SpotAdapter extends ListAdapter<SpotItem, SpotAdapter.Holder> {
 
             @Override
             public boolean areContentsTheSame(@NonNull SpotItem a, @NonNull SpotItem b) {
-                return a == b; // Items never change, so a new object means new content.
+                return false; // Showing a card again is cheap, comparing every field is not.
             }
         });
         this.onClick = onClick;

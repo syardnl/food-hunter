@@ -20,10 +20,12 @@ Where this file and the blueprint or the implementation plan disagree, this file
 
 | Step | Change |
 |---|---|
-| 1.5, 6.1–6.3 | Use Geoapify instead of Google. Not built yet. |
+| 1.5, 6.1–6.3 | Geoapify instead of Google: restaurants, fast food, cafes and food courts, 3 km, closest 50 (3 of the 3,000 free daily credits per search). A search runs only when the map is first opened, on refresh, or after moving more than 500 m. If it fails, the app shows the last saved answer and says so. |
 | 3.4 Storage rules | Skipped: no Cloud Storage. Rules for photo documents are written with step 10.5. |
 | 3.5 Functions project | Skipped: no Cloud Functions. |
-| 5.3, 7.3 | Use MapLibre. Not built yet. |
+| 5.3, 7.3 | MapLibre with OpenFreeMap. Without a location the map shows a labelled test area, UiTM Shah Alam *(proposed; change `SearchCentre.CAMPUS`)*. |
+| 6.1 Halal | Geoapify sometimes passes on a Halal tag from OpenStreetMap. It is shown as "from OpenStreetMap". Without a tag the status stays unknown. |
+| 7.1 | The community spots query needs the index in `firestore.indexes.json`. Create it once in the Firebase Console. |
 | 14.1–14.7 | Replaced by 14.8. |
 | 19.6 Automatic review push | Not possible as planned, because it needs a trusted server. |
 

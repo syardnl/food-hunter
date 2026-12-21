@@ -87,3 +87,4 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 8.4 nearest, cheapest, best rated | | Phone | Pending | |
 | 8.5 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 92 unit tests |
 | 8.5 a chip set on Map is set on Search and the other way round | | Phone | Pending | |
+| 5.1–8.5 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + rules tests | Pass | 92 unit tests, 29 rules tests, lint 0 errors. No map, GPS or Geoapify call was tested inside the app |
