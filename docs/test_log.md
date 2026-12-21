@@ -179,3 +179,4 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 17.3 snack +30 once a day, second shows time to midnight, second tap within an hour refused, points unchanged (T15) | | Phone | Pending | |
 | 17.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 123 unit tests |
 | 17.4 a reward from 95 to 105 points shows the message once and changes the picture | | Phone | Pending | |
+| 13.1–17.4 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + all rules tests | Pass | 123 unit tests, 62 rules tests, lint 0 errors. No screen, camera, GPS or real Firestore reward was tested on a phone |

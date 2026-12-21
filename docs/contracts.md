@@ -38,6 +38,7 @@ users/{uid}
   weekKey: string, weeklyPoints: int
   monthKey: string, monthlyPoints: int
   lastActiveLocalDate: string, currentStreak: int
+  lastEventId? (the newest reward, added by the first one)
   pet: { fullnessAtUpdate, energyAtUpdate, happinessAtUpdate,
          statsUpdatedAt, lastFedAt, lastSnackDate, lastPetAt }
   preferences: { petReminder, nearbyFavouriteAlert, reviewAlert }
@@ -82,10 +83,14 @@ checkins/{uid}/spots/{spotKey}
   lastCheckinAt, lastCheckinEventId
 
 users/{uid}/checkinHistory/{eventId}
-  spotKey, eventAt, method: GPS, distanceMetres, pointsAwarded
+  spotKey, spotName, eventAt, method: GPS, distanceMetres, pointsAwarded
 
 pointEvents/{eventId}
   uid, action, spotKey, points, eventAt, weekKey, monthKey
+
+spotRewards/{uid}
+  lastEventId, last1..last5: times of the newest rewarded spots
+  names: { normalised spot name: GeoPoint } (stays after a spot is deleted)
 
 leaderboards/{periodKey}/entries/{uid}
   displayName, avatarKey, points, updatedAt
@@ -108,7 +113,7 @@ Model classes live in `model/` and use these field names exactly.
 - `halalSource` is a string: `USER_REPORTED` *(proposed)*. On screen only, never in Firestore, it can also be `OPENSTREETMAP` when Geoapify passes on a Halal tag.
 - Review `status` is a string: `PUBLISHED` *(proposed)*.
 - `PointEvent.action` is a string: `CHECK_IN`, `REVIEW` or `NEW_SPOT` *(proposed)*.
-- Clients must not write `checkinBadge`. Save reviews field by field instead of passing a whole `Review` object, because the object always contains that field.
+- `checkinBadge` has its own rule: it can only be set to `true`, alone, by the author, after a check-in at that spot. Only `RewardRepository` writes it. Save reviews field by field instead of passing a whole `Review` object, because the object always contains that field.
 
 ## 3. Canonical spot keys
 
@@ -143,15 +148,19 @@ There is no trusted backend. Rewards follow step 14.8: `RewardRepository` runs e
 
 | Method | Input | Result | Step |
 |---|---|---|---|
-| `checkIn` | `spotKey`, `latitude`, `longitude`, `accuracy`, `fixTime`, `requestId` | `totalPoints`, `pointsAwarded`, `streak`, `petMood`; on cooldown `remainingMs` | 14.2 |
-| `rewardNewSpot` | `spotId` | `pointsAwarded`, `totalPoints`, `reason` when nothing is awarded | 14.4 |
-| `processReview` *(proposed name)* | `spotKey` | `pointsAwarded`, `totalPoints`, `checkinBadge` | 14.5 |
-| `dailySnack` | none | `pet`; when refused `nextAvailableAt` | 14.6 |
-| `petTap` | none | `pet`; when refused `nextAvailableAt` | 14.6 |
+| `checkIn` | `uid`, `spot`, `distanceMetres`, `requestId` | +10; `TOO_EARLY` with `availableAt` | 14.2 |
+| `rewardNewSpot` | `uid`, `spotId` | +20; `ALREADY_REWARDED`, `DAILY_SPOT_LIMIT` or `SAME_SPOT_REWARDED` | 14.4 |
+| `processReview` | `uid`, `spotKey` | +5 and the badge; `ALREADY_REWARDED` | 14.5 |
+| `dailySnack` | `uid` | 0 points; `TOO_EARLY` with `availableAt` | 14.6 |
+| `petTap` | `uid` | 0 points; `TOO_EARLY` with `availableAt` | 14.6 |
 
-- `RewardRepository.rewardNewSpot` and `processReview` exist and the forms call them after every successful save, but they award nothing until step 14.8. Screens show points only from their result. `processReview` does not need to update the rating totals: `ReviewRepository` already does.
-- The step 10.8 limits for +20 (at most 5 rewarded spots in 24 hours, no similar own spot within 50 m) belong to `rewardNewSpot`. The app already warns about similar names within 50 m.
-- Until step 14.8 is built, the rules deny every write to points, streak, pet stats, `checkins`, `checkinHistory`, `pointEvents` and `leaderboards`.
+- Every method returns a `Result`: `pointsAwarded`, `totalPoints`, `streak`, `evolvedTo`, `refusal`, `availableAt`. Screens show points only from it.
+- `CheckInViewModel` measures the position and `CheckInRules` checks distance, accuracy and age before `checkIn` is called.
+- One reward writes in one transaction: `users`, `publicProfiles`, three leaderboard entries, `pointEvents`, and the documents of its own kind. `RewardPlan` works them out and `firestore.rules` accepts only all of them together. **Change both at the same time.**
+- `RewardPlanTest` stores the exact writes in `firestore-tests/reward-writes.json`, and `reward-writes.test.js` replays them against the rules.
+- The rules use `request.time`. The app uses the phone's clock to work out the same week, month and day, so a phone with a wrong date is refused.
+- Pet stats in the rules are upper limits with one hour of tolerance. Points have no tolerance.
+- +20 is given for at most 5 spots in 24 hours, and not for a name that the user was already rewarded for within 50 m. Names are compared by plain letters and digits only.
 - The owner may read `checkins/{uid}/spots/{spotKey}` to show the cooldown (step 14.3).
 - Profile creation is not a reward. `ProfileRepository.ensureProfile` does it (step 4.4).
 
@@ -161,7 +170,7 @@ Idempotency keys for `pointEvents/{eventId}`:
 |---|---|
 | New spot | `spot_<spotId>` |
 | First review | `review_<uid>_<spotKey>` |
-| Check-in | `checkin_<uid>_<requestId>` *(proposed)* |
+| Check-in | `checkin_<uid>_<requestId>`; the cooldown document stops a second one within 24 hours |
 
 ## 6. Repository methods
 
@@ -170,13 +179,15 @@ Names are *(proposed)* unless the class already exists. Every asynchronous metho
 | Class | Methods |
 |---|---|
 | `AuthRepository` | `isSignedIn`, `isGuest`, `setGuest`, `signInWithEmail`, `register`, `sendPasswordReset`, `signInWithGoogle`, `signOut`, `getCurrentUser` |
-| `ProfileRepository` | `ensureProfile` |
+| `ProfileRepository` | `ensureProfile`, `observeProfile` |
 | `PlacesRepository` | `searchNearby`, `fetchDetails` |
 | `SpotRepository` | `loadNearby`, `loadByKey`, `newSpotId`, `saveSpot` (create and edit), `findSimilarSpot`, `deleteSpot` |
 | `PhotoRepository` | `load` |
 | `ReviewRepository` | `loadReviews`, `loadOwnReview`, `saveReview`, `deleteReview` |
 | `FavouriteRepository` | `observeFavourites`, `observeIsFavourite`, `addFavourite`, `removeFavourite` |
-| `RewardRepository` | `checkIn`, `rewardNewSpot`, `processReview`, `dailySnack`, `petTap` |
+| `RewardRepository` | `checkIn`, `observeCheckInAvailableAt`, `rewardNewSpot`, `processReview`, `dailySnack`, `petTap` |
+| `CheckInHistoryRepository` | `load` |
+| `LeaderboardRepository` | `loadTop`, `loadOwn` |
 | `NotificationRepository` | `observeNotifications`, `markRead`, `savePreferences`, `registerDevice`, `unregisterDevice` |
 
 ## 7. Resolved questions

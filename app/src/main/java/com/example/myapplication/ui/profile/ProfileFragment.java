@@ -65,7 +65,8 @@ public class ProfileFragment extends Fragment {
         opens(binding.leaderboardButton, R.id.leaderboardFragment);
         opens(binding.historyButton, R.id.checkInHistoryFragment);
         opens(binding.notificationsButton, R.id.notificationsFragment);
-        binding.logOutButton.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
+        binding.logOutButton.setOnClickListener(v ->
+                new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.log_out_title)
                 .setMessage(R.string.log_out_message)
                 .setNegativeButton(R.string.action_cancel, null)

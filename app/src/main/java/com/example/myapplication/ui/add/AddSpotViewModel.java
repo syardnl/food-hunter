@@ -69,7 +69,8 @@ public class AddSpotViewModel extends AndroidViewModel {
         public final String duplicateName;
 
         private Submission(boolean working, @Nullable String savedKey,
-                @Nullable RewardRepository.Result reward, @Nullable Exception problem, @Nullable String duplicateName) {
+                @Nullable RewardRepository.Result reward, @Nullable Exception problem,
+                @Nullable String duplicateName) {
             this.duplicateName = duplicateName;
             this.working = working;
             this.savedKey = savedKey;
