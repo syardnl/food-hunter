@@ -64,7 +64,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:enabled="false"
                 android:text="@string/chip_within_3km" />
 
             <com.google.android.material.chip.Chip
@@ -72,7 +71,6 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:enabled="false"
                 android:text="@string/chip_up_to_rm7" />
 
             <com.google.android.material.chip.Chip
@@ -80,10 +78,21 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:enabled="false"
                 android:text="@string/chip_halal" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/no_match"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:paddingHorizontal="@dimen/spacing_16"
+        android:paddingBottom="@dimen/spacing_8"
+        android:text="@string/map_no_match"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnBackground"
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/location_banner"

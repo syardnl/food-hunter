@@ -182,6 +182,9 @@
     <string name="search_open_map_first">Open the map to load food spots near you.</string>
     <string name="action_open_map">Open map</string>
 
+    <!-- Map filters -->
+    <string name="map_no_match">No spots match your filters.</string>
+
     <!-- Temporary buttons, debug builds only -->
     <string name="debug_action">Debug: %1$s</string>
     <string name="debug_action_done">Debug: %1$s continues here</string>

@@ -22,8 +22,12 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.NearbyResult;
 import com.example.myapplication.databinding.FragmentMapBinding;
+import com.example.myapplication.model.HalalStatus;
+import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.SearchCentre;
+import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.service.LocationFix;
 import com.example.myapplication.service.LocationProvider;
@@ -35,6 +39,7 @@ import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.details.SpotDetailFragment;
 import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.PermissionHelper.LocationAccess;
+import com.example.myapplication.util.SpotFilters;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.MapViewModel.LocationStatus;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -84,6 +89,7 @@ public class MapFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         setUpMap(savedInstanceState);
         setUpButtons();
+        setUpFilterChips();
         viewModel.getLocationStatus().observe(getViewLifecycleOwner(), status -> renderBanner());
         viewModel.getCentre().observe(getViewLifecycleOwner(), this::showCentre);
         viewModel.getNearby().observe(getViewLifecycleOwner(), this::showNearby);
@@ -155,9 +161,47 @@ public class MapFragment extends Fragment {
                 openTab(R.id.addSpotFragment);
             }
         });
-        if (map != null && nearby.result != null) {
-            map.setSpots(nearby.result.items);
+        showMarkers();
+    }
+
+    /** Uses the same filter as Search, except the search words, which are not visible here. */
+    private void showMarkers() {
+        NearbyResult result = viewModel.getNearby().getValue().result;
+        if (result == null) {
+            return;
         }
+        List<SpotItem> spots = SpotFilters.apply(result.items,
+                filter().withQuery(""));
+        binding.noMatch.setVisibility(
+                spots.isEmpty() && !result.items.isEmpty() ? View.VISIBLE : View.GONE);
+        if (map != null) {
+            map.setSpots(spots);
+        }
+    }
+
+    private void setUpFilterChips() {
+        // The view model remembers the choices, also when they are changed on Search.
+        binding.filterChips.setSaveFromParentEnabled(false);
+        // Clicks only, so that showing the current choice does not count as a new one.
+        binding.chipDistance.setOnClickListener(v -> viewModel.setFilter(filter()
+                .withMaxDistance(SpotFilter.DEFAULT.maxDistanceMetres)));
+        binding.chipPrice.setOnClickListener(v -> viewModel.setFilter(filter()
+                .withPrice(binding.chipPrice.isChecked() ? PriceBand.UP_TO_RM7 : null)));
+        binding.chipHalal.setOnClickListener(v -> viewModel.setFilter(filter()
+                .withHalal(binding.chipHalal.isChecked() ? HalalStatus.HALAL : null)));
+        viewModel.getFilter().observe(getViewLifecycleOwner(), filter -> {
+            binding.chipDistance.setChecked(
+                    filter.maxDistanceMetres == SpotFilter.DEFAULT.maxDistanceMetres);
+            binding.chipPrice.setChecked(filter.price == PriceBand.UP_TO_RM7);
+            binding.chipHalal.setChecked(filter.halal == HalalStatus.HALAL);
+            binding.spotCard.setVisibility(View.GONE); // Its marker may be gone.
+            showMarkers();
+        });
+    }
+
+    @NonNull
+    private SpotFilter filter() {
+        return viewModel.getFilter().getValue();
     }
 
     private void retry() {

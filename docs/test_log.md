@@ -85,3 +85,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 8.3 each filter and combinations (T05) | | Phone | Pending | |
 | 8.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 92 unit tests |
 | 8.4 nearest, cheapest, best rated | | Phone | Pending | |
+| 8.5 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 92 unit tests |
+| 8.5 a chip set on Map is set on Search and the other way round | | Phone | Pending | |
