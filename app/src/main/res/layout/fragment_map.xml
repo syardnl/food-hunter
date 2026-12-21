@@ -301,6 +301,7 @@
             android:layout_gravity="bottom"
             android:background="@color/map_credits_background"
             android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min"
             android:paddingHorizontal="@dimen/spacing_8"
             android:paddingVertical="@dimen/spacing_4"
             android:text="@string/map_credits"

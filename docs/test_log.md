@@ -201,3 +201,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 20.1 every screen looks consistent side by side | | Phone | Pending | |
 | 20.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 141 unit tests |
 | 20.2 airplane mode: History, Leaderboard, Favourites, Notifications, Profile and Si Nasi say that there is no internet instead of being empty, and Retry works | | Phone | Pending | |
+| 20.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 142 unit tests |
+| 20.3 Accessibility Scanner on every screen, largest font, and Map to detail to review with TalkBack only | | Phone | Pending | |
