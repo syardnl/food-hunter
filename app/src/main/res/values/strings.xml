@@ -84,6 +84,11 @@
     <string name="sign_in_dialog_message">Guests can browse the map and view spots. You need an account to add spots, save favourites, check in and write reviews.</string>
     <string name="action_not_now">Not now</string>
 
+    <!-- Location permission -->
+    <string name="location_reason_title">Find food near you</string>
+    <string name="location_reason_message">Food Hunter uses your location to show food spots within 3 km and to measure how far away they are. You can also use the map without it.</string>
+    <string name="action_continue">Continue</string>
+
     <!-- Temporary buttons, debug builds only -->
     <string name="debug_action">Debug: %1$s</string>
     <string name="debug_action_done">Debug: %1$s continues here</string>
