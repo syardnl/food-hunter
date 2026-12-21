@@ -13,11 +13,17 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.FragmentQrScannerBinding;
+import com.example.myapplication.ui.details.SpotDetailFragment;
 import com.example.myapplication.util.PermissionHelper;
+import com.example.myapplication.util.QrPayloadCodec;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.zxing.BarcodeFormat;
 import com.journeyapps.barcodescanner.DecoratedBarcodeView;
 import com.journeyapps.barcodescanner.DefaultDecoderFactory;
@@ -32,6 +38,8 @@ public class QrScannerFragment extends Fragment {
 
     private FragmentQrScannerBinding binding;
     private boolean torchOn;
+    @Nullable
+    private Snackbar rejection;
 
     @Nullable
     @Override
@@ -53,10 +61,34 @@ public class QrScannerFragment extends Fragment {
         binding.scanner.setStatusText("");
         binding.scanner.getBarcodeView().setDecoderFactory(new DefaultDecoderFactory(
                 Collections.singletonList(BarcodeFormat.QR_CODE)));
+        binding.scanner.decodeContinuous(result -> onScanned(result.getText()));
         setUpTorch();
         if (savedInstanceState == null && !hasPermission()) {
             permission.launch(Manifest.permission.CAMERA);
         }
+    }
+
+    /** The camera reports the same code many times a second. */
+    private void onScanned(@Nullable String text) {
+        NavController navigation = NavHostFragment.findNavController(this);
+        NavDestination current = navigation.getCurrentDestination();
+        if (binding == null || current == null || current.getId() != R.id.qrScannerFragment) {
+            return; // Already opened.
+        }
+        String spotKey = QrPayloadCodec.decode(text);
+        if (spotKey == null) {
+            // Never shows or keeps the text: it could be a payment code.
+            if (rejection == null || !rejection.isShownOrQueued()) {
+                rejection = Snackbar.make(binding.getRoot(), R.string.scan_rejected,
+                        Snackbar.LENGTH_LONG);
+                rejection.show();
+            }
+            return;
+        }
+        binding.scanner.pause();
+        // Replaces the scanner, so Back from the spot returns to the map.
+        navigation.navigate(R.id.spotDetailFragment, SpotDetailFragment.arguments(spotKey),
+                new NavOptions.Builder().setPopUpTo(R.id.qrScannerFragment, true).build());
     }
 
     private void setUpTorch() {

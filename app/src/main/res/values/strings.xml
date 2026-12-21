@@ -317,6 +317,9 @@
     <string name="scan_torch_on">Turn on the light</string>
     <string name="scan_torch_off">Turn off the light</string>
 
+    <!-- Scan results -->
+    <string name="scan_rejected">This isn\'t a Food Hunter spot code</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

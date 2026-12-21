@@ -148,3 +148,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 13.1 a normal QR app reads the expected text, share sheet sends the image, points unchanged | | Phone | Pending | |
 | 13.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 113 unit tests |
 | 13.2 preview shows, permission denied is explained, camera and light stop when leaving | | Phone | Pending | |
+| 13.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 113 unit tests |
+| 13.3 two phones: same spot opens; payment, website and v2 codes rejected; deleted spot unavailable; points unchanged (T06, T07) | | Phone | Pending | |
