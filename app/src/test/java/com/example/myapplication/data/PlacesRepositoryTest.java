@@ -7,6 +7,7 @@ import static org.junit.Assert.assertSame;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.myapplication.model.Place;
 import com.google.android.gms.tasks.Task;
 
 import org.junit.Test;
@@ -83,6 +84,18 @@ public class PlacesRepositoryTest {
         assertNull(search(LAT, true).getResult().problem);
     }
 
+    @Test
+    public void detailsOnlyCostARequestForUnknownPlaces() {
+        search(LAT, false);
+        assertEquals("A", repository.fetchDetails("a").getResult().name);
+        assertEquals(0, client.detailRequests);
+
+        Task<Place> unknown = repository.fetchDetails("b");
+        runWaiting();
+        assertEquals("B", unknown.getResult().name);
+        assertEquals(1, client.detailRequests);
+    }
+
     private Task<PlacesResult> search(double latitude, boolean refresh) {
         Task<PlacesResult> task = repository.searchNearby(latitude, LNG, refresh);
         runWaiting();
@@ -98,6 +111,7 @@ public class PlacesRepositoryTest {
     private static class FakeClient extends GeoapifyClient {
 
         int requests;
+        int detailRequests;
         @Nullable
         PlacesException.Reason problem;
 
@@ -110,6 +124,14 @@ public class PlacesRepositoryTest {
             }
             return "{\"features\":[{\"properties\":"
                     + "{\"place_id\":\"a\",\"name\":\"A\",\"lat\":3.07,\"lon\":101.5}}]}";
+        }
+
+        @NonNull
+        @Override
+        String details(@NonNull String placeId) {
+            detailRequests++;
+            return "{\"features\":[{\"properties\":{\"place_id\":\"" + placeId
+                    + "\",\"name\":\"B\",\"lat\":3.07,\"lon\":101.5}}]}";
         }
     }
 

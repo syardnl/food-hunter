@@ -78,6 +78,29 @@ public class PlacesRepository {
         return lastSearch;
     }
 
+    /**
+     * Full details of one place. Places from the last nearby search already have them, so only an
+     * unknown place, for example from a scanned QR code, costs a request.
+     */
+    @MainThread
+    @NonNull
+    public Task<Place> fetchDetails(@NonNull String placeId) {
+        if (lastSearch != null && lastSearch.isSuccessful()) {
+            for (Place place : lastSearch.getResult().places) {
+                if (place.id.equals(placeId)) {
+                    return Tasks.forResult(place);
+                }
+            }
+        }
+        return Tasks.call(executor, () -> {
+            List<Place> places = parse(client.details(placeId));
+            if (places.isEmpty()) {
+                throw new PlacesException(PlacesException.Reason.BAD_ANSWER);
+            }
+            return places.get(0);
+        });
+    }
+
     @WorkerThread
     private PlacesResult search(double latitude, double longitude) throws PlacesException {
         try {
