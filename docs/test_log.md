@@ -167,3 +167,6 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 16.1 values update within seconds after a check-in; 99, 100 and 500 points show Hunter, Pro Hunter and Legend | | Phone | Pending | |
 | 16.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 121 unit tests |
 | 16.2 two check-ins show with correct Malaysian times | | Phone | Pending | |
+| 16.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 121 unit tests |
+| 16.3 podium 1 to 3, own row highlighted or pinned, tabs differ (T16) | | Phone | Pending | |
+| 16.3 security rules | 2026-12-21 | Firestore emulator, `npm test` | Pass | 62 rules tests |

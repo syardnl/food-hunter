@@ -21,6 +21,9 @@
     <dimen name="scan_frame_size">260dp</dimen>
     <dimen name="pet_preview_size">120dp</dimen>
     <dimen name="avatar_size">64dp</dimen>
+    <dimen name="podium_first">104dp</dimen>
+    <dimen name="podium_second">76dp</dimen>
+    <dimen name="podium_third">52dp</dimen>
     <dimen name="qr_size">280dp</dimen>
     <dimen name="login_logo_size">96dp</dimen>
 

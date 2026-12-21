@@ -371,6 +371,18 @@
     <string name="history_row">%1$s\n%2$s away · +%3$d points</string>
     <string name="history_time_zone">Times are Malaysia time.</string>
 
+    <!-- Leaderboard -->
+    <string name="leaderboard_week">Week</string>
+    <string name="leaderboard_month">Month</string>
+    <string name="leaderboard_all">All-time</string>
+    <string name="leaderboard_empty">Nobody has earned points in this period yet. Check in to be the first!</string>
+    <string name="leaderboard_points">%1$d pts</string>
+    <string name="leaderboard_you">%1$s (you)</string>
+    <string name="leaderboard_rank">#%1$d</string>
+    <string name="leaderboard_spoken">Rank %1$d: %2$s, %3$d points</string>
+    <string name="leaderboard_yours">Your points: %1$d. The list shows the top 50.</string>
+    <string name="leaderboard_yours_none">Your points: 0. Check in at a food spot to join this list.</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>
