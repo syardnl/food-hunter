@@ -69,3 +69,6 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 6.2 one Geoapify log line after opening Map five times, one more after refresh | | Phone | Pending | |
 | 6.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 77 unit tests |
 | 6.3 details of three places match the search | | Phone | Pending | |
+| 7.1 rules and query | 2026-12-21 | Firestore emulator, JavaScript client | Pass | `nearby-query.test.js`; all 29 rules tests pass |
+| 7.1 SpotRepositoryTest | | Android emulator + Firestore emulator | Pending | Compiles; not run |
+| 7.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 79 unit tests |

@@ -20,6 +20,11 @@ public final class DistanceUtils {
         return 2 * EARTH_RADIUS_METRES * Math.asin(Math.sqrt(Math.min(1, a)));
     }
 
+    /** Rounded up slightly, so an area built from it is never too small. */
+    public static double metresToLatitudeDegrees(double metres) {
+        return Math.toDegrees(metres / EARTH_RADIUS_METRES) * 1.001;
+    }
+
     /** True if the two points are at most radiusMetres apart. */
     public static boolean isWithinRadius(double lat1, double lng1, double lat2, double lng2,
             double radiusMetres) {
