@@ -397,7 +397,8 @@ public class SpotDetailFragment extends Fragment {
                 DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_YEAR
                         | DateUtils.FORMAT_ABBREV_MONTH);
         row.author.setText(author);
-        row.starsDate.setText(getString(R.string.review_stars, review.getRating()) + date);
+        String stars = getString(R.string.review_stars, review.getRating());
+        row.starsDate.setText(TextUtils.concat(stars, date));
         row.starsDate.setContentDescription(
                 getString(R.string.review_stars_spoken, review.getRating()) + date);
         row.badge.setVisibility(review.isCheckinBadge() ? View.VISIBLE : View.GONE);

@@ -2,7 +2,6 @@ package com.example.myapplication.ui.map;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -16,8 +15,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.NavDestination;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
@@ -45,14 +42,12 @@ import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.PermissionHelper.LocationAccess;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.MapViewModel.LocationStatus;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import org.maplibre.android.MapLibre;
 import org.maplibre.android.geometry.LatLng;
 import org.maplibre.android.maps.MapView;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -155,7 +150,6 @@ public class MapFragment extends Fragment {
         binding.surpriseButton.setOnClickListener(v -> surprise());
         binding.shakeHint.setText(shakeDetector.isAvailable()
                 ? R.string.map_shake_hint : R.string.map_no_shake_hint);
-        setUpDebugMenu();
         setUpUnreadBadge();
     }
 
@@ -454,38 +448,6 @@ public class MapFragment extends Fragment {
             binding.locationFixButton.setText(action);
             binding.locationFixButton.setOnClickListener(v -> onAction.run());
         }
-    }
-
-    // ---------- Temporary ----------
-
-    /** Debug builds: hold the title to open screens that nothing links to yet. */
-    private void setUpDebugMenu() {
-        boolean debuggable = (requireContext().getApplicationInfo().flags
-                & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-        if (!debuggable) {
-            return;
-        }
-        NavController navController = NavHostFragment.findNavController(this);
-        List<NavDestination> destinations = new ArrayList<>();
-        List<CharSequence> labels = new ArrayList<>();
-        for (NavDestination destination : navController.getGraph()) {
-            if (destination.getId() != R.id.mapFragment
-                    && destination.getId() != R.id.splashFragment) {
-                destinations.add(destination);
-                labels.add(destination.getLabel());
-            }
-        }
-        binding.title.setOnLongClickListener(v -> {
-            new MaterialAlertDialogBuilder(requireContext())
-                    .setItems(labels.toArray(new CharSequence[0]), (dialog, which) -> {
-                        int id = destinations.get(which).getId();
-                        PendingAction action = PendingAction.forDestination(id);
-                        if (action == null || AccountGate.check(requireActivity(), action)) {
-                            navController.navigate(id);
-                        }
-                    }).show();
-            return true;
-        });
     }
 
     // ---------- MapView lifecycle ----------

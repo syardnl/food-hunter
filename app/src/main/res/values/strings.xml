@@ -444,12 +444,4 @@
     <!-- Review alerts -->
     <string name="review_alert_title">New review on %1$s</string>
     <string name="review_alert_message">%1$s rated it %2$d out of 5.</string>
-
-    <!-- Temporary theme preview screen (step 1.6) -->
-    <string name="theme_preview_title">Theme preview</string>
-    <string name="theme_preview_filled_button">Filled button</string>
-    <string name="theme_preview_outlined_button">Outlined button</string>
-    <string name="theme_preview_card">Card with body text</string>
-    <string name="theme_preview_field">Text field</string>
-    <string name="theme_preview_chip">Chip</string>
 </resources>

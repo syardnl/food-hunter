@@ -37,8 +37,8 @@ public final class NotificationPermission {
     /** Explains why, then shows Android's dialog. Answers at once if there is nothing to ask. */
     public void request() {
         Context context = fragment.requireContext();
-        if (Notifier.isAllowed(context)
-                || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || Notifier.isAllowed(context)) {
             onResult.accept(Notifier.isAllowed(context));
             return;
         }
