@@ -75,4 +75,11 @@ The project uses the free Firebase Spark plan, so there is no trusted server (no
 - **Pet stats.** They may be up to one hour of decay too high, which allows for phone clocks that are slightly behind. This never affects points.
 - **Several accounts.** One person can create more than one.
 
+**Notifications**
+
+- **New reviews are only noticed while the app is open.** Sending a push message to another user's closed app needs a trusted server. Instead, the app watches the user's own spots (up to 30) while it is on the screen, and also reports reviews that arrived while it was closed the next time it is opened. There is no automatic FCM message.
+- **FCM is only the transport.** The app saves its token and can receive messages, but nothing sends them automatically. The only sender is a person using the Firebase console. The app contains no server key.
+- **The Si Nasi reminder is not exact.** Android may deliver it later to save battery, and not at all after a force-stop.
+- **No alert near saved spots.** Step 19.7 was not built, so the app has no switch or channel for it and never asks for background location.
+
 A phone with a wrong date or time cannot earn rewards until its clock is corrected. Preventing false locations and invented places needs a trusted server, such as Cloud Functions with App Check, which needs billing.

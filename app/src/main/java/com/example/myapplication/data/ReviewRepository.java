@@ -11,20 +11,25 @@ import com.example.myapplication.util.RatingTotals;
 import com.example.myapplication.util.SpotKeys;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldPath;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.MetadataChanges;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.Transaction;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Reviews of any spot, at most one per user. A review, its photo and the spot's rating totals
@@ -53,6 +58,33 @@ public class ReviewRepository {
                     List<Review> reviews = documents.toObjects(Review.class);
                     Collections.sort(reviews, NEWEST_FIRST);
                     return addNames(reviews);
+                });
+    }
+
+    /**
+     * Reports when the rating of each spot last changed, in epoch milliseconds, now and after
+     * every change. Only answers from the server count.
+     *
+     * @param spotKeys at most 30
+     */
+    @NonNull
+    public ListenerRegistration observeRatingChanges(@NonNull Collection<String> spotKeys,
+            @NonNull Consumer<Map<String, Long>> onChange) {
+        return firestore.collection("spotMeta")
+                .whereIn(FieldPath.documentId(), new ArrayList<>(spotKeys))
+                // Otherwise there is no second report if the server agrees with the phone's copy.
+                .addSnapshotListener(MetadataChanges.INCLUDE, (documents, problem) -> {
+                    if (documents == null || documents.getMetadata().isFromCache()) {
+                        return;
+                    }
+                    Map<String, Long> times = new HashMap<>();
+                    for (DocumentSnapshot meta : documents) {
+                        Timestamp time = meta.getTimestamp("updatedAt");
+                        if (time != null) { // Null while it is still being saved.
+                            times.put(meta.getId(), time.toDate().getTime());
+                        }
+                    }
+                    onChange.accept(times);
                 });
     }
 

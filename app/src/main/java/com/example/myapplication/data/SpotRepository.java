@@ -27,6 +27,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.GeoPoint;
+import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
@@ -34,10 +35,13 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** Loads food spots and saves community spots. */
 public class SpotRepository {
 
+    /** Firestore accepts at most 30 values in the query that follows their ratings. */
+    private static final int OWN_SPOTS_LIMIT = 30;
     private static final String TAG = "SpotRepository";
     private static final String HALAL_SOURCE_USER_REPORTED = "USER_REPORTED";
     /** docs/contracts.md section 1. */
@@ -121,6 +125,28 @@ public class SpotRepository {
                     ? item.withMeta(metaTask.getResult().toObject(SpotMeta.class))
                     : item.withUnknownRatings());
         });
+    }
+
+    /**
+     * Reports the keys and names of up to 30 spots of this user, now and after every change. The
+     * query only compares for equality, so it needs no index.
+     */
+    @NonNull
+    public ListenerRegistration observeOwnSpots(@NonNull String uid,
+            @NonNull Consumer<Map<String, String>> onSpots) {
+        return firestore.collection("spots").whereEqualTo("ownerId", uid)
+                .whereEqualTo("status", SpotStatus.ACTIVE.name()).limit(OWN_SPOTS_LIMIT)
+                .addSnapshotListener((documents, problem) -> {
+                    if (documents == null) {
+                        return;
+                    }
+                    Map<String, String> names = new HashMap<>();
+                    for (DocumentSnapshot spot : documents) {
+                        names.put(SpotKeys.build(SpotSource.COMMUNITY, spot.getId()),
+                                spot.getString("name"));
+                    }
+                    onSpots.accept(names);
+                });
     }
 
     /** For a spot that does not exist yet. Reuse it when trying again, to avoid duplicates. */

@@ -195,3 +195,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 19.4 history shows the pet reminder; tapping opens Si Nasi and the badge on the bell drops by one | | Phone | Pending | |
 | 19.5 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 138 unit tests |
 | 19.5 device document appears after sign-in, a Firebase console message arrives in the background and in the open app, the document is gone after logout; this only proves the transport | | Phone | Pending | |
+| 19.6 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 140 unit tests |
+| 19.6 phone B reviews a spot of phone A: A is told while the app is open, or at the next opening; own reviews and the switched-off alert stay silent (T18, without a server) | | Phone | Pending | |

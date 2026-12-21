@@ -79,6 +79,15 @@ test('owner changes preferences', () => assertSucceeds(userA.doc('users/a').upda
   updatedAt: serverTimestamp(),
 })));
 
+test('queries of the review alert are allowed', async () => {
+  await assertSucceeds(userA.collection('spots').where('ownerId', '==', 'a')
+    .where('status', '==', 'ACTIVE').limit(30).get());
+  await assertSucceeds(userA.collection('spotMeta')
+    .where('__name__', 'in', ['community_1']).get());
+  await assertSucceeds(userA.collection('spotMeta/community_1/reviews')
+    .where('status', '==', 'PUBLISHED').get());
+});
+
 test('one reminder switch can be saved alone', async () => {
   await assertSucceeds(userA.doc('users/a').update({
     'preferences.reviewAlert': true, updatedAt: serverTimestamp(),

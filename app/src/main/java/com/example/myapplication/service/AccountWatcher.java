@@ -16,6 +16,7 @@ import java.util.Objects;
 public class AccountWatcher {
 
     private final Context context;
+    private final ReviewWatcher reviewWatcher;
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private final FirebaseAuth.AuthStateListener onAccount = this::onAccount;
     /** Whose phone this is. Registering once per start is enough. */
@@ -28,6 +29,7 @@ public class AccountWatcher {
 
     public AccountWatcher(@NonNull Context context) {
         this.context = context.getApplicationContext();
+        reviewWatcher = new ReviewWatcher(this.context);
     }
 
     public void start() {
@@ -53,6 +55,7 @@ public class AccountWatcher {
             return;
         }
         uid = newUid;
+        reviewWatcher.stop();
         if (profileListener != null) {
             profileListener.remove();
             profileListener = null;
@@ -66,5 +69,10 @@ public class AccountWatcher {
 
     private void onProfile(String owner, HunterProfile profile) {
         PetReminder.update(context, owner, profile);
+        if (profile.getPreferences() != null && profile.getPreferences().isReviewAlert()) {
+            reviewWatcher.start(owner);
+        } else {
+            reviewWatcher.forget(owner);
+        }
     }
 }

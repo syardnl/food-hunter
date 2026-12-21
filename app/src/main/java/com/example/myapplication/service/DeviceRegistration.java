@@ -45,9 +45,8 @@ public final class DeviceRegistration {
     public static Task<Void> unregister(@NonNull String uid) {
         Task<Void> removal = FirebaseInstallations.getInstance().getId()
                 .onSuccessTask(id -> new NotificationRepository().unregisterDevice(uid, id));
-        return Tasks.withTimeout(removal, REMOVAL_SECONDS, TimeUnit.SECONDS).continueWith(task -> {
-            FirebaseMessaging.getInstance().deleteToken();
-            return null;
-        });
+        Task<Void> both = Tasks.whenAll(removal, FirebaseMessaging.getInstance().deleteToken());
+        return Tasks.withTimeout(both, REMOVAL_SECONDS, TimeUnit.SECONDS)
+                .continueWith(ignored -> null);
     }
 }

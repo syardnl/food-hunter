@@ -441,6 +441,10 @@
     <!-- Logging out -->
     <string name="logging_out">Logging out…</string>
 
+    <!-- Review alerts -->
+    <string name="review_alert_title">New review on %1$s</string>
+    <string name="review_alert_message">%1$s rated it %2$d out of 5.</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>
