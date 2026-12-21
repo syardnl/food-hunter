@@ -3,6 +3,7 @@ package com.example.myapplication.ui;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 
 import com.example.myapplication.R;
 import com.example.myapplication.model.HalalStatus;
@@ -22,7 +23,7 @@ public final class SpotText {
     public static String price(@NonNull Context context, @NonNull SpotItem spot) {
         Integer min = spot.getPriceMinSen();
         Integer max = spot.getPriceMaxSen();
-        if (min == null && max == null) {
+        if (!hasPrice(spot)) {
             return context.getString(R.string.price_unknown);
         }
         if (min == null) {
@@ -39,7 +40,7 @@ public final class SpotText {
 
     @NonNull
     public static String distance(@NonNull Context context, @NonNull SpotItem spot) {
-        if (Double.isNaN(spot.getDistanceMetres())) {
+        if (!hasDistance(spot)) {
             return context.getString(R.string.distance_unknown);
         }
         int metres = SpotFormat.roundedMetres(spot.getDistanceMetres());
@@ -52,7 +53,7 @@ public final class SpotText {
     /** Always names who said so: the app does not certify anything. */
     @NonNull
     public static String halal(@NonNull Context context, @NonNull SpotItem spot) {
-        if (spot.getHalalStatus() == HalalStatus.UNKNOWN) {
+        if (!hasHalal(spot)) {
             return context.getString(R.string.halal_unknown);
         }
         String status = context.getString(spot.getHalalStatus() == HalalStatus.HALAL
@@ -60,6 +61,33 @@ public final class SpotText {
         return context.getString(
                 SpotItem.HALAL_SOURCE_OPENSTREETMAP.equals(spot.getHalalSource())
                         ? R.string.halal_openstreetmap : R.string.halal_reported, status);
+    }
+
+    /** One sentence for everything that is not known, or 0 if nothing is missing. */
+    @StringRes
+    public static int missing(@NonNull SpotItem spot) {
+        boolean price = !hasPrice(spot);
+        boolean distance = !hasDistance(spot);
+        if (hasHalal(spot)) {
+            return price && distance ? R.string.missing_price_distance
+                    : price ? R.string.missing_price
+                    : distance ? R.string.missing_distance : 0;
+        }
+        return price && distance ? R.string.missing_all
+                : price ? R.string.missing_price_halal
+                : distance ? R.string.missing_distance_halal : R.string.missing_halal;
+    }
+
+    static boolean hasPrice(@NonNull SpotItem spot) {
+        return spot.getPriceMinSen() != null || spot.getPriceMaxSen() != null;
+    }
+
+    static boolean hasDistance(@NonNull SpotItem spot) {
+        return !Double.isNaN(spot.getDistanceMetres());
+    }
+
+    static boolean hasHalal(@NonNull SpotItem spot) {
+        return spot.getHalalStatus() != HalalStatus.UNKNOWN;
     }
 
     /** @param spoken true for a wording that TalkBack reads well */

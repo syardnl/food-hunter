@@ -131,6 +131,14 @@
     <string name="price_from">From RM%1$s</string>
     <string name="price_up_to">Up to RM%1$s</string>
     <string name="halal_unknown">Halal status unknown</string>
+    <!-- One line on a spot card for everything that is missing -->
+    <string name="missing_price">Price not known yet</string>
+    <string name="missing_halal">Halal status not known yet</string>
+    <string name="missing_distance">Distance not known yet</string>
+    <string name="missing_price_halal">Price and halal status not known yet</string>
+    <string name="missing_price_distance">Price and distance not known yet</string>
+    <string name="missing_distance_halal">Distance and halal status not known yet</string>
+    <string name="missing_all">Price, distance and halal status not known yet</string>
     <string name="halal_yes">Halal</string>
     <string name="halal_no">Non-Halal</string>
     <string name="halal_reported">%1$s (user-reported)</string>

@@ -23,17 +23,19 @@
             android:orientation="horizontal"
             android:padding="@dimen/spacing_12">
 
-            <ImageView
+            <!-- Only for spots that have a photo. -->
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/thumbnail"
                 android:importantForAccessibility="no"
                 android:layout_width="@dimen/spot_thumbnail_size"
                 android:layout_height="@dimen/spot_thumbnail_size"
-                android:src="@drawable/ic_logo" />
+                android:layout_marginEnd="@dimen/spacing_12"
+                app:shapeAppearance="?attr/shapeAppearanceCornerSmall"
+                tools:src="@drawable/ic_logo" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_12"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -67,13 +69,41 @@
                     tools:text="Halal (user-reported)" />
 
                 <TextView
-                    android:id="@+id/rating_source"
+                    android:id="@+id/missing"
                     android:importantForAccessibility="no"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurface"
-                    tools:text="No ratings yet · Shared by a user" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="@string/missing_price_halal" />
+
+                <LinearLayout
+                    android:id="@+id/source_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- The same marker as on the map. The text beside it says what it means. -->
+                    <ImageView
+                        android:id="@+id/source_marker"
+                        android:importantForAccessibility="no"
+                        android:layout_width="@dimen/source_marker_size"
+                        android:layout_height="@dimen/source_marker_size"
+                        tools:src="@drawable/ic_marker_community" />
+
+                    <TextView
+                        android:id="@+id/source_rating"
+                        android:importantForAccessibility="no"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_4"
+                        android:layout_weight="1"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="Shared by a user · No ratings yet" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
