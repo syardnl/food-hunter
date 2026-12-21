@@ -92,6 +92,11 @@
         android:label="@string/title_leaderboard" />
 
     <fragment
+        android:id="@+id/checkInHistoryFragment"
+        android:name="com.example.myapplication.ui.profile.CheckInHistoryFragment"
+        android:label="@string/profile_check_in_history" />
+
+    <fragment
         android:id="@+id/notificationsFragment"
         android:name="com.example.myapplication.ui.notifications.NotificationsFragment"
         android:label="@string/title_notifications" />

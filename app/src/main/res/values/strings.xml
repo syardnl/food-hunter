@@ -366,6 +366,11 @@
     <string name="mood_hungry">hungry</string>
     <string name="mood_weak">weak</string>
 
+    <!-- Check-in history -->
+    <string name="history_empty">No check-ins yet. Open a food spot nearby and check in there.</string>
+    <string name="history_row">%1$s\n%2$s away · +%3$d points</string>
+    <string name="history_time_zone">Times are Malaysia time.</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

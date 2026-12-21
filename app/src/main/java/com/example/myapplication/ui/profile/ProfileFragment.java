@@ -60,6 +60,7 @@ public class ProfileFragment extends Fragment {
         opens(binding.petCard, R.id.petFragment);
         opens(binding.petButton, R.id.petFragment);
         opens(binding.leaderboardButton, R.id.leaderboardFragment);
+        opens(binding.historyButton, R.id.checkInHistoryFragment);
         opens(binding.notificationsButton, R.id.notificationsFragment);
         binding.logOutButton.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.log_out_title)
