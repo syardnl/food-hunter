@@ -205,3 +205,4 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 20.3 Accessibility Scanner on every screen, largest font, and Map to detail to review with TalkBack only | | Phone | Pending | |
 | 20.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 144 unit tests |
 | 20.4 half a form and its photo stay after turning the phone, and with Don't keep activities; no crash | | Phone | Pending | |
+| 18.1–20.4 final check | 2026-12-21 | `gradlew assembleDebug assembleRelease assembleDebugAndroidTest testDebugUnitTest lintDebug` + all rules tests | Pass | 144 unit tests, 64 rules tests, lint 0 errors. The release APK is unsigned. No sensor, vibration, notification, push message, rotation or TalkBack was tested on a phone |

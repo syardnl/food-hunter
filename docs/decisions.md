@@ -34,7 +34,13 @@ Where this file and the blueprint or the implementation plan disagree, this file
 | 15.3 | The check-in vibration uses the helper from step 18.1. |
 | 16.2 | The history stores the spot's name, so old entries cost no Geoapify credit and still work after a spot is deleted. |
 | 16.3 | Ties are ordered by UID in descending order. That needs no extra Firestore index. |
-| 19.6 Automatic review push | Not possible as planned, because it needs a trusted server. |
+| 18.2 | The shake threshold is 11 m/s². It is a starting value that three people still have to tune on phones. |
+| 19.1 | Only two channels and two switches: Si Nasi and reviews. The one for nearby saved spots is missing, because step 19.7 was skipped. The field `nearbyFavouriteAlert` stays in the data and is always `false`. |
+| 19.1 | The permission is asked only when a reminder is turned on, not after the first check-in. |
+| 19.3 | The 2-minute delay is a switch in `src/debug` on the Notifications screen. The release build does not contain it. |
+| 19.6 Automatic review push | Not possible, because it needs a trusted server. `ReviewWatcher` looks for new reviews while the app is open. |
+| 19.7 Nearby saved spot alert | Skipped (stretch step). |
+| 20.1 | The theme preview, the placeholder screen and the hidden debug menu on Map are deleted, because every screen is reachable now. |
 
 ## Rules to keep
 
