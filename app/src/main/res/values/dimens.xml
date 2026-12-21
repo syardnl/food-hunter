@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="spacing_4">4dp</dimen>
+    <dimen name="spacing_8">8dp</dimen>
+    <dimen name="spacing_12">12dp</dimen>
+    <dimen name="spacing_16">16dp</dimen>
+    <dimen name="spacing_24">24dp</dimen>
+
+    <dimen name="corner_radius_12">12dp</dimen>
+    <dimen name="corner_radius_20">20dp</dimen>
+
+    <dimen name="touch_target_min">48dp</dimen>
+
+    <dimen name="text_heading_large">28sp</dimen>
+    <dimen name="text_heading">24sp</dimen>
+    <dimen name="text_body">16sp</dimen>
+    <dimen name="text_label">14sp</dimen>
+</resources>

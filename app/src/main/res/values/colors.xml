@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Food Hunter design tokens -->
+    <color name="mango">#F59E42</color>
+    <color name="pandan">#548B57</color>
+    <color name="cream">#FFF5E4</color>
+    <color name="golden">#F4CF62</color>
+    <color name="cocoa">#493629</color>
+    <color name="dark_green">#285D3B</color>
+    <color name="white">#FFFFFF</color>
+    <color name="error">#B3261E</color>
+
+    <!-- Navigation bar behind 3-button navigation on API 24-25, where icons are always white -->
+    <color name="navigation_bar_scrim_legacy">#80000000</color>
 </resources>
