@@ -1,0 +1,58 @@
+package com.example.myapplication.service;
+
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.example.myapplication.data.ProfileRepository;
+import com.example.myapplication.model.HunterProfile;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.ListenerRegistration;
+
+import java.util.Objects;
+
+/** Follows the signed-in user while the app is on the screen. */
+public class AccountWatcher {
+
+    private final Context context;
+    private final FirebaseAuth auth = FirebaseAuth.getInstance();
+    private final FirebaseAuth.AuthStateListener onAccount = changed -> follow(changed.getUid());
+    @Nullable
+    private String uid;
+    @Nullable
+    private ListenerRegistration profileListener;
+
+    public AccountWatcher(@NonNull Context context) {
+        this.context = context.getApplicationContext();
+    }
+
+    public void start() {
+        auth.addAuthStateListener(onAccount); // Also reports the current user at once.
+    }
+
+    public void stop() {
+        auth.removeAuthStateListener(onAccount);
+        follow(null);
+    }
+
+    private void follow(@Nullable String newUid) {
+        if (Objects.equals(uid, newUid)) {
+            return;
+        }
+        uid = newUid;
+        if (profileListener != null) {
+            profileListener.remove();
+            profileListener = null;
+        }
+        if (newUid != null) {
+            // A problem needs no message here: the screens that show the profile explain it.
+            profileListener = new ProfileRepository().observeProfile(newUid,
+                    profile -> onProfile(newUid, profile), problem -> { });
+        }
+    }
+
+    private void onProfile(String owner, HunterProfile profile) {
+        PetReminder.update(context, owner, profile);
+    }
+}

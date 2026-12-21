@@ -11,12 +11,14 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.myapplication.DebugTools;
 import com.example.myapplication.R;
 import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.data.NotificationRepository;
 import com.example.myapplication.databinding.FragmentNotificationsBinding;
 import com.example.myapplication.model.HunterProfile;
 import com.example.myapplication.service.Notifier;
+import com.example.myapplication.service.PetReminder;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.util.NotificationPermission;
 import com.example.myapplication.viewmodel.ProfileViewModel;
@@ -69,6 +71,12 @@ public class NotificationsFragment extends Fragment {
         viewModel = new ViewModelProvider(this).get(NotificationsViewModel.class);
         setUpSwitch(binding.petSwitch, NotificationRepository.PET_REMINDER);
         setUpSwitch(binding.reviewSwitch, NotificationRepository.REVIEW_ALERT);
+        DebugTools.addPetReminderSwitch(binding.debugPanel, () -> {
+            HunterProfile profile = profiles.getProfile().getValue();
+            if (profile != null) {
+                PetReminder.update(requireContext(), uid, profile);
+            }
+        });
         binding.settingsButton.setOnClickListener(
                 v -> NotificationPermission.openSettings(requireContext()));
         binding.progress.setVisibility(View.VISIBLE);

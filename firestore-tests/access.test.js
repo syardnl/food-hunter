@@ -87,7 +87,7 @@ test('one reminder switch can be saved alone', async () => {
     'preferences.reviewAlert': false, updatedAt: serverTimestamp(),
   }));
   await assertFails(userA.doc('users/a').update({
-    'preferences.reviewAlert': true, 'pet.fullnessAtUpdate': 100, updatedAt: serverTimestamp(),
+    'preferences.reviewAlert': true, 'pet.fullnessAtUpdate': 50, updatedAt: serverTimestamp(),
   }));
 });
 

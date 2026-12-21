@@ -427,6 +427,10 @@
     <string name="notify_review_switch">New reviews on my spots</string>
     <string name="notify_review_details">Checked only while the app is open. You also see reviews from the time it was closed.</string>
 
+    <!-- Hungry reminder -->
+    <string name="notify_hungry_title">Si Nasi is %1$s</string>
+    <string name="notify_hungry_message">Check in at a food spot, or give the daily snack.</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

@@ -7,12 +7,14 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.credentials.ClearCredentialStateRequest;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
 import androidx.credentials.exceptions.ClearCredentialException;
 
+import com.example.myapplication.service.PetReminder;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
@@ -108,8 +110,10 @@ public class AuthRepository {
                 });
     }
 
-    /** Steps 19.3 and 19.5 must also cancel reminders and remove the device token here. */
+    /** Also cancels the reminder and removes notifications, which belong to this user. */
     public void signOut() {
+        PetReminder.cancel(context);
+        NotificationManagerCompat.from(context).cancelAll();
         auth.signOut();
         setGuest(false);
         forgetGoogleAccount();

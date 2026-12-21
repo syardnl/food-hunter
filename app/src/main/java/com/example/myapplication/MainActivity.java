@@ -1,5 +1,6 @@
 package com.example.myapplication;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.MenuItem;
@@ -8,6 +9,7 @@ import android.view.View;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
@@ -19,8 +21,10 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.databinding.ActivityMainBinding;
+import com.example.myapplication.service.AccountWatcher;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
+import com.example.myapplication.ui.notifications.NotificationLink;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -42,6 +46,9 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private NavController navController;
     private boolean firstScreenChosen;
+    private AccountWatcher accountWatcher;
+    @Nullable
+    private Intent waitingNotification;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,8 +68,43 @@ public class MainActivity extends AppCompatActivity {
         }
         navController = navHost.getNavController();
         binding.bottomNav.setOnItemSelectedListener(item -> openTab(item.getItemId()));
+        accountWatcher = new AccountWatcher(this);
+        if (savedInstanceState == null) {
+            openNotification(getIntent());
+        }
         navController.addOnDestinationChangedListener(
                 (controller, destination, arguments) -> onDestinationChanged(destination));
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        accountWatcher.start();
+    }
+
+    @Override
+    protected void onStop() {
+        accountWatcher.stop();
+        super.onStop();
+    }
+
+    /** The user tapped a notification while the app was open. */
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        openNotification(intent);
+    }
+
+    /** At a cold start this waits for Map, so that Back leads there. */
+    private void openNotification(@Nullable Intent intent) {
+        if (!NotificationLink.isIn(intent)) {
+            return;
+        }
+        if (firstScreenChosen) {
+            NotificationLink.open(navController, intent);
+        } else {
+            waitingNotification = intent;
+        }
     }
 
     /**
@@ -89,6 +131,12 @@ public class MainActivity extends AppCompatActivity {
 
     private void onDestinationChanged(@NonNull NavDestination destination) {
         firstScreenChosen = destination.getId() != R.id.splashFragment;
+        if (firstScreenChosen && waitingNotification != null) {
+            Intent notification = waitingNotification;
+            waitingNotification = null;
+            // Not before this change of screens has finished.
+            binding.main.post(() -> NotificationLink.open(navController, notification));
+        }
 
         boolean showBottomNav = !DESTINATIONS_WITHOUT_BOTTOM_NAV.contains(destination.getId());
         binding.bottomNav.setVisibility(showBottomNav ? View.VISIBLE : View.GONE);

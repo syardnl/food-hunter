@@ -189,3 +189,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 19.1 no permission question at first start; Settings lists the channels Si Nasi and Reviews on your spots | | Phone | Pending | |
 | 19.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 133 unit tests |
 | 19.2 permission is asked when a switch is turned on; refusing turns it off again; choices stay after a restart and match Firestore | | Phone | Pending | |
+| 19.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 137 unit tests |
+| 19.3 with the 2-minute debug switch: one notification about 2 minutes after a snack, tapping opens Si Nasi, a new meal cancels the old one, no crash when notifications are blocked (T17) | | Phone | Pending | |

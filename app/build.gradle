@@ -76,6 +76,9 @@ dependencies {
     implementation libs.recyclerview
     implementation libs.exifinterface
     implementation libs.zxing.embedded
+    implementation libs.work.runtime
+    // Firestore already brings Guava. WorkManager also needs it visible to the compiler.
+    compileOnly libs.guava
     testImplementation libs.junit
     testImplementation libs.json
     androidTestImplementation libs.ext.junit
