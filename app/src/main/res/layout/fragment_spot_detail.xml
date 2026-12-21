@@ -40,6 +40,16 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_share_qr"
             android:src="@drawable/ic_share" />
+
+        <!-- Edit and delete, only for the user who added the spot. -->
+        <ImageButton
+            android:id="@+id/more_button"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_more"
+            android:src="@drawable/ic_more"
+            android:visibility="gone" />
     </LinearLayout>
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -90,21 +100,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/spacing_16">
-
-            <ImageView
-                android:id="@+id/photo"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/spot_photo_height"
-                android:background="@drawable/bg_card"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_logo"
-                tools:ignore="ContentDescription" />
+            android:paddingHorizontal="@dimen/spacing_16"
+            android:paddingTop="@dimen/spacing_4"
+            android:paddingBottom="@dimen/spacing_16">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -155,11 +157,49 @@
                 android:textColor="?attr/colorOnBackground"
                 tools:text="Food Hunter rating: ★ 4.5 (2)" />
 
+            <!-- Its text stays dark while it is disabled, because it then says when to return. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/check_in_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/check_in_eligible"
+                android:textColor="?attr/colorOnSurface" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/check_in_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/please_wait"
+                android:indeterminate="true"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/directions_button"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/action_directions" />
+
+            <!-- Only for spots that have a photo. -->
+            <ImageView
+                android:id="@+id/photo"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/spot_photo_height"
+                android:layout_marginTop="@dimen/spacing_16"
+                android:background="@drawable/bg_card"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_logo"
+                tools:ignore="ContentDescription" />
+
             <TextView
                 android:id="@+id/description"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
+                android:layout_marginTop="@dimen/spacing_16"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textColor="?attr/colorOnBackground"
                 tools:text="Nasi lemak" />
@@ -184,7 +224,7 @@
                 android:id="@+id/source"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
+                android:layout_marginTop="@dimen/spacing_12"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnBackground"
                 tools:text="@string/source_community" />
@@ -200,85 +240,38 @@
                 android:textAppearance="?attr/textAppearanceBodySmall"
                 android:textColor="?attr/colorOnBackground" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/directions_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/action_directions" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/check_in_button"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/check_in_eligible" />
-
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/check_in_progress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/please_wait"
-                android:indeterminate="true"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/share_qr_button"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/action_share_qr" />
-
-            <LinearLayout
-                android:id="@+id/owner_actions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/edit_button"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_8"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:text="@string/action_edit" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/delete_button"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_8"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:text="@string/action_delete"
-                    android:textColor="?attr/colorError" />
-            </LinearLayout>
-
-            <TextView
+            <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_24"
-                android:accessibilityHeading="true"
-                android:text="@string/reviews_heading"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
-                android:textColor="?attr/colorOnBackground"
-                tools:ignore="UnusedAttribute" />
+                android:layout_marginBottom="@dimen/spacing_8" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/write_review_button"
-                style="?attr/materialButtonOutlinedStyle"
+            <!-- Below each other with large text, see StackedRow. -->
+            <LinearLayout
+                android:id="@+id/reviews_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/action_write_review" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:text="@string/reviews_heading"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="?attr/colorOnBackground"
+                    tools:ignore="UnusedAttribute" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/write_review_button"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/action_write_review" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/reviews_status"

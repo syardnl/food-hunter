@@ -208,6 +208,7 @@
     <string name="action_back">Back</string>
     <string name="action_share_qr">Share via QR</string>
     <string name="action_write_review">Write review</string>
+    <string name="action_more">More options</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
     <string name="favourite_add">Save to favourites</string>
