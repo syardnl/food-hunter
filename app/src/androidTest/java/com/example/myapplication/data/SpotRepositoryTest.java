@@ -72,7 +72,7 @@ public class SpotRepositoryTest {
 
         List<String> names = new ArrayList<>();
         for (CommunitySpot found : SpotRepository.nearby(
-                Tasks.await(new SpotRepository(firestore).queryCommunity(latitude)),
+                Tasks.await(new SpotRepository(firestore, null).queryCommunity(latitude)),
                 latitude, LNG)) {
             names.add(found.spot.getName());
         }
