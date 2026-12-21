@@ -88,6 +88,12 @@
     <string name="debug_action">Debug: %1$s</string>
     <string name="debug_action_done">Debug: %1$s continues here</string>
 
+    <!-- Logout -->
+    <string name="action_log_out">Log out</string>
+    <string name="log_out_title">Log out?</string>
+    <string name="log_out_message">You will need to sign in again to see your points, pet and favourites.</string>
+    <string name="action_cancel">Cancel</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

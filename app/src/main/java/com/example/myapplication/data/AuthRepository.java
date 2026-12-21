@@ -2,10 +2,16 @@ package com.example.myapplication.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+import androidx.core.content.ContextCompat;
+import androidx.credentials.ClearCredentialStateRequest;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.exceptions.ClearCredentialException;
 
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
@@ -20,9 +26,11 @@ import com.google.firebase.auth.UserProfileChangeRequest;
  */
 public class AuthRepository {
 
+    private static final String TAG = "AuthRepository";
     private static final String PREFS_NAME = "session";
     private static final String KEY_GUEST = "guest";
 
+    private final Context context;
     private final FirebaseAuth auth;
     private final ProfileRepository profiles;
     private final SharedPreferences prefs;
@@ -36,8 +44,8 @@ public class AuthRepository {
             @NonNull ProfileRepository profiles) {
         this.auth = auth;
         this.profiles = profiles;
-        prefs = context.getApplicationContext()
-                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        this.context = context.getApplicationContext();
+        prefs = this.context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     public boolean isSignedIn() {
@@ -94,9 +102,29 @@ public class AuthRepository {
                 });
     }
 
+    /** Steps 19.3 and 19.5 must also cancel reminders and remove the device token here. */
     public void signOut() {
         auth.signOut();
         setGuest(false);
+        forgetGoogleAccount();
+    }
+
+    /** Lets the next person choose a Google account instead of reusing this one. */
+    private void forgetGoogleAccount() {
+        CredentialManager.create(context).clearCredentialStateAsync(
+                new ClearCredentialStateRequest(), null, ContextCompat.getMainExecutor(context),
+                new CredentialManagerCallback<Void, ClearCredentialException>() {
+                    @Override
+                    public void onResult(Void result) {
+                        // Nothing to do.
+                    }
+
+                    @Override
+                    public void onError(@NonNull ClearCredentialException e) {
+                        // The user is signed out of the app either way.
+                        Log.w(TAG, "Google account state not cleared: " + e.getType());
+                    }
+                });
     }
 
     /**
