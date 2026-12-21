@@ -9,7 +9,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingVertical="@dimen/spacing_16">
+        android:paddingTop="@dimen/spacing_8"
+        android:paddingBottom="@dimen/spacing_8">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -21,6 +22,7 @@
             <!-- The first letter of the name. -->
             <TextView
                 android:id="@+id/avatar"
+                android:includeFontPadding="false"
                 android:layout_width="@dimen/avatar_size"
                 android:layout_height="@dimen/avatar_size"
                 android:background="@drawable/bg_avatar"
@@ -39,6 +41,7 @@
 
                 <TextView
                     android:id="@+id/name"
+                    android:includeFontPadding="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textAppearance="?attr/textAppearanceTitleLarge"
@@ -79,13 +82,12 @@
                 android:id="@+id/pet_card"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
                 android:foreground="@drawable/fg_card_ripple"
                 android:gravity="center_horizontal"
                 android:minHeight="@dimen/touch_target_min"
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/spacing_16"
-                android:paddingBottom="@dimen/spacing_8"
+                android:paddingBottom="@dimen/spacing_4"
                 tools:ignore="UnusedAttribute">
 
                 <ImageView
@@ -107,6 +109,7 @@
 
             <TextView
                 android:id="@+id/points"
+                android:includeFontPadding="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_4"
@@ -117,6 +120,7 @@
 
             <TextView
                 android:id="@+id/rank"
+                android:includeFontPadding="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
@@ -129,7 +133,7 @@
                 android:id="@+id/stage_bars"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_16"
+                android:layout_marginTop="@dimen/spacing_8"
                 android:importantForAccessibility="noHideDescendants"
                 android:orientation="horizontal"
                 android:weightSum="6">
@@ -145,6 +149,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/spacing_4"
                     android:layout_weight="2"
+                    app:indicatorTrackGapSize="0dp"
                     app:trackStopIndicatorSize="0dp"
                     app:trackThickness="@dimen/stat_bar_height"
                     tools:progress="100" />
@@ -154,6 +159,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="2"
+                    app:indicatorTrackGapSize="0dp"
                     app:trackStopIndicatorSize="0dp"
                     app:trackThickness="@dimen/stat_bar_height"
                     tools:progress="5" />
@@ -181,6 +187,7 @@
 
                     <TextView
                         android:id="@+id/baby_points"
+                        android:includeFontPadding="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
@@ -205,6 +212,7 @@
 
                     <TextView
                         android:id="@+id/hunter_points"
+                        android:includeFontPadding="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
@@ -229,6 +237,7 @@
 
                     <TextView
                         android:id="@+id/legend_points"
+                        android:includeFontPadding="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
@@ -250,7 +259,7 @@
                 android:id="@+id/next_stage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_12"
+                android:layout_marginTop="@dimen/spacing_8"
                 android:gravity="center"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textColor="?attr/colorOnBackground"
@@ -260,7 +269,7 @@
                 android:id="@+id/streak"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
+                android:layout_marginTop="@dimen/spacing_4"
                 android:drawablePadding="@dimen/spacing_8"
                 android:gravity="center_vertical"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
@@ -292,7 +301,7 @@
         <TextView
             android:id="@+id/pet_row"
             style="@style/Widget.FoodHunter.ListRow"
-            android:layout_marginTop="@dimen/spacing_16"
+            android:layout_marginTop="@dimen/spacing_4"
             android:text="@string/title_pet"
             app:drawableStartCompat="@drawable/ic_pet" />
 
@@ -318,7 +327,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/spacing_16"
-            android:layout_marginVertical="@dimen/spacing_8" />
+            android:layout_marginVertical="@dimen/spacing_4" />
 
         <TextView
             android:id="@+id/log_out_row"
