@@ -182,3 +182,4 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 13.1–17.4 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + all rules tests | Pass | 123 unit tests, 62 rules tests, lint 0 errors. No screen, camera, GPS or real Firestore reward was tested on a phone |
 | 18.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 123 unit tests |
 | 18.1 one pulse and two pulses are felt; no crash on API 24 | | Phone | Pending | |
+| 18.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 130 unit tests |
