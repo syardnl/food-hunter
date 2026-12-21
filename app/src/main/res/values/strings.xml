@@ -320,6 +320,15 @@
     <!-- Scan results -->
     <string name="scan_rejected">This isn\'t a Food Hunter spot code</string>
 
+    <!-- Rewards -->
+    <string name="reward_failed">%1$s. The points could not be added</string>
+    <string name="reward_spot_limit">%1$s. No points: only 5 new spots in 24 hours give points</string>
+    <string name="reward_same_spot">%1$s. No points: you already earned them for a spot with this name here</string>
+    <string name="pet_stage_baby">Baby Nasi</string>
+    <string name="pet_stage_hunter">Hunter Nasi</string>
+    <string name="pet_stage_legend">Legend Nasi</string>
+    <string name="pet_evolved">Si Nasi evolved into %1$s!</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

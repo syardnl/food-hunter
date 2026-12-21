@@ -57,6 +57,160 @@ service cloud.firestore {
       };
     }
 
+    // ---------- Rewards ----------
+    // There is no trusted server. The app writes a reward in one transaction, and these rules
+    // accept it only if the event, the points, the pet and all leaderboards agree. The time is
+    // always the server's: request.time. The same calculations are in RewardPlan.java.
+
+    // Weeks, months and streak days follow the Malaysian calendar, UTC+8.
+    function malaysiaTime() {
+      return request.time + duration.value(8, 'h');
+    }
+
+    function twoDigits(number) {
+      return number < 10 ? '0' + string(number) : string(number);
+    }
+
+    function dateKey(day) {
+      return string(day.year()) + '-' + twoDigits(day.month()) + '-' + twoDigits(day.day());
+    }
+
+    function monthKey(day) {
+      return 'month_' + string(day.year()) + '-' + twoDigits(day.month());
+    }
+
+    // ISO weeks start on Monday and belong to the year of their Thursday.
+    function weekKey(day) {
+      let thursday = day + duration.value(4 - day.dayOfWeek(), 'd');
+      return 'week_' + string(thursday.year()) + '-W'
+          + twoDigits((thursday.dayOfYear() - 1) / 7 + 1);
+    }
+
+    function userAfter(uid) {
+      return getAfter(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    // Events never change, so an event with the current time was created by this same write.
+    function newEvent(eventId, uid) {
+      let event = getAfter(/databases/$(database)/documents/pointEvents/$(eventId)).data;
+      return event.uid == uid && event.eventAt == request.time;
+    }
+
+    function eventAfter(eventId) {
+      return getAfter(/databases/$(database)/documents/pointEvents/$(eventId)).data;
+    }
+
+    function leaderboardPoints(periodKey, uid) {
+      return getAfter(/databases/$(database)/documents/leaderboards/$(periodKey)/entries/$(uid))
+          .data.points;
+    }
+
+    // A stat after its decay. One hour less than really passed, because the phone calculates it
+    // too and its clock can be slightly behind. The app may always store a lower value.
+    function decayed(stored, perHour, since) {
+      let hours = (request.time.toMillis() - since.toMillis()) / 3600000 - 1;
+      let left = hours > 0 ? stored - perHour * hours : stored;
+      return left > 0 ? left : 0;
+    }
+
+    function validStat(value, highest) {
+      return value is int && value >= 0 && value <= 100 && value <= highest;
+    }
+
+    function petGains(fullness, energy, happiness, fed) {
+      let pet = request.resource.data.pet;
+      let old = resource.data.pet;
+      return pet.keys().hasOnly(['fullnessAtUpdate', 'energyAtUpdate', 'happinessAtUpdate',
+              'statsUpdatedAt', 'lastFedAt', 'lastSnackDate', 'lastPetAt'])
+          && validStat(pet.fullnessAtUpdate,
+              decayed(old.fullnessAtUpdate, 5, old.statsUpdatedAt) + fullness)
+          && validStat(pet.energyAtUpdate,
+              decayed(old.energyAtUpdate, 3, old.statsUpdatedAt) + energy)
+          && validStat(pet.happinessAtUpdate,
+              decayed(old.happinessAtUpdate, 2, old.statsUpdatedAt) + happiness)
+          && pet.statsUpdatedAt == request.time
+          && pet.lastFedAt == (fed ? request.time : old.lastFedAt);
+    }
+
+    function snackAndTapUnchanged() {
+      return request.resource.data.pet.lastSnackDate == resource.data.pet.lastSnackDate
+          && request.resource.data.pet.lastPetAt == resource.data.pet.lastPetAt;
+    }
+
+    function streakUnchanged() {
+      return request.resource.data.lastActiveLocalDate == resource.data.lastActiveLocalDate
+          && request.resource.data.currentStreak == resource.data.currentStreak;
+    }
+
+    function streakAfterCheckIn(day) {
+      let last = resource.data.lastActiveLocalDate;
+      return last == dateKey(day) ? resource.data.currentStreak
+          : (last == dateKey(day - duration.value(1, 'd')) ? resource.data.currentStreak + 1 : 1);
+    }
+
+    function activityMatches(action, day) {
+      return (action == 'CHECK_IN' && petGains(50, 10, 10, true)
+              && request.resource.data.lastActiveLocalDate == dateKey(day)
+              && request.resource.data.currentStreak == streakAfterCheckIn(day))
+          || (action == 'REVIEW' && petGains(0, 0, 15, false) && streakUnchanged())
+          || (action == 'NEW_SPOT' && petGains(25, 0, 0, true) && streakUnchanged());
+    }
+
+    function countersMatch(points, day) {
+      let user = request.resource.data;
+      let old = resource.data;
+      return user.weekKey == weekKey(day) && user.monthKey == monthKey(day)
+          && user.totalPoints == old.totalPoints + points
+          && user.weeklyPoints == (old.weekKey == user.weekKey ? old.weeklyPoints : 0) + points
+          && user.monthlyPoints
+              == (old.monthKey == user.monthKey ? old.monthlyPoints : 0) + points;
+    }
+
+    function leaderboardsMatch(uid) {
+      let user = request.resource.data;
+      return leaderboardPoints('all', uid) == user.totalPoints
+          && leaderboardPoints(user.weekKey, uid) == user.weeklyPoints
+          && leaderboardPoints(user.monthKey, uid) == user.monthlyPoints
+          && getAfter(/databases/$(database)/documents/publicProfiles/$(uid)).data.totalPoints
+              == user.totalPoints;
+    }
+
+    // Points change only together with exactly one new event, whose own rule checks the reason.
+    function validReward(uid) {
+      let event = eventAfter(request.resource.data.lastEventId);
+      return changedFields().hasOnly(['totalPoints', 'weekKey', 'weeklyPoints', 'monthKey',
+              'monthlyPoints', 'lastActiveLocalDate', 'currentStreak', 'pet', 'lastEventId',
+              'updatedAt'])
+          && newEvent(request.resource.data.lastEventId, uid)
+          && countersMatch(event.points, malaysiaTime())
+          && activityMatches(event.action, malaysiaTime())
+          && snackAndTapUnchanged()
+          && leaderboardsMatch(uid);
+    }
+
+    // The free snack and petting Si Nasi change the pet, never the points.
+    function validSnack() {
+      let today = dateKey(malaysiaTime());
+      return changedFields().hasOnly(['pet', 'updatedAt'])
+          && resource.data.pet.lastSnackDate != today
+          && request.resource.data.pet.lastSnackDate == today
+          && request.resource.data.pet.lastPetAt == resource.data.pet.lastPetAt
+          && petGains(30, 0, 0, true);
+    }
+
+    function validTap() {
+      let last = resource.data.pet.lastPetAt;
+      return changedFields().hasOnly(['pet', 'updatedAt'])
+          && (last == null || request.time >= last + duration.value(60, 'm'))
+          && request.resource.data.pet.lastPetAt == request.time
+          && request.resource.data.pet.lastSnackDate == resource.data.pet.lastSnackDate
+          && petGains(0, 0, 5, false);
+    }
+
+    function rankFor(points) {
+      return points >= 500 ? 'LEGEND' : (points >= 100 ? 'PRO_HUNTER' : 'HUNTER');
+    }
+
     // Both profile documents must be created together, with exactly the starting values. There is
     // no delete rule, so a user cannot delete a profile to start again.
     match /users/{uid} {
@@ -66,7 +220,10 @@ service cloud.firestore {
           && request.resource.data == startingUser(request.resource.data.displayName)
           && !exists(/databases/$(database)/documents/publicProfiles/$(uid))
           && sameNameAndAvatar(/databases/$(database)/documents/publicProfiles/$(uid));
-      // Points, streak and pet fields are not in this list, so the app cannot change them.
+      allow update: if isOwner(uid)
+          && request.resource.data.updatedAt == request.time
+          && (validReward(uid) || validSnack() || validTap());
+      // Points, streak and pet fields are not in this list.
       allow update: if isOwner(uid)
           && changedFields().hasOnly(['displayName', 'avatarKey', 'preferences', 'updatedAt'])
           && validDisplayName(request.resource.data.displayName)
@@ -86,6 +243,20 @@ service cloud.firestore {
       }
       match /checkinHistory/{eventId} {
         allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+            && request.resource.data.keys().hasOnly(['spotKey', 'spotName', 'eventAt', 'method',
+                'distanceMetres', 'pointsAwarded'])
+            && newEvent(eventId, uid)
+            && eventAfter(eventId).action == 'CHECK_IN'
+            && request.resource.data.spotKey == eventAfter(eventId).spotKey
+            && request.resource.data.spotName is string
+            && request.resource.data.spotName.size() <= 200
+            && request.resource.data.eventAt == request.time
+            && request.resource.data.method == 'GPS'
+            && request.resource.data.distanceMetres is number
+            && request.resource.data.distanceMetres >= 0
+            && request.resource.data.distanceMetres <= 100
+            && request.resource.data.pointsAwarded == 10;
       }
     }
 
@@ -103,16 +274,120 @@ service cloud.firestore {
           && validDisplayName(request.resource.data.displayName)
           && validAvatarKey(request.resource.data.avatarKey)
           && sameNameAndAvatar(/databases/$(database)/documents/users/$(uid));
+      allow update: if isOwner(uid)
+          && changedFields().hasOnly(['totalPoints', 'rankKey'])
+          && request.resource.data.totalPoints == userAfter(uid).totalPoints
+          && request.resource.data.rankKey == rankFor(request.resource.data.totalPoints);
     }
 
-    // ---------- Rewards: read only until step 14.8 ----------
+    // Created once and never changed or deleted, so the same reward cannot be claimed twice.
+    match /pointEvents/{eventId} {
+      // A missing event may be read, so the app can check whether a reward was given.
+      allow get: if request.auth != null
+          && (resource == null || resource.data.uid == request.auth.uid);
+      allow create: if isOwner(request.resource.data.uid)
+          && request.resource.data.keys().hasOnly(['uid', 'action', 'spotKey', 'points',
+              'eventAt', 'weekKey', 'monthKey'])
+          && request.resource.data.eventAt == request.time
+          && userAfter(request.auth.uid).lastEventId == eventId
+          && request.resource.data.weekKey == userAfter(request.auth.uid).weekKey
+          && request.resource.data.monthKey == userAfter(request.auth.uid).monthKey
+          && validEvent(eventId, request.auth.uid, request.resource.data);
+    }
+
+    function validEvent(eventId, uid, event) {
+      return (event.action == 'CHECK_IN' && event.points == 10
+              && validCheckIn(eventId, uid, event.spotKey))
+          || (event.action == 'REVIEW' && event.points == 5
+              && eventId == 'review_' + uid + '_' + event.spotKey
+              && exists(/databases/$(database)/documents/spotMeta/$(event.spotKey)/reviews/$(uid)))
+          || (event.action == 'NEW_SPOT' && event.points == 20
+              && validNewSpot(eventId, uid, event.spotKey));
+    }
+
+    // The 24 hours are checked in the rule of the cooldown document.
+    function validCheckIn(eventId, uid, spotKey) {
+      return eventId.matches('^checkin_' + uid + '_[A-Za-z0-9-]{8,64}$')
+          && spotExists(spotKey)
+          && getAfter(/databases/$(database)/documents/checkins/$(uid)/spots/$(spotKey))
+              .data.lastCheckinEventId == eventId
+          && getAfter(/databases/$(database)/documents/users/$(uid)/checkinHistory/$(eventId))
+              .data.eventAt == request.time;
+    }
+
+    function validNewSpot(eventId, uid, spotKey) {
+      let spot = communitySpot(spotKey);
+      return eventId == 'spot_' + spotKey.replace('^community_', '')
+          && spotKey.matches('^community_.*')
+          && spot.ownerId == uid
+          && spot.status == 'ACTIVE'
+          && getAfter(/databases/$(database)/documents/spotRewards/$(uid)).data.lastEventId
+              == eventId;
+    }
 
     match /checkins/{uid}/spots/{spotKey} {
       allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['lastCheckinAt', 'lastCheckinEventId'])
+          && request.resource.data.lastCheckinAt == request.time
+          && (resource == null
+              || request.time >= resource.data.lastCheckinAt + duration.value(24, 'h'))
+          && newEvent(request.resource.data.lastCheckinEventId, uid)
+          && eventAfter(request.resource.data.lastCheckinEventId).action == 'CHECK_IN'
+          && eventAfter(request.resource.data.lastCheckinEventId).spotKey == spotKey;
     }
 
+    // Must match NewSpotLimits.key().
+    function spotNameKey(name) {
+      let plain = name.replace('[^A-Za-z0-9]', '').lower();
+      return plain.size() > 0 ? plain : name;
+    }
+
+    // last1 to last5 are the times of the newest rewarded spots: at most 5 in 24 hours.
+    function dailyLimitKept(after, old) {
+      return after.last1 == request.time
+          && after.last2 == old.get('last1', null)
+          && after.last3 == old.get('last2', null)
+          && after.last4 == old.get('last3', null)
+          && after.last5 == old.get('last4', null)
+          && (old.get('last5', null) == null
+              || request.time >= old.last5 + duration.value(24, 'h'));
+    }
+
+    // Names stay after a spot is deleted, so adding it again within 50 m gives nothing.
+    function newNameAndPlace(after, oldNames, spot) {
+      let key = spotNameKey(spot.name);
+      return after.names.diff(oldNames).affectedKeys().hasOnly([key])
+          && after.names[key] == spot.location
+          && (!(key in oldNames) || oldNames[key].distance(spot.location) > 50);
+    }
+
+    match /spotRewards/{uid} {
+      allow get: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['lastEventId', 'names', 'last1', 'last2',
+              'last3', 'last4', 'last5'])
+          && newEvent(request.resource.data.lastEventId, uid)
+          && eventAfter(request.resource.data.lastEventId).action == 'NEW_SPOT'
+          && dailyLimitKept(request.resource.data, resource == null ? {} : resource.data)
+          && newNameAndPlace(request.resource.data, resource == null ? {} : resource.data.names,
+              communitySpot(eventAfter(request.resource.data.lastEventId).spotKey));
+    }
+
+    function periodPoints(periodKey, user) {
+      return periodKey == 'all' ? user.totalPoints
+          : (periodKey == user.weekKey ? user.weeklyPoints : user.monthlyPoints);
+    }
+
+    // Always a copy of the user's own counters.
     match /leaderboards/{periodKey}/entries/{uid} {
       allow read: if true;
+      allow create, update: if isOwner(uid)
+          && periodKey in ['all', userAfter(uid).weekKey, userAfter(uid).monthKey]
+          && request.resource.data == {
+            'displayName': userAfter(uid).displayName, 'avatarKey': userAfter(uid).avatarKey,
+            'points': periodPoints(periodKey, userAfter(uid)), 'updatedAt': request.time
+          };
     }
 
     // ---------- Spots and reviews ----------
@@ -211,11 +486,15 @@ service cloud.firestore {
           && review.updatedAt == request.time;
     }
 
-    // Reviews of a community spot need a spot that still exists.
-    function canBeReviewed(spotKey) {
-      return validSpotKey(spotKey) && (spotKey.matches('^geoapify_.*')
-          || get(/databases/$(database)/documents/spots/$(spotKey.replace('^community_', '')))
-              .data.status == 'ACTIVE');
+    function communitySpot(spotKey) {
+      return get(/databases/$(database)/documents/spots/$(spotKey.replace('^community_', '')))
+          .data;
+    }
+
+    // Rules cannot ask Geoapify whether a place exists, only whether its key is well formed.
+    function spotExists(spotKey) {
+      return validSpotKey(spotKey)
+          && (spotKey.matches('^geoapify_.*') || communitySpot(spotKey).status == 'ACTIVE');
     }
 
     // The caller's own review, before and after the whole write. 0 means no review.
@@ -279,9 +558,9 @@ service cloud.firestore {
 
       match /reviews/{uid} {
         allow read: if isOwner(uid) || resource.data.status == 'PUBLISHED';
-        // checkinBadge is not in these lists, so the app cannot set it.
+        // checkinBadge is not in these lists. It has its own rule below.
         allow create: if isOwner(uid)
-            && canBeReviewed(spotKey)
+            && spotExists(spotKey)
             && request.resource.data.keys().hasOnly(['authorId', 'rating', 'comment', 'hasPhoto',
                 'createdAt', 'updatedAt', 'status'])
             && request.resource.data.authorId == uid
@@ -295,6 +574,11 @@ service cloud.firestore {
             && validReviewContent(request.resource.data)
             && request.resource.data.get('hasPhoto', false) == reviewPhotoAfter(spotKey, uid)
             && totalsAreUpdated(spotKey);
+        // The badge can only be added, and only after a check-in at this spot.
+        allow update: if isOwner(uid)
+            && changedFields().hasOnly(['checkinBadge'])
+            && request.resource.data.checkinBadge == true
+            && exists(/databases/$(database)/documents/checkins/$(uid)/spots/$(spotKey));
         allow delete: if isOwner(uid)
             && !reviewPhotoAfter(spotKey, uid)
             && totalsAreUpdated(spotKey);
@@ -314,6 +598,6 @@ service cloud.firestore {
       }
     }
 
-    // Anything not allowed above is denied, including pointEvents.
+    // Anything not allowed above is denied.
   }
 }

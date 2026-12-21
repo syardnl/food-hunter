@@ -150,3 +150,6 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 13.2 preview shows, permission denied is explained, camera and light stop when leaving | | Phone | Pending | |
 | 13.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 113 unit tests |
 | 13.3 two phones: same spot opens; payment, website and v2 codes rejected; deleted spot unavailable; points unchanged (T06, T07) | | Phone | Pending | |
+| 14.8 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 116 unit tests |
+| 14.8 after publishing the rules: a new spot gives +20 and a first review +5 on the real project | | Phone | Pending | |
+| 14.8 security rules | 2026-12-21 | Firestore emulator, `npm test` | Pass | 61 rules tests |

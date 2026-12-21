@@ -24,6 +24,9 @@ public class HunterProfile {
     @Nullable
     private String lastActiveLocalDate;
     private int currentStreak;
+    /** The newest reward in {@code pointEvents}. */
+    @Nullable
+    private String lastEventId;
     @Nullable
     private PetState pet;
     @Nullable
@@ -125,6 +128,15 @@ public class HunterProfile {
 
     public void setCurrentStreak(int currentStreak) {
         this.currentStreak = currentStreak;
+    }
+
+    @Nullable
+    public String getLastEventId() {
+        return lastEventId;
+    }
+
+    public void setLastEventId(@Nullable String lastEventId) {
+        this.lastEventId = lastEventId;
     }
 
     @Nullable

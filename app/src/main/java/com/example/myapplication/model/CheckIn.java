@@ -8,6 +8,8 @@ import com.google.firebase.Timestamp;
 public class CheckIn {
 
     private String spotKey;
+    /** As it was at the time, because the spot may be deleted later. */
+    private String spotName;
     @Nullable
     private Timestamp eventAt;
     private String method;
@@ -24,6 +26,14 @@ public class CheckIn {
 
     public void setSpotKey(String spotKey) {
         this.spotKey = spotKey;
+    }
+
+    public String getSpotName() {
+        return spotName;
+    }
+
+    public void setSpotName(String spotName) {
+        this.spotName = spotName;
     }
 
     @Nullable

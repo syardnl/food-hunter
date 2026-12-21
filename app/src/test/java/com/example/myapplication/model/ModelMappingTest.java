@@ -47,7 +47,8 @@ public class ModelMappingTest {
     public void hunterProfileUsesSchemaFields() {
         Map<?, ?> stored = assertMapping(ModelSamples.hunterProfile(), "displayName", "avatarKey",
                 "createdAt", "updatedAt", "totalPoints", "weekKey", "weeklyPoints", "monthKey",
-                "monthlyPoints", "lastActiveLocalDate", "currentStreak", "pet", "preferences");
+                "monthlyPoints", "lastActiveLocalDate", "currentStreak", "lastEventId", "pet",
+                "preferences");
         assertEquals(setOf("fullnessAtUpdate", "energyAtUpdate", "happinessAtUpdate",
                 "statsUpdatedAt", "lastFedAt", "lastSnackDate", "lastPetAt"),
                 ((Map<?, ?>) stored.get("pet")).keySet());
@@ -57,8 +58,8 @@ public class ModelMappingTest {
 
     @Test
     public void checkInUsesSchemaFields() {
-        assertMapping(ModelSamples.checkIn(), "spotKey", "eventAt", "method", "distanceMetres",
-                "pointsAwarded");
+        assertMapping(ModelSamples.checkIn(), "spotKey", "spotName", "eventAt", "method",
+                "distanceMetres", "pointsAwarded");
     }
 
     @Test

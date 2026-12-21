@@ -24,6 +24,7 @@ beforeEach(async () => {
     'users/a/notifications/n': { title: 't' },
     'users/a/checkinHistory/e': { spotKey: 'community_1' },
     'checkins/a/spots/community_1': { lastCheckinEventId: 'e' },
+    'spotRewards/a': { lastEventId: 'e' },
     'pointEvents/e': { uid: 'a', points: 10 },
     'leaderboards/all/entries/a': { points: 10 },
     'spots/active': { status: 'ACTIVE', name: 'A' },
@@ -54,7 +55,8 @@ test('unpublished review is not readable', () =>
 
 test('private data is readable by its owner only', async () => {
   const paths = ['users/a', 'users/a/favourites/community_1', 'users/a/devices/d',
-    'users/a/notifications/n', 'users/a/checkinHistory/e', 'checkins/a/spots/community_1'];
+    'users/a/notifications/n', 'users/a/checkinHistory/e', 'checkins/a/spots/community_1',
+    'spotRewards/a', 'pointEvents/e'];
   for (const path of paths) {
     await assertSucceeds(userA.doc(path).get());
     await assertFails(userB.doc(path).get());
@@ -100,10 +102,9 @@ test('owner cannot change points, streak or pet', async () => {
 
 test('nobody writes reward records', async () => {
   for (const path of ['leaderboards/all/entries/a', 'checkins/a/spots/community_1',
-    'users/a/checkinHistory/new', 'pointEvents/new', 'spotMeta/community_1']) {
+    'users/a/checkinHistory/new', 'pointEvents/new', 'spotRewards/a', 'spotMeta/community_1']) {
     await assertFails(userA.doc(path).set({ points: 999 }));
   }
-  await assertFails(userA.doc('pointEvents/e').get());
 });
 
 test('user B cannot edit or delete the profile of user A', async () => {

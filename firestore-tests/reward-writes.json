@@ -1,0 +1,58 @@
+[
+{"name":"checkin_a_r-sunday-1","now":1797781800000,"writes":[
+  {"path":"users/a","update":true,"fields":{"currentStreak":1,"lastActiveLocalDate":"2026-12-20","lastEventId":"checkin_a_r-sunday-1","monthKey":"month_2026-12","monthlyPoints":10,"pet":{"energyAtUpdate":80,"fullnessAtUpdate":100,"happinessAtUpdate":90,"lastFedAt":{"$now":true},"lastPetAt":null,"lastSnackDate":null,"statsUpdatedAt":{"$now":true}},"totalPoints":10,"updatedAt":{"$now":true},"weekKey":"week_2026-W51","weeklyPoints":10}},
+  {"path":"publicProfiles/a","update":true,"fields":{"rankKey":"HUNTER","totalPoints":10}},
+  {"path":"leaderboards/all/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":10,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/week_2026-W51/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":10,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/month_2026-12/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":10,"updatedAt":{"$now":true}}},
+  {"path":"pointEvents/checkin_a_r-sunday-1","update":false,"fields":{"action":"CHECK_IN","eventAt":{"$now":true},"monthKey":"month_2026-12","points":10,"spotKey":"community_s1","uid":"a","weekKey":"week_2026-W51"}},
+  {"path":"checkins/a/spots/community_s1","update":false,"fields":{"lastCheckinAt":{"$now":true},"lastCheckinEventId":"checkin_a_r-sunday-1"}},
+  {"path":"users/a/checkinHistory/checkin_a_r-sunday-1","update":false,"fields":{"distanceMetres":42.5,"eventAt":{"$now":true},"method":"GPS","pointsAwarded":10,"spotKey":"community_s1","spotName":"Kedai Ali"}}]},
+{"name":"checkin_a_r-monday-1","now":1797783000000,"writes":[
+  {"path":"users/a","update":true,"fields":{"currentStreak":2,"lastActiveLocalDate":"2026-12-21","lastEventId":"checkin_a_r-monday-1","monthKey":"month_2026-12","monthlyPoints":20,"pet":{"energyAtUpdate":90,"fullnessAtUpdate":100,"happinessAtUpdate":100,"lastFedAt":{"$now":true},"lastPetAt":null,"lastSnackDate":null,"statsUpdatedAt":{"$now":true}},"totalPoints":20,"updatedAt":{"$now":true},"weekKey":"week_2026-W52","weeklyPoints":10}},
+  {"path":"publicProfiles/a","update":true,"fields":{"rankKey":"HUNTER","totalPoints":20}},
+  {"path":"leaderboards/all/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":20,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/week_2026-W52/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":10,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/month_2026-12/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":20,"updatedAt":{"$now":true}}},
+  {"path":"pointEvents/checkin_a_r-monday-1","update":false,"fields":{"action":"CHECK_IN","eventAt":{"$now":true},"monthKey":"month_2026-12","points":10,"spotKey":"geoapify_51a1f4%2F","uid":"a","weekKey":"week_2026-W52"}},
+  {"path":"checkins/a/spots/geoapify_51a1f4%2F","update":false,"fields":{"lastCheckinAt":{"$now":true},"lastCheckinEventId":"checkin_a_r-monday-1"}},
+  {"path":"users/a/checkinHistory/checkin_a_r-monday-1","update":false,"fields":{"distanceMetres":42.5,"eventAt":{"$now":true},"method":"GPS","pointsAwarded":10,"spotKey":"geoapify_51a1f4%2F","spotName":"Kedai Ali"}}]},
+{"name":"review","now":1797797700000,"writes":[
+  {"path":"users/a","update":true,"fields":{"currentStreak":2,"lastActiveLocalDate":"2026-12-21","lastEventId":"review_a_community_s1","monthKey":"month_2026-12","monthlyPoints":25,"pet":{"energyAtUpdate":78,"fullnessAtUpdate":80,"happinessAtUpdate":100,"lastFedAt":{"$time":1797783000000},"lastPetAt":null,"lastSnackDate":null,"statsUpdatedAt":{"$now":true}},"totalPoints":25,"updatedAt":{"$now":true},"weekKey":"week_2026-W52","weeklyPoints":15}},
+  {"path":"publicProfiles/a","update":true,"fields":{"rankKey":"HUNTER","totalPoints":25}},
+  {"path":"leaderboards/all/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":25,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/week_2026-W52/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":15,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/month_2026-12/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":25,"updatedAt":{"$now":true}}},
+  {"path":"pointEvents/review_a_community_s1","update":false,"fields":{"action":"REVIEW","eventAt":{"$now":true},"monthKey":"month_2026-12","points":5,"spotKey":"community_s1","uid":"a","weekKey":"week_2026-W52"}},
+  {"path":"spotMeta/community_s1/reviews/a","update":true,"fields":{"checkinBadge":true}}]},
+{"name":"new spot","now":1797798000000,"writes":[
+  {"path":"users/a","update":true,"fields":{"currentStreak":2,"lastActiveLocalDate":"2026-12-21","lastEventId":"spot_s2","monthKey":"month_2026-12","monthlyPoints":45,"pet":{"energyAtUpdate":78,"fullnessAtUpdate":100,"happinessAtUpdate":100,"lastFedAt":{"$now":true},"lastPetAt":null,"lastSnackDate":null,"statsUpdatedAt":{"$now":true}},"totalPoints":45,"updatedAt":{"$now":true},"weekKey":"week_2026-W52","weeklyPoints":35}},
+  {"path":"publicProfiles/a","update":true,"fields":{"rankKey":"HUNTER","totalPoints":45}},
+  {"path":"leaderboards/all/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":45,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/week_2026-W52/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":35,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/month_2026-12/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":45,"updatedAt":{"$now":true}}},
+  {"path":"pointEvents/spot_s2","update":false,"fields":{"action":"NEW_SPOT","eventAt":{"$now":true},"monthKey":"month_2026-12","points":20,"spotKey":"community_s2","uid":"a","weekKey":"week_2026-W52"}},
+  {"path":"spotRewards/a","update":false,"fields":{"last1":{"$now":true},"last2":null,"last3":null,"last4":null,"last5":null,"lastEventId":"spot_s2","names":{"warungtest":{"$latitude":3.0697,"$longitude":101.5037}}}}]},
+{"name":"snack","now":1797826800000,"writes":[
+  {"path":"users/a","update":true,"fields":{"pet":{"energyAtUpdate":54,"fullnessAtUpdate":90,"happinessAtUpdate":84,"lastFedAt":{"$now":true},"lastPetAt":null,"lastSnackDate":"2026-12-21","statsUpdatedAt":{"$now":true}},"updatedAt":{"$now":true}}}]},
+{"name":"tap","now":1797827400000,"writes":[
+  {"path":"users/a","update":true,"fields":{"pet":{"energyAtUpdate":54,"fullnessAtUpdate":90,"happinessAtUpdate":89,"lastFedAt":{"$time":1797826800000},"lastPetAt":{"$now":true},"lastSnackDate":"2026-12-21","statsUpdatedAt":{"$now":true}},"updatedAt":{"$now":true}}}]},
+{"name":"checkin_a_r-monday-2","now":1797868260000,"writes":[
+  {"path":"users/a","update":true,"fields":{"currentStreak":2,"lastActiveLocalDate":"2026-12-21","lastEventId":"checkin_a_r-monday-2","monthKey":"month_2026-12","monthlyPoints":55,"pet":{"energyAtUpdate":31,"fullnessAtUpdate":85,"happinessAtUpdate":77,"lastFedAt":{"$now":true},"lastPetAt":{"$time":1797827400000},"lastSnackDate":"2026-12-21","statsUpdatedAt":{"$now":true}},"totalPoints":55,"updatedAt":{"$now":true},"weekKey":"week_2026-W52","weeklyPoints":45}},
+  {"path":"publicProfiles/a","update":true,"fields":{"rankKey":"HUNTER","totalPoints":55}},
+  {"path":"leaderboards/all/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":55,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/week_2026-W52/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":45,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/month_2026-12/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":55,"updatedAt":{"$now":true}}},
+  {"path":"pointEvents/checkin_a_r-monday-2","update":false,"fields":{"action":"CHECK_IN","eventAt":{"$now":true},"monthKey":"month_2026-12","points":10,"spotKey":"community_s1","uid":"a","weekKey":"week_2026-W52"}},
+  {"path":"checkins/a/spots/community_s1","update":false,"fields":{"lastCheckinAt":{"$now":true},"lastCheckinEventId":"checkin_a_r-monday-2"}},
+  {"path":"users/a/checkinHistory/checkin_a_r-monday-2","update":false,"fields":{"distanceMetres":42.5,"eventAt":{"$now":true},"method":"GPS","pointsAwarded":10,"spotKey":"community_s1","spotName":"Kedai Ali"}}]},
+{"name":"checkin_a_r-newyear-1","now":1798733100000,"writes":[
+  {"path":"users/a","update":true,"fields":{"currentStreak":1,"lastActiveLocalDate":"2027-01-01","lastEventId":"checkin_a_r-newyear-1","monthKey":"month_2027-01","monthlyPoints":10,"pet":{"energyAtUpdate":10,"fullnessAtUpdate":50,"happinessAtUpdate":10,"lastFedAt":{"$now":true},"lastPetAt":{"$time":1797827400000},"lastSnackDate":"2026-12-21","statsUpdatedAt":{"$now":true}},"totalPoints":65,"updatedAt":{"$now":true},"weekKey":"week_2026-W53","weeklyPoints":10}},
+  {"path":"publicProfiles/a","update":true,"fields":{"rankKey":"HUNTER","totalPoints":65}},
+  {"path":"leaderboards/all/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":65,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/week_2026-W53/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":10,"updatedAt":{"$now":true}}},
+  {"path":"leaderboards/month_2027-01/entries/a","update":false,"fields":{"avatarKey":null,"displayName":"Hunter A","points":10,"updatedAt":{"$now":true}}},
+  {"path":"pointEvents/checkin_a_r-newyear-1","update":false,"fields":{"action":"CHECK_IN","eventAt":{"$now":true},"monthKey":"month_2027-01","points":10,"spotKey":"community_s1","uid":"a","weekKey":"week_2026-W53"}},
+  {"path":"checkins/a/spots/community_s1","update":false,"fields":{"lastCheckinAt":{"$now":true},"lastCheckinEventId":"checkin_a_r-newyear-1"}},
+  {"path":"users/a/checkinHistory/checkin_a_r-newyear-1","update":false,"fields":{"distanceMetres":42.5,"eventAt":{"$now":true},"method":"GPS","pointsAwarded":10,"spotKey":"community_s1","spotName":"Kedai Ali"}}]}
+]

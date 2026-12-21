@@ -79,4 +79,11 @@ public class PeriodKeysTest {
     private static long millis(String instant) {
         return Instant.parse(instant).toEpochMilli();
     }
+
+    @Test
+    public void nextMidnightIsMalaysian() {
+        long midnight = 1_798_732_800_000L; // 2026-12-31T16:00:00Z
+        assertEquals(midnight, PeriodKeys.nextMidnight(midnight - 1));
+        assertEquals(midnight, PeriodKeys.nextMidnight(midnight - 86_400_000L));
+    }
 }
