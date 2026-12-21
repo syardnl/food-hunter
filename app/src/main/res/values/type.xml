@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Headings use Baloo 2 (licence: assets/licenses/Baloo2-OFL.txt). -->
+    <style name="TextAppearance.FoodHunter.Display" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/baloo_2_semibold</item>
+        <item name="android:fontFamily">@font/baloo_2_semibold</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.FoodHunter.Heading" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/baloo_2_semibold</item>
+        <item name="android:fontFamily">@font/baloo_2_semibold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.FoodHunter.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/baloo_2_semibold</item>
+        <item name="android:fontFamily">@font/baloo_2_semibold</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.FoodHunter.Subtitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/baloo_2_semibold</item>
+        <item name="android:fontFamily">@font/baloo_2_semibold</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Everything that is read rather than scanned uses the phone's own font. -->
+    <style name="TextAppearance.FoodHunter.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.FoodHunter.Body.Small" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.FoodHunter.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+</resources>

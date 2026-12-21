@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Corners -->
+    <style name="ShapeAppearance.FoodHunter.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_small</item>
+    </style>
+
+    <style name="ShapeAppearance.FoodHunter.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_medium</item>
+    </style>
+
+    <style name="ShapeAppearance.FoodHunter.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_large</item>
+    </style>
+
+    <!-- The one main action of a screen. Every other button is outlined or text only. -->
+    <style name="Widget.FoodHunter.Button.Main" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/button_main_background</item>
+        <item name="android:textColor">@color/button_main_content</item>
+        <item name="iconTint">@color/button_main_content</item>
+        <item name="rippleColor">@color/button_main_ripple</item>
+    </style>
+
+    <!-- Cards have the colour of the screen and are told apart by a thin line. -->
+    <style name="Widget.FoodHunter.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">@dimen/stroke_thin</item>
+    </style>
+
+    <style name="Widget.FoodHunter.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@drawable/bg_bottom_nav</item>
+        <item name="elevation">0dp</item>
+    </style>
+</resources>

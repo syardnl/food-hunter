@@ -23,7 +23,6 @@
             android:text="@string/app_name"
             android:textAppearance="?attr/textAppearanceHeadlineSmall"
             android:textColor="?attr/colorOnBackground"
-            android:textSize="@dimen/text_heading"
             tools:ignore="UnusedAttribute" />
 
         <FrameLayout
@@ -144,6 +143,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/location_fix_button"
+                style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/touch_target_min"
@@ -249,7 +249,6 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/spot_card"
-            style="?attr/materialCardViewElevatedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
@@ -257,7 +256,7 @@
             android:layout_marginEnd="@dimen/map_card_end_margin"
             android:layout_marginBottom="@dimen/touch_target_min"
             android:visibility="gone"
-            app:cardCornerRadius="@dimen/corner_radius_12"
+            app:cardElevation="@dimen/elevation_floating"
             tools:visibility="visible">
 
             <LinearLayout
@@ -335,7 +334,6 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/surprise_button"
-            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_8"

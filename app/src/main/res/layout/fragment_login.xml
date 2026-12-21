@@ -26,7 +26,6 @@
             android:text="@string/login_heading"
             android:textAppearance="?attr/textAppearanceHeadlineSmall"
             android:textColor="?attr/colorOnBackground"
-            android:textSize="@dimen/text_heading"
             tools:ignore="UnusedAttribute" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -45,7 +44,6 @@
                 android:imeOptions="actionNext"
                 android:inputType="textEmailAddress"
                 android:maxLines="1"
-                android:textSize="@dimen/text_body"
                 tools:ignore="UnusedAttribute" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -66,7 +64,6 @@
                 android:imeOptions="actionDone"
                 android:inputType="textPassword"
                 android:maxLines="1"
-                android:textSize="@dimen/text_body"
                 tools:ignore="UnusedAttribute" />
         </com.google.android.material.textfield.TextInputLayout>
 

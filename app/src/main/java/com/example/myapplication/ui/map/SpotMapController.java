@@ -188,7 +188,7 @@ final class SpotMapController {
         CircleLayer clusters = new CircleLayer(LAYER_CLUSTERS, SOURCE_SPOTS);
         clusters.setFilter(Expression.has(PROPERTY_COUNT));
         style.addLayer(clusters.withProperties(
-                PropertyFactory.circleColor(ContextCompat.getColor(context, R.color.golden)),
+                PropertyFactory.circleColor(ContextCompat.getColor(context, R.color.cream)),
                 PropertyFactory.circleRadius(20f),
                 PropertyFactory.circleStrokeColor(cocoa),
                 PropertyFactory.circleStrokeWidth(1f)));

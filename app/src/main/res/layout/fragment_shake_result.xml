@@ -61,7 +61,7 @@
                 android:id="@+id/photo"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/spot_photo_height"
-                android:background="?attr/colorSurface"
+                android:background="@drawable/bg_card"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_logo"
                 tools:ignore="ContentDescription" />

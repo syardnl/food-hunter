@@ -2,12 +2,10 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    style="?attr/materialCardViewElevatedStyle"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/spacing_16"
-    android:layout_marginVertical="@dimen/spacing_4"
-    app:cardCornerRadius="@dimen/corner_radius_12">
+    android:layout_marginVertical="@dimen/spacing_4">
 
     <!-- The content is read as one sentence: SpotCard describes it, so its parts are silent. -->
     <LinearLayout

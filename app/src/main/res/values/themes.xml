@@ -4,34 +4,53 @@
     <style name="Base.Theme.MyApplication" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/dark_green</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/golden</item>
+        <item name="colorPrimaryContainer">@color/leaf</item>
         <item name="colorOnPrimaryContainer">@color/cocoa</item>
-
-        <!-- Accents always carry Cocoa content, never small white text. -->
-        <item name="colorSecondary">@color/mango</item>
-        <item name="colorOnSecondary">@color/cocoa</item>
-        <item name="colorSecondaryContainer">@color/golden</item>
+        <item name="colorSecondary">@color/dark_green</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/leaf</item>
         <item name="colorOnSecondaryContainer">@color/cocoa</item>
-        <item name="colorTertiary">@color/golden</item>
-        <item name="colorOnTertiary">@color/cocoa</item>
-        <item name="colorTertiaryContainer">@color/mango</item>
+        <item name="colorTertiary">@color/dark_green</item>
+        <item name="colorOnTertiary">@color/white</item>
+        <item name="colorTertiaryContainer">@color/leaf</item>
         <item name="colorOnTertiaryContainer">@color/cocoa</item>
 
+        <!-- One background everywhere. Without this switch Material mixes green into it. -->
+        <item name="elevationOverlayEnabled">false</item>
         <item name="android:colorBackground">@color/cream</item>
         <item name="colorOnBackground">@color/cocoa</item>
-        <item name="colorSurface">@color/white</item>
+        <item name="colorSurface">@color/cream</item>
         <item name="colorOnSurface">@color/cocoa</item>
         <item name="colorSurfaceVariant">@color/cream</item>
-        <item name="colorOnSurfaceVariant">@color/cocoa</item>
-        <item name="colorSurfaceContainerLowest">@color/white</item>
-        <item name="colorSurfaceContainerLow">@color/white</item>
-        <item name="colorSurfaceContainer">@color/white</item>
-        <item name="colorSurfaceContainerHigh">@color/white</item>
-        <item name="colorSurfaceContainerHighest">@color/white</item>
+        <item name="colorOnSurfaceVariant">@color/cocoa_soft</item>
+        <item name="colorSurfaceContainerLowest">@color/cream</item>
+        <item name="colorSurfaceContainerLow">@color/cream</item>
+        <item name="colorSurfaceContainer">@color/cream</item>
+        <item name="colorSurfaceContainerHigh">@color/cream</item>
+        <item name="colorSurfaceContainerHighest">@color/cream</item>
         <item name="colorOutline">@color/cocoa</item>
+        <item name="colorOutlineVariant">@color/sand</item>
 
         <item name="colorError">@color/error</item>
         <item name="colorOnError">@color/white</item>
+
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.FoodHunter.Display</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.FoodHunter.Heading</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.FoodHunter.Title</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.FoodHunter.Subtitle</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.FoodHunter.Body</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.FoodHunter.Body.Small</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.FoodHunter.Caption</item>
+
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.FoodHunter.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.FoodHunter.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.FoodHunter.Medium</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.FoodHunter.Large</item>
+
+        <item name="materialButtonStyle">@style/Widget.FoodHunter.Button.Main</item>
+        <item name="materialCardViewStyle">@style/Widget.FoodHunter.Card</item>
+        <item name="bottomNavigationStyle">@style/Widget.FoodHunter.BottomNavigation</item>
+        <item name="floatingActionButtonStyle">@style/Widget.Material3.FloatingActionButton.Surface</item>
     </style>
 
     <style name="Theme.MyApplication" parent="Base.Theme.MyApplication" />
