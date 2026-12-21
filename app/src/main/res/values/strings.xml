@@ -383,6 +383,9 @@
     <string name="leaderboard_yours">Your points: %1$d. The list shows the top 50.</string>
     <string name="leaderboard_yours_none">Your points: 0. Check in at a food spot to join this list.</string>
 
+    <!-- Si Nasi pictures -->
+    <string name="pet_picture">Si Nasi, %1$s, looking %2$s</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

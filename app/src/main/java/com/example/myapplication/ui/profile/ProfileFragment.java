@@ -17,7 +17,10 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.databinding.FragmentProfileBinding;
 import com.example.myapplication.model.HunterProfile;
+import com.example.myapplication.model.PetMood;
+import com.example.myapplication.model.PetStage;
 import com.example.myapplication.ui.ErrorText;
+import com.example.myapplication.ui.PetText;
 import com.example.myapplication.ui.RewardText;
 import com.example.myapplication.util.AccountInput;
 import com.example.myapplication.util.PeriodKeys;
@@ -92,9 +95,11 @@ public class ProfileFragment extends Fragment {
                 getString(PetText.rank(RankRules.rankFor(points)))));
         binding.streak.setText(streak == 0 ? getString(R.string.profile_no_streak)
                 : getString(R.string.profile_streak, streak));
+        PetStage stage = RankRules.petStageFor(points);
+        PetMood mood = PetText.now(profile).getMood();
+        binding.petImage.setImageResource(PetText.picture(stage, mood));
         binding.petMood.setText(getString(R.string.profile_pet,
-                getString(RewardText.stage(RankRules.petStageFor(points))),
-                getString(PetText.mood(PetText.now(profile).getMood()))));
+                getString(RewardText.stage(stage)), getString(PetText.mood(mood))));
     }
 
     private void logOut() {

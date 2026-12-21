@@ -171,3 +171,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 16.3 podium 1 to 3, own row highlighted or pinned, tabs differ (T16) | | Phone | Pending | |
 | 16.3 security rules | 2026-12-21 | Firestore emulator, `npm test` | Pass | 62 rules tests |
 | 16.4 period boundaries | 2026-12-21 | `RewardPlanTest` + Firestore emulator, `reward-writes.test.js` | Pass | Sunday 23:50 and Monday 00:10 MYT: week 51 and week 52, both December. 1 January 2027 00:05 MYT: week 53 of 2026 and month 2027-01. The emulator clock cannot be set, so the test reads the time from a document |
+| 17.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 122 unit tests |
+| 17.1 all nine pictures look right and like one character | | Phone | Pending | |

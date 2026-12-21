@@ -111,7 +111,7 @@
                     android:layout_width="@dimen/review_photo_size"
                     android:layout_height="@dimen/review_photo_size"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_logo" />
+                    android:src="@drawable/pet_baby_happy" />
 
                 <TextView
                     android:id="@+id/pet_mood"

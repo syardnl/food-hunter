@@ -28,6 +28,8 @@ import com.example.myapplication.data.RewardRepository;
 import com.example.myapplication.databinding.DialogCheckInBinding;
 import com.example.myapplication.databinding.FragmentSpotDetailBinding;
 import com.example.myapplication.databinding.ItemReviewBinding;
+import com.example.myapplication.model.PetMood;
+import com.example.myapplication.model.PetStage;
 import com.example.myapplication.model.Review;
 import com.example.myapplication.model.ReviewItem;
 import com.example.myapplication.model.SpotItem;
@@ -35,6 +37,7 @@ import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.service.LocationProvider;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
+import com.example.myapplication.ui.PetText;
 import com.example.myapplication.ui.PhotoViews;
 import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.TimeLeft;
@@ -45,6 +48,7 @@ import com.example.myapplication.ui.qr.QrShareDialog;
 import com.example.myapplication.util.CheckInRules;
 import com.example.myapplication.util.Directions;
 import com.example.myapplication.util.PermissionHelper;
+import com.example.myapplication.util.RankRules;
 import com.example.myapplication.util.SpotKeys;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.Outcome;
@@ -197,6 +201,10 @@ public class SpotDetailFragment extends Fragment {
             return;
         }
         DialogCheckInBinding views = DialogCheckInBinding.inflate(getLayoutInflater());
+        PetStage stage = RankRules.petStageFor(result.totalPoints);
+        views.pet.setImageResource(PetText.picture(stage, PetMood.HAPPY)); // Just fed.
+        views.pet.setContentDescription(
+                PetText.describe(requireContext(), stage, PetMood.HAPPY));
         views.points.setText(getString(R.string.check_in_points, result.pointsAwarded));
         views.total.setText(getString(R.string.check_in_total, result.totalPoints));
         views.streak.setText(getString(R.string.check_in_streak, result.streak));
