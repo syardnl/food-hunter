@@ -8,6 +8,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.NotificationRepository;
 import com.example.myapplication.data.ProfileRepository;
 import com.example.myapplication.model.HunterProfile;
 import com.example.myapplication.model.NotificationItem;
@@ -57,16 +58,27 @@ public class PetReminderWorker extends Worker {
             PetReminder.update(context, uid, profile); // Fed on another phone meanwhile.
             return Result.success();
         }
-        showHungry(context);
+        showHungry(context, uid, "pet_" + PetReminder.lastFedAt(profile));
         return Result.success();
     }
 
-    private void showHungry(Context context) {
+    /** @param id the same on every phone of this user, so the history has one entry */
+    private void showHungry(Context context, String uid, String id) {
         String title = context.getString(R.string.notify_hungry_title,
                 context.getString(PetText.mood(PetMood.HUNGRY)));
         String message = context.getString(R.string.notify_hungry_message);
         Notifier.show(context, Notifier.CHANNEL_PET, PetReminder.class.getSimpleName(), title,
-                message, new Intent().putExtra(Notifier.EXTRA_TYPE,
-                        NotificationItem.Type.PET_HUNGRY.name()));
+                message, new Intent()
+                        .putExtra(Notifier.EXTRA_TYPE, NotificationItem.Type.PET_HUNGRY.name())
+                        .putExtra(Notifier.EXTRA_ID, id));
+        try {
+            Tasks.await(new NotificationRepository().addIfNew(uid, new NotificationItem(id,
+                    NotificationItem.Type.PET_HUNGRY, title, message, null)), WAIT_SECONDS,
+                    TimeUnit.SECONDS);
+        } catch (ExecutionException | TimeoutException e) {
+            // Only the history entry is missing. The reminder itself is on the screen.
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

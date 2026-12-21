@@ -16,16 +16,21 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.data.NotificationRepository;
 import com.example.myapplication.databinding.FragmentNotificationsBinding;
+import com.example.myapplication.databinding.ItemNotificationBinding;
 import com.example.myapplication.model.HunterProfile;
+import com.example.myapplication.model.NotificationItem;
 import com.example.myapplication.service.Notifier;
 import com.example.myapplication.service.PetReminder;
 import com.example.myapplication.ui.ErrorText;
+import com.example.myapplication.util.MalaysiaTime;
 import com.example.myapplication.util.NotificationPermission;
 import com.example.myapplication.viewmodel.ProfileViewModel;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
 
-/** Reminder choices. */
+import java.util.List;
+
+/** Reminder choices and the history. */
 public class NotificationsFragment extends Fragment {
 
     private static final String KEY_WANTED = "wantedPreference";
@@ -98,6 +103,40 @@ public class NotificationsFragment extends Fragment {
             }
         });
         profiles.observe(uid);
+        binding.historyRetryButton.setOnClickListener(v -> viewModel.observeHistory(uid));
+        viewModel.getHistory().observe(getViewLifecycleOwner(), items -> renderHistory());
+        viewModel.getHistoryProblem().observe(getViewLifecycleOwner(),
+                problem -> renderHistory());
+        viewModel.observeHistory(uid);
+    }
+
+    private void renderHistory() {
+        List<NotificationItem> items = viewModel.getHistory().getValue();
+        Exception problem = viewModel.getHistoryProblem().getValue();
+        binding.historyRetryButton.setVisibility(problem == null ? View.GONE : View.VISIBLE);
+        binding.historyMessage.setVisibility(
+                problem != null || items == null || items.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.historyMessage.setText(problem != null ? ErrorText.of(problem)
+                : items == null ? R.string.please_wait : R.string.notify_history_empty);
+        binding.rows.removeAllViews();
+        if (items == null || problem != null) {
+            return;
+        }
+        for (NotificationItem item : items) {
+            ItemNotificationBinding row =
+                    ItemNotificationBinding.inflate(getLayoutInflater(), binding.rows, true);
+            String time = item.getCreatedAt() == null ? ""
+                    : MalaysiaTime.format(item.getCreatedAt().toDate());
+            row.title.setText(item.getTitle());
+            row.message.setText(item.getMessage());
+            row.time.setText(item.getReadAt() != null ? time
+                    : getString(R.string.notify_unread, time));
+            row.getRoot().setOnClickListener(v -> {
+                viewModel.markRead(uid, item);
+                NotificationLink.open(NavHostFragment.findNavController(this), item.getType(),
+                        item.getSpotKey());
+            });
+        }
     }
 
     /** Clicks only, so that showing the saved choice does not count as a new one. */

@@ -22,6 +22,7 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.data.NearbyResult;
 import com.example.myapplication.databinding.FragmentMapBinding;
 import com.example.myapplication.model.HalalStatus;
@@ -39,6 +40,7 @@ import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.details.SpotDetailFragment;
+import com.example.myapplication.ui.notifications.NotificationsViewModel;
 import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.PermissionHelper.LocationAccess;
 import com.example.myapplication.viewmodel.MapViewModel;
@@ -52,8 +54,11 @@ import org.maplibre.android.maps.MapView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MapFragment extends Fragment {
+
+    private static final int MAX_BADGE = 9;
 
     private final PermissionHelper permissionHelper =
             new PermissionHelper(this, this::onPermissionResult);
@@ -151,6 +156,26 @@ public class MapFragment extends Fragment {
         binding.shakeHint.setText(shakeDetector.isAvailable()
                 ? R.string.map_shake_hint : R.string.map_no_shake_hint);
         setUpDebugMenu();
+        setUpUnreadBadge();
+    }
+
+    private void setUpUnreadBadge() {
+        String uid = new AuthRepository(requireContext()).getUid();
+        if (uid == null) {
+            return;
+        }
+        NotificationsViewModel notifications =
+                new ViewModelProvider(this).get(NotificationsViewModel.class);
+        notifications.getHistory().observe(getViewLifecycleOwner(), items -> {
+            int unread = notifications.unreadCount();
+            binding.unreadBadge.setVisibility(unread == 0 ? View.GONE : View.VISIBLE);
+            binding.unreadBadge.setText(unread > MAX_BADGE ? getString(R.string.unread_many)
+                    : String.format(Locale.getDefault(), "%d", unread));
+            binding.notificationsButton.setContentDescription(unread == 0
+                    ? getString(R.string.map_notifications)
+                    : getString(R.string.map_notifications_unread, unread));
+        });
+        notifications.observeHistory(uid);
     }
 
     private void openTab(@IdRes int destination) {

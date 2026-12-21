@@ -431,6 +431,13 @@
     <string name="notify_hungry_title">Si Nasi is %1$s</string>
     <string name="notify_hungry_message">Check in at a food spot, or give the daily snack.</string>
 
+    <!-- Notification history -->
+    <string name="notify_history">History</string>
+    <string name="notify_history_empty">No notifications yet.</string>
+    <string name="notify_unread">%1$s · Unread</string>
+    <string name="map_notifications_unread">Notifications, %1$d unread</string>
+    <string name="unread_many">9+</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

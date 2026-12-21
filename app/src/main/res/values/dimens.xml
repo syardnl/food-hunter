@@ -20,6 +20,7 @@
     <dimen name="review_photo_size">96dp</dimen>
     <dimen name="scan_frame_size">260dp</dimen>
     <dimen name="pet_preview_size">120dp</dimen>
+    <dimen name="badge_size">20dp</dimen>
     <dimen name="avatar_size">64dp</dimen>
     <dimen name="podium_first">104dp</dimen>
     <dimen name="podium_second">76dp</dimen>
