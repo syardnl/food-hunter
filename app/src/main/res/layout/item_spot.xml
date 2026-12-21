@@ -21,7 +21,8 @@
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="@dimen/spacing_12">
+            android:paddingHorizontal="@dimen/spacing_12"
+            android:paddingVertical="@dimen/spacing_8">
 
             <!-- Only for spots that have a photo. -->
             <com.google.android.material.imageview.ShapeableImageView

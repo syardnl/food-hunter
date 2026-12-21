@@ -92,6 +92,16 @@ public class SpotFiltersTest {
     }
 
     @Test
+    public void onlyPriceHalalAndDistanceCountAsActiveFilters() {
+        assertEquals(0, SpotFilter.DEFAULT.activeCount());
+        assertEquals(0, SpotFilter.DEFAULT.withQuery("nasi")
+                .withSort(SpotFilter.Sort.CHEAPEST).activeCount());
+        assertEquals(1, SpotFilter.DEFAULT.withMaxDistance(500).activeCount());
+        assertEquals(3, SpotFilter.DEFAULT.withPrice(PriceBand.ABOVE_RM15)
+                .withHalal(HalalStatus.NON_HALAL).withMaxDistance(1000).activeCount());
+    }
+
+    @Test
     public void savedFilterComesBackUnchanged() {
         SpotFilter filter = SpotFilter.DEFAULT.withQuery("nasi")
                 .withPrice(PriceBand.UP_TO_RM7).withHalal(HalalStatus.HALAL)

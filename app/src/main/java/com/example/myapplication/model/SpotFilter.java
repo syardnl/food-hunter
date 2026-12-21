@@ -41,6 +41,12 @@ public final class SpotFilter {
         this.sort = sort;
     }
 
+    /** How many of price, halal and distance differ from the default. */
+    public int activeCount() {
+        return (price == null ? 0 : 1) + (halal == null ? 0 : 1)
+                + (maxDistanceMetres == DEFAULT.maxDistanceMetres ? 0 : 1);
+    }
+
     /** For saving the choices when Android closes the app in the background. */
     @NonNull
     public String[] toSaved() {

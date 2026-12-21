@@ -164,6 +164,14 @@
 
     <!-- Search -->
     <string name="search_field_hint">Name or description</string>
+    <string name="filters">Filters</string>
+    <string name="filters_active">Filters (%1$d)</string>
+    <string name="filters_active_spoken">Filters, %1$d active</string>
+    <string name="filter_remove">Remove filter %1$s</string>
+    <string name="filter_within">Within %1$s</string>
+    <string name="sort_current">Sort: %1$s</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_show_results">Show results</string>
     <string name="filter_price">Price</string>
     <string name="filter_halal">Halal</string>
     <string name="filter_distance">Distance</string>
