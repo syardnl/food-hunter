@@ -14,8 +14,10 @@ import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
 import androidx.credentials.exceptions.ClearCredentialException;
 
+import com.example.myapplication.service.DeviceRegistration;
 import com.example.myapplication.service.PetReminder;
 import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -108,6 +110,18 @@ public class AuthRepository {
                         callback.onError(error);
                     }
                 });
+    }
+
+    /** Removes this phone's push address first, which needs the account. */
+    @NonNull
+    public Task<Void> logOut() {
+        String uid = getUid();
+        Task<Void> removal =
+                uid == null ? Tasks.forResult(null) : DeviceRegistration.unregister(uid);
+        return removal.continueWith(ignored -> {
+            signOut();
+            return null;
+        });
     }
 
     /** Also cancels the reminder and removes notifications, which belong to this user. */

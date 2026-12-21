@@ -35,6 +35,25 @@
             </intent-filter>
         </activity>
 
+        <service
+            android:name=".service.FoodHunterMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- For messages that Firebase shows by itself while the app is in the background. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="reviews" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notifications" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/dark_green" />
+
         <!-- Lets the camera app save a photo in this app's cache folder. -->
         <provider
             android:name="androidx.core.content.FileProvider"

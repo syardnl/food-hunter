@@ -438,6 +438,9 @@
     <string name="map_notifications_unread">Notifications, %1$d unread</string>
     <string name="unread_many">9+</string>
 
+    <!-- Logging out -->
+    <string name="logging_out">Logging out…</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

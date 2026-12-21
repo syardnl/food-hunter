@@ -17,7 +17,10 @@ public class AccountWatcher {
 
     private final Context context;
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
-    private final FirebaseAuth.AuthStateListener onAccount = changed -> follow(changed.getUid());
+    private final FirebaseAuth.AuthStateListener onAccount = this::onAccount;
+    /** Whose phone this is. Registering once per start is enough. */
+    @Nullable
+    private String registeredUid;
     @Nullable
     private String uid;
     @Nullable
@@ -34,6 +37,15 @@ public class AccountWatcher {
     public void stop() {
         auth.removeAuthStateListener(onAccount);
         follow(null);
+    }
+
+    private void onAccount(FirebaseAuth changed) {
+        String current = changed.getUid();
+        if (current != null && !current.equals(registeredUid)) {
+            DeviceRegistration.register(current);
+        }
+        registeredUid = current;
+        follow(current);
     }
 
     private void follow(@Nullable String newUid) {

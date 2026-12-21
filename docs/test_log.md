@@ -193,3 +193,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 19.3 with the 2-minute debug switch: one notification about 2 minutes after a snack, tapping opens Si Nasi, a new meal cancels the old one, no crash when notifications are blocked (T17) | | Phone | Pending | |
 | 19.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 138 unit tests |
 | 19.4 history shows the pet reminder; tapping opens Si Nasi and the badge on the bell drops by one | | Phone | Pending | |
+| 19.5 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 138 unit tests |
+| 19.5 device document appears after sign-in, a Firebase console message arrives in the background and in the open app, the document is gone after logout; this only proves the transport | | Phone | Pending | |

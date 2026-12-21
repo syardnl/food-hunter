@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** The user's notification choices and history. */
+/** The user's notification choices, history and devices. */
 public class NotificationRepository {
 
     /** Field names inside users/{uid}.preferences. */
@@ -86,6 +86,25 @@ public class NotificationRepository {
     @NonNull
     public Task<Void> markRead(@NonNull String uid, @NonNull String id) {
         return history(uid).document(id).update("readAt", FieldValue.serverTimestamp());
+    }
+
+    /** @param deviceId one per installation, so a new token replaces the old one */
+    @NonNull
+    public Task<Void> registerDevice(@NonNull String uid, @NonNull String deviceId,
+            @NonNull String token) {
+        Map<String, Object> fields = new HashMap<>();
+        fields.put("fcmToken", token);
+        fields.put("updatedAt", FieldValue.serverTimestamp());
+        return device(uid, deviceId).set(fields);
+    }
+
+    @NonNull
+    public Task<Void> unregisterDevice(@NonNull String uid, @NonNull String deviceId) {
+        return device(uid, deviceId).delete();
+    }
+
+    private DocumentReference device(String uid, String deviceId) {
+        return user(uid).collection("devices").document(deviceId);
     }
 
     private CollectionReference history(String uid) {
