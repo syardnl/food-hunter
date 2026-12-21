@@ -3,6 +3,8 @@ package com.example.myapplication.ui.details;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
@@ -80,6 +82,11 @@ public class SpotDetailFragment extends Fragment {
     private boolean checkedInDialogShown;
     private SpotDetailViewModel viewModel;
     private CheckInViewModel checkIn;
+    /**
+     * Not the button's own postDelayed: the button is already detached in onDestroyView, and a
+     * detached view cannot remove its callbacks.
+     */
+    private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable updateCheckInButton = this::showCheckInButton;
 
     @NonNull
@@ -314,9 +321,9 @@ public class SpotDetailFragment extends Fragment {
         binding.checkInButton.setText(waiting ? getString(R.string.check_in_cooldown,
                 TimeLeft.until(requireContext(), availableAt))
                 : getString(R.string.check_in_eligible));
-        binding.checkInButton.removeCallbacks(updateCheckInButton);
+        handler.removeCallbacks(updateCheckInButton);
         if (waiting) {
-            binding.checkInButton.postDelayed(updateCheckInButton, BUTTON_UPDATE_MILLIS);
+            handler.postDelayed(updateCheckInButton, BUTTON_UPDATE_MILLIS);
         }
     }
 
@@ -482,7 +489,7 @@ public class SpotDetailFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        binding.checkInButton.removeCallbacks(updateCheckInButton);
+        handler.removeCallbacks(updateCheckInButton);
         if (checkedInDialog != null) {
             checkedInDialog.setOnDismissListener(null);
             checkedInDialog.dismiss();
