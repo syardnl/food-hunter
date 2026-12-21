@@ -362,6 +362,8 @@
     <string name="profile_no_streak">No check-in streak right now</string>
     <string name="profile_pet">%1$s feels %2$s</string>
     <string name="profile_check_in_history">Check-in history</string>
+    <string name="profile_next_stage">%1$d points to %2$s</string>
+    <string name="profile_last_stage">Si Nasi has reached the last stage</string>
     <string name="mood_happy">happy</string>
     <string name="mood_hungry">hungry</string>
     <string name="mood_weak">weak</string>

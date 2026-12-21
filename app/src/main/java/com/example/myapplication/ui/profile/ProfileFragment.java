@@ -30,6 +30,7 @@ import com.example.myapplication.viewmodel.ProfileViewModel;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseUser;
 
+import java.text.NumberFormat;
 import java.util.Locale;
 
 public class ProfileFragment extends Fragment {
@@ -65,11 +66,11 @@ public class ProfileFragment extends Fragment {
             viewModel.observe(user.getUid());
         }
         opens(binding.petCard, R.id.petFragment);
-        opens(binding.petButton, R.id.petFragment);
-        opens(binding.leaderboardButton, R.id.leaderboardFragment);
-        opens(binding.historyButton, R.id.checkInHistoryFragment);
-        opens(binding.notificationsButton, R.id.notificationsFragment);
-        binding.logOutButton.setOnClickListener(v ->
+        opens(binding.petRow, R.id.petFragment);
+        opens(binding.leaderboardRow, R.id.leaderboardFragment);
+        opens(binding.historyRow, R.id.checkInHistoryFragment);
+        opens(binding.notificationsRow, R.id.notificationsFragment);
+        binding.logOutRow.setOnClickListener(v ->
                 new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.log_out_title)
                 .setMessage(R.string.log_out_message)
@@ -78,8 +79,8 @@ public class ProfileFragment extends Fragment {
                         viewModel.logOut(new AuthRepository(requireContext())))
                 .show());
         viewModel.getLoggedOut().observe(getViewLifecycleOwner(), done -> {
-            binding.logOutButton.setEnabled(false);
-            binding.logOutButton.setText(R.string.logging_out);
+            binding.logOutRow.setEnabled(false);
+            binding.logOutRow.setText(R.string.logging_out);
             if (done) {
                 openLogin();
             }
@@ -110,10 +111,27 @@ public class ProfileFragment extends Fragment {
         binding.streak.setText(streak == 0 ? getString(R.string.profile_no_streak)
                 : getString(R.string.profile_streak, streak));
         PetStage stage = RankRules.petStageFor(points);
+        showStages(points, stage);
         PetMood mood = PetText.now(profile).getMood();
         binding.petImage.setImageResource(PetText.picture(stage, mood));
         binding.petMood.setText(getString(R.string.profile_pet,
                 getString(RewardText.stage(stage)), getString(PetText.mood(mood))));
+    }
+
+    /** The bars run from 0 to {@code PRO_HUNTER_POINTS} and from there to {@code LEGEND_POINTS}. */
+    private void showStages(int points, @NonNull PetStage stage) {
+        NumberFormat number = NumberFormat.getIntegerInstance();
+        binding.babyPoints.setText(number.format(0));
+        binding.hunterPoints.setText(number.format(RankRules.PRO_HUNTER_POINTS));
+        binding.legendPoints.setText(number.format(RankRules.LEGEND_POINTS));
+        binding.hunterBar.setMax(RankRules.PRO_HUNTER_POINTS);
+        binding.hunterBar.setProgress(Math.min(points, RankRules.PRO_HUNTER_POINTS));
+        binding.legendBar.setMax(RankRules.LEGEND_POINTS - RankRules.PRO_HUNTER_POINTS);
+        binding.legendBar.setProgress(Math.max(0, points - RankRules.PRO_HUNTER_POINTS));
+        PetStage next = RankRules.nextStage(stage);
+        binding.nextStage.setText(next == null ? getString(R.string.profile_last_stage)
+                : getString(R.string.profile_next_stage, RankRules.pointsToNextStage(points),
+                        getString(RewardText.stage(next))));
     }
 
     private void openLogin() {

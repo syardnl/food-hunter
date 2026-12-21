@@ -35,4 +35,31 @@
         <item name="android:background">@drawable/bg_bottom_nav</item>
         <item name="elevation">0dp</item>
     </style>
+
+    <!-- One row of a simple list: icon, text and an arrow to another screen. -->
+    <style name="Widget.FoodHunter.ListRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/list_row_height</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">@dimen/spacing_16</item>
+        <item name="android:paddingEnd">@dimen/spacing_16</item>
+        <item name="android:paddingTop">@dimen/spacing_8</item>
+        <item name="android:paddingBottom">@dimen/spacing_8</item>
+        <item name="android:drawablePadding">@dimen/spacing_16</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">@color/list_row_content</item>
+        <item name="drawableTint">@color/list_row_content</item>
+        <item name="drawableEndCompat">@drawable/ic_chevron</item>
+    </style>
+
+    <!-- A row that leads nowhere and should not draw attention. -->
+    <style name="Widget.FoodHunter.ListRow.Quiet">
+        <item name="android:textColor">@color/list_row_content_quiet</item>
+        <item name="drawableTint">@color/list_row_content_quiet</item>
+        <item name="drawableEndCompat">@null</item>
+    </style>
 </resources>
