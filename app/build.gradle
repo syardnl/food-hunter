@@ -23,6 +23,10 @@ android {
         versionCode 1
         versionName "1.0"
 
+        // Lives only in local.properties, never in Git. An empty key shows an error in the app.
+        buildConfigField 'String', 'GEOAPIFY_API_KEY',
+                "\"${localProperties.getProperty('GEOAPIFY_API_KEY', '').replace('"', '').trim()}\""
+
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -45,6 +49,10 @@ android {
         test.java.srcDir 'src/sharedTest/java'
         androidTest.java.srcDir 'src/sharedTest/java'
     }
+    testOptions {
+        // Android classes such as Log do nothing in unit tests instead of failing.
+        unitTests.returnDefaultValues = true
+    }
     buildFeatures {
         viewBinding true
         buildConfig true
@@ -62,7 +70,12 @@ dependencies {
     implementation libs.credentials
     implementation libs.credentials.play.services
     implementation libs.googleid
+    implementation libs.play.services.location
+    implementation libs.maplibre
+    implementation libs.maplibre.turf
+    implementation libs.recyclerview
     testImplementation libs.junit
+    testImplementation libs.json
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
     implementation platform('com.google.firebase:firebase-bom:33.7.0')

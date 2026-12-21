@@ -10,7 +10,7 @@ import org.junit.Test;
 public class PendingActionTest {
 
     @Test
-    public void onlyAccountTabsNeedSignIn() {
+    public void onlyAccountScreensNeedSignIn() {
         assertEquals(PendingAction.OPEN_ADD,
                 PendingAction.forDestination(R.id.addSpotFragment));
         assertEquals(PendingAction.OPEN_FAVOURITES,

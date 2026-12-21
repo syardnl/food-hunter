@@ -10,12 +10,13 @@ public enum PendingAction {
     OPEN_ADD(R.id.addSpotFragment),
     OPEN_FAVOURITES(R.id.favouritesFragment),
     OPEN_PROFILE(R.id.profileFragment),
+    OPEN_NOTIFICATIONS(R.id.notificationsFragment),
     FAVOURITE(0),
     CHECK_IN(0),
     WRITE_REVIEW(0),
     EDIT_SPOT(0);
 
-    /** The tab to open after sign-in, or 0 if the previous screen finishes the action itself. */
+    /** The screen to open after sign-in, or 0 if the previous screen finishes the action itself. */
     @IdRes
     final int tab;
 

@@ -10,6 +10,9 @@
     <dimen name="corner_radius_20">20dp</dimen>
 
     <dimen name="touch_target_min">48dp</dimen>
+    <!-- Leaves room for the round map buttons beside the card. -->
+    <dimen name="map_card_end_margin">72dp</dimen>
+    <dimen name="spot_thumbnail_size">56dp</dimen>
     <dimen name="login_logo_size">96dp</dimen>
 
     <dimen name="text_heading_large">28sp</dimen>

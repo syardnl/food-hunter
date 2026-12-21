@@ -1,0 +1,130 @@
+package com.example.myapplication.data;
+
+import android.content.Context;
+import android.util.Log;
+
+import androidx.annotation.MainThread;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+import androidx.annotation.WorkerThread;
+
+import com.example.myapplication.model.Place;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
+
+import org.json.JSONException;
+
+import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+
+/**
+ * Finds existing food places with Geoapify. There is one instance per app process, so its request
+ * limits hold for the whole session. Failed tasks carry a PlacesException.
+ */
+public class PlacesRepository {
+
+    private static final String TAG = "PlacesRepository";
+
+    @Nullable
+    private static PlacesRepository instance;
+
+    private final GeoapifyClient client;
+    private final PlacesCache cache;
+    private final Executor executor;
+    private final SearchThrottle throttle = new SearchThrottle();
+    @Nullable
+    private Task<PlacesResult> lastSearch;
+
+    @MainThread
+    @NonNull
+    public static PlacesRepository getInstance(@NonNull Context context) {
+        if (instance == null) {
+            instance = new PlacesRepository(new GeoapifyClient(),
+                    new PlacesCache(context.getApplicationContext().getCacheDir()),
+                    Executors.newSingleThreadExecutor());
+        }
+        return instance;
+    }
+
+    @VisibleForTesting
+    PlacesRepository(@NonNull GeoapifyClient client, @NonNull PlacesCache cache,
+            @NonNull Executor executor) {
+        this.client = client;
+        this.cache = cache;
+        this.executor = executor;
+    }
+
+    /**
+     * Restaurants, fast food, cafes and food courts within 3 km, closest first, at most 50. Asks
+     * Geoapify only when SearchThrottle allows it and otherwise repeats the last answer. If the
+     * search fails, the result is the last saved answer with its problem set. That answer can be
+     * about another area, so check the distances.
+     *
+     * @param refresh true if the user asked for new results
+     */
+    @MainThread
+    @NonNull
+    public Task<PlacesResult> searchNearby(double latitude, double longitude, boolean refresh) {
+        // Refreshing during a search for the same area waits for that search.
+        boolean running = lastSearch != null && !lastSearch.isComplete()
+                && !throttle.hasMoved(latitude, longitude);
+        if (lastSearch == null
+                || (!running && throttle.maySearch(latitude, longitude, refresh))) {
+            throttle.onSearch(latitude, longitude);
+            lastSearch = Tasks.call(executor, () -> search(latitude, longitude));
+        }
+        return lastSearch;
+    }
+
+    /**
+     * Full details of one place. Places from the last nearby search already have them, so only an
+     * unknown place, for example from a scanned QR code, costs a request.
+     */
+    @MainThread
+    @NonNull
+    public Task<Place> fetchDetails(@NonNull String placeId) {
+        if (lastSearch != null && lastSearch.isSuccessful()) {
+            for (Place place : lastSearch.getResult().places) {
+                if (place.id.equals(placeId)) {
+                    return Tasks.forResult(place);
+                }
+            }
+        }
+        return Tasks.call(executor, () -> {
+            List<Place> places = parse(client.details(placeId));
+            if (places.isEmpty()) {
+                throw new PlacesException(PlacesException.Reason.BAD_ANSWER);
+            }
+            return places.get(0);
+        });
+    }
+
+    @WorkerThread
+    private PlacesResult search(double latitude, double longitude) throws PlacesException {
+        try {
+            String answer = client.nearby(latitude, longitude);
+            List<Place> places = parse(answer);
+            long now = System.currentTimeMillis();
+            cache.save(answer, now);
+            Log.i(TAG, "Geoapify nearby search: " + places.size() + " places");
+            return new PlacesResult(places, now, null);
+        } catch (PlacesException e) {
+            Log.w(TAG, "Geoapify nearby search failed: " + e.reason);
+            PlacesResult saved = cache.load(e.reason);
+            if (saved != null) {
+                return saved;
+            }
+            throw e;
+        }
+    }
+
+    private static List<Place> parse(String json) throws PlacesException {
+        try {
+            return PlacesParser.parse(json);
+        } catch (JSONException e) {
+            throw new PlacesException(PlacesException.Reason.BAD_ANSWER);
+        }
+    }
+}

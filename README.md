@@ -40,6 +40,14 @@ useFirebaseEmulator=true
 
 It only works in a debug build on the Android emulator. A physical phone always uses the real project. Remove the line to go back.
 
+## Food places
+
+Put your Geoapify key in `local.properties` as `GEOAPIFY_API_KEY=...` and rebuild. Without it the map still works, but only shows spots shared by users.
+
+## Firestore index
+
+The map needs one composite index: collection `spots`, `status` ascending, `location` ascending (`firestore.indexes.json`).
+
 ## Security rules tests
 
 ```text

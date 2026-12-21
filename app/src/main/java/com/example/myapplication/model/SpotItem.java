@@ -9,7 +9,10 @@ import com.google.firebase.firestore.GeoPoint;
  * UI-only view of a spot from either source, combined with its app metadata and the distance from
  * the user. It is never stored in Firestore. Null prices mean unknown.
  */
-public class SpotItem {
+public class SpotItem implements Cloneable {
+
+    /** Stated by OpenStreetMap contributors. Every other source is a report by an app user. */
+    public static final String HALAL_SOURCE_OPENSTREETMAP = "OPENSTREETMAP";
 
     private String spotKey;
     private SpotSource source;
@@ -29,6 +32,10 @@ public class SpotItem {
     private HalalStatus halalStatus = HalalStatus.UNKNOWN;
     @Nullable
     private String halalSource;
+    @Nullable
+    private String address;
+    @Nullable
+    private String openingHours;
     private boolean hasPhoto;
     private int ratingSum;
     private int ratingCount;
@@ -65,16 +72,53 @@ public class SpotItem {
         return item;
     }
 
-    /** Geoapify supplies no price or Halal data, so both stay unknown unless metadata has them. */
+    /**
+     * Geoapify has no prices and rarely knows the Halal status. What it does not state stays
+     * unknown unless the app's own metadata has it.
+     */
     @NonNull
-    public static SpotItem fromGeoapify(@NonNull String spotKey, @NonNull String geoapifyPlaceId,
-            @NonNull String name, double latitude, double longitude, @Nullable SpotMeta meta,
-            double distanceMetres) {
-        SpotItem item = new SpotItem(spotKey, SpotSource.GEOAPIFY, name, latitude, longitude,
-                distanceMetres);
-        item.geoapifyPlaceId = geoapifyPlaceId;
+    public static SpotItem fromGeoapify(@NonNull String spotKey, @NonNull Place place,
+            @Nullable SpotMeta meta, double distanceMetres) {
+        SpotItem item = new SpotItem(spotKey, SpotSource.GEOAPIFY, place.name, place.latitude,
+                place.longitude, distanceMetres);
+        item.geoapifyPlaceId = place.id;
+        item.address = place.address;
+        item.openingHours = place.openingHours;
+        if (place.halalStatus != HalalStatus.UNKNOWN) {
+            item.halalStatus = place.halalStatus;
+            item.halalSource = HALAL_SOURCE_OPENSTREETMAP;
+        }
         item.applyMeta(meta);
         return item;
+    }
+
+    /** The listing gives name, position and address. Price and Halal stay the community's. */
+    @NonNull
+    public SpotItem withListing(@NonNull Place place, double newDistanceMetres) {
+        SpotItem item = copy();
+        item.name = place.name;
+        item.latitude = place.latitude;
+        item.longitude = place.longitude;
+        item.address = place.address;
+        item.openingHours = place.openingHours;
+        item.distanceMetres = newDistanceMetres;
+        return item;
+    }
+
+    /** The same spot after the user has moved. */
+    @NonNull
+    public SpotItem withDistance(double newDistanceMetres) {
+        SpotItem item = copy();
+        item.distanceMetres = newDistanceMetres;
+        return item;
+    }
+
+    private SpotItem copy() {
+        try {
+            return (SpotItem) clone();
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
+        }
     }
 
     private void applyMeta(@Nullable SpotMeta meta) {
@@ -129,6 +173,16 @@ public class SpotItem {
     }
 
     @Nullable
+    public String getAddress() {
+        return address;
+    }
+
+    @Nullable
+    public String getOpeningHours() {
+        return openingHours;
+    }
+
+    @Nullable
     public Integer getPriceMinSen() {
         return priceMinSen;
     }
@@ -158,6 +212,11 @@ public class SpotItem {
 
     public int getRatingCount() {
         return ratingCount;
+    }
+
+    /** 0 if nobody has rated the spot. */
+    public double getAverageRating() {
+        return ratingCount <= 0 ? 0 : (double) ratingSum / ratingCount;
     }
 
     public double getDistanceMetres() {
