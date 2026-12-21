@@ -30,6 +30,7 @@ import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.PhotoViews;
 import com.example.myapplication.ui.SpotText;
+import com.example.myapplication.ui.TimeLeft;
 import com.example.myapplication.ui.add.AddSpotFragment;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
@@ -48,6 +49,7 @@ public class SpotDetailFragment extends Fragment {
 
     private static final String ARG_SPOT_KEY = "spotKey";
     private static final int REVIEWS_STEP = 10;
+    private static final long BUTTON_UPDATE_MILLIS = 15_000;
 
     private FragmentSpotDetailBinding binding;
     private final PhotoRepository photos = new PhotoRepository();
@@ -55,6 +57,8 @@ public class SpotDetailFragment extends Fragment {
     /** A few at a time, because every review can have a photo to download. */
     private int reviewsShown = REVIEWS_STEP;
     private SpotDetailViewModel viewModel;
+    private CheckInViewModel checkIn;
+    private final Runnable updateCheckInButton = this::showCheckInButton;
 
     @NonNull
     public static Bundle arguments(@NonNull String spotKey) {
@@ -92,6 +96,7 @@ public class SpotDetailFragment extends Fragment {
         viewModel.getReviews().observe(getViewLifecycleOwner(), this::showReviews);
         viewModel.getDeletion().observe(getViewLifecycleOwner(), this::renderDeletion);
         setUpFavourite();
+        setUpCheckIn();
         AccountGate.onReturn(this, R.id.spotDetailFragment, action -> {
             if (action == PendingAction.FAVOURITE) {
                 setFavourite(true); // The guest asked to save it, so never remove it here.
@@ -150,6 +155,29 @@ public class SpotDetailFragment extends Fragment {
                 viewModel.favouriteProblemShown();
             }
         });
+    }
+
+    private void setUpCheckIn() {
+        if (SpotKeys.parse(spotKey()) == null) {
+            return;
+        }
+        checkIn = new ViewModelProvider(this).get(CheckInViewModel.class);
+        checkIn.observeCooldown(spotKey(), new AuthRepository(requireContext()).getUid());
+        checkIn.getAvailableAt().observe(getViewLifecycleOwner(), time -> showCheckInButton());
+    }
+
+    /** Guests see the normal button, which asks them to sign in. */
+    private void showCheckInButton() {
+        long availableAt = checkIn.getAvailableAt().getValue();
+        boolean waiting = System.currentTimeMillis() < availableAt;
+        binding.checkInButton.setEnabled(!waiting);
+        binding.checkInButton.setText(waiting ? getString(R.string.check_in_cooldown,
+                TimeLeft.until(requireContext(), availableAt))
+                : getString(R.string.check_in_eligible));
+        binding.checkInButton.removeCallbacks(updateCheckInButton);
+        if (waiting) {
+            binding.checkInButton.postDelayed(updateCheckInButton, BUTTON_UPDATE_MILLIS);
+        }
     }
 
     private void setFavourite(boolean save) {
@@ -306,6 +334,7 @@ public class SpotDetailFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        binding.checkInButton.removeCallbacks(updateCheckInButton);
         binding = null;
     }
 }

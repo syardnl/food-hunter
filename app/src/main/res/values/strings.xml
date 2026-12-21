@@ -187,7 +187,6 @@
     <!-- Spot detail -->
     <string name="action_back">Back</string>
     <string name="action_share_qr">Share via QR</string>
-    <string name="action_check_in">Check in</string>
     <string name="action_write_review">Write review</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
@@ -328,6 +327,12 @@
     <string name="pet_stage_hunter">Hunter Nasi</string>
     <string name="pet_stage_legend">Legend Nasi</string>
     <string name="pet_evolved">Si Nasi evolved into %1$s!</string>
+
+    <!-- Check-in button -->
+    <string name="check_in_eligible">Check in +10</string>
+    <string name="check_in_cooldown">Check in again in %1$s</string>
+    <string name="time_hours_minutes">%1$d h %2$d min</string>
+    <string name="time_minutes">%1$d min</string>
 
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>

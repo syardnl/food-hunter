@@ -215,7 +215,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_8"
                 android:minHeight="@dimen/touch_target_min"
-                android:text="@string/action_check_in" />
+                android:text="@string/check_in_eligible" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/share_qr_button"
