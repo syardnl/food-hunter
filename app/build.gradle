@@ -3,6 +3,15 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+// Debug builds only. Set in local.properties or pass -PuseFirebaseEmulator=true
+def useFirebaseEmulator = (project.findProperty('useFirebaseEmulator')
+        ?: localProperties.getProperty('useFirebaseEmulator', 'false')).toBoolean()
+
 android {
     namespace 'com.example.myapplication'
     compileSdk 36
@@ -18,7 +27,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField 'boolean', 'USE_FIREBASE_EMULATOR', "${useFirebaseEmulator}"
+        }
         release {
+            buildConfigField 'boolean', 'USE_FIREBASE_EMULATOR', 'false'
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -34,6 +47,7 @@ android {
     }
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
 }
 

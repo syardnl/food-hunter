@@ -1,0 +1,13 @@
+{
+  "name": "food-hunter-firestore-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npx --yes firebase-tools@16.0.1 --config ../firebase.json --project demo-food-hunter emulators:exec --only firestore \"node --test\"",
+    "test:running": "node --test"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.5.1"
+  }
+}

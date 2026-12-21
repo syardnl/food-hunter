@@ -130,8 +130,8 @@ foodhunter:spot:v1:geoapify:<encodedPlaceId>
 
 - The last section is the part of the canonical key after `community_` or `geoapify_`, unchanged.
 - Matching is exact and case-sensitive. Extra sections, spaces, other versions and other sources are invalid.
-- The payload has no separate name field. A Geoapify ID does carry the public place name in hexadecimal, which cannot be avoided.
-- The payload never contains coordinates, user data or payment data.
+- The payload has no separate name field. A Geoapify ID does carry the public place's name and coordinates in hexadecimal, which cannot be avoided.
+- The payload never contains user data or payment data.
 - Scanning never awards points or checks in.
 
 ## 5. Rewards without Cloud Functions

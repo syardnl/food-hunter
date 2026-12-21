@@ -23,3 +23,7 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 2.8 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | `PetCalculatorTest`, 7 tests |
 | 2.9 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | `StreakCalculatorTest`, 7 tests |
 | No-billing change (GEOAPIFY) | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 55 unit tests |
+| 3.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest` | Pass | 55 unit tests |
+| 3.1 emulator start and default deny | 2026-12-21 | Firestore emulator | Pass | `default-deny.test.js` |
+| 3.1 switch on | | Android emulator | Pending | App writes to the emulators |
+| 3.1 switch off | | Phone | Pending | App writes to the real project |
