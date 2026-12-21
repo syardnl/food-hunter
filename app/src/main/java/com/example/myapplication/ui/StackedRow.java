@@ -1,5 +1,6 @@
 package com.example.myapplication.ui;
 
+import android.content.Context;
 import android.content.res.Configuration;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,8 +19,7 @@ public final class StackedRow {
 
     /** Use a divider for the gap, because it also works after the change. */
     public static void apply(@NonNull LinearLayout row) {
-        Configuration screen = row.getResources().getConfiguration();
-        if (!needed(screen.screenWidthDp, screen.fontScale)) {
+        if (!needed(row.getContext())) {
             return;
         }
         row.setOrientation(LinearLayout.VERTICAL);
@@ -33,6 +33,12 @@ public final class StackedRow {
                 child.setLayoutParams(params);
             }
         }
+    }
+
+    /** Whether the text is too large, or the screen too narrow, for two things side by side. */
+    public static boolean needed(@NonNull Context context) {
+        Configuration screen = context.getResources().getConfiguration();
+        return needed(screen.screenWidthDp, screen.fontScale);
     }
 
     static boolean needed(int screenWidthDp, float fontScale) {

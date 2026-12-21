@@ -14,8 +14,6 @@
     <dimen name="elevation_floating">3dp</dimen>
 
     <dimen name="touch_target_min">48dp</dimen>
-    <!-- Leaves room for the round map buttons beside the card. -->
-    <dimen name="map_card_end_margin">72dp</dimen>
     <dimen name="spot_thumbnail_size">72dp</dimen>
     <dimen name="source_marker_size">20dp</dimen>
     <dimen name="spot_photo_height">200dp</dimen>
