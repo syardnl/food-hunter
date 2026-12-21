@@ -35,17 +35,23 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 4.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest` | Pass | 57 unit tests |
 | 4.2 AuthRepositoryTest | | Android emulator + Auth emulator | Pending | Compiles; not run |
 | 4.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 59 unit tests |
-| 4.3 inline errors, Back from Map, double tap | | Phone | Pending | |
+| 4.3 sign in again, wrong password | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
+| 4.3 empty email, Back from Map, double tap | | Phone | Pending | |
 | 4.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest` | Pass | 62 unit tests |
 | 4.4 rules tests | 2026-12-21 | Firestore emulator | Pass | `profile-create.test.js`, 6 tests; all 27 rules tests pass |
-| 4.4 new account, sign in again | | Phone | Pending | Publish `firestore.rules` first |
+| 4.4 email sign-up, profile created once with the right starting values | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user, with `firestore.rules` published |
+| 4.4 mismatched passwords | | Phone | Pending | |
 | 4.5 build + unit tests | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest` | Pass | 62 unit tests |
-| 4.5 real inbox, unregistered email | | Phone | Pending | |
+| 4.5 password reset | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
+| 4.5 unregistered email shows the same message | | Phone | Pending | |
 | 4.6 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 62 unit tests |
-| 4.6 Google sign-in | | Phone | Blocked | `google-services.json` has no OAuth client yet: turn on the Google provider, add SHA-1 and download the file again |
+| 4.6 Google sign-in, profile created once with the right starting values | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user, with `firestore.rules` published |
+| 4.6 cancel the account picker | | Phone | Pending | |
 | 4.7 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 63 unit tests |
-| 4.7 guest limits and return after sign-in (T01) | | Phone | Pending | Spot detail actions are debug buttons for now |
+| 4.7 guest mode | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
+| 4.7 return to the action after sign-in (T01) | | Phone | Pending | Spot detail actions are debug buttons for now |
 | 4.8 build + unit tests | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest` | Pass | 63 unit tests |
-| 4.8 logout, Back, second user (T02) | | Phone | Pending | |
+| 4.8 logout | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
+| 4.8 Back after logout, second user (T02) | | Phone | Pending | |
 | 4.x sign-up flow and rules together | 2026-12-21 | Auth + Firestore emulators, JavaScript client | Pass | Profile created once, kept on second sign-in, changing points denied |
 | 3.1–4.8 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + rules tests | Pass | 63 unit tests, 27 rules tests, lint 0 errors |
