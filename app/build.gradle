@@ -73,6 +73,7 @@ dependencies {
     implementation libs.play.services.location
     implementation libs.maplibre
     implementation libs.maplibre.turf
+    implementation libs.recyclerview
     testImplementation libs.junit
     testImplementation libs.json
     androidTestImplementation libs.ext.junit

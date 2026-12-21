@@ -154,6 +154,34 @@
     <string name="places_problem_key">Food place search is not set up correctly in this build.</string>
     <string name="places_problem_other">The food place service did not answer correctly.</string>
 
+    <!-- Search -->
+    <string name="search_field_hint">Name or description</string>
+    <string name="filter_price">Price</string>
+    <string name="filter_halal">Halal</string>
+    <string name="filter_distance">Distance</string>
+    <string name="filter_sort">Sort by</string>
+    <string name="price_band_any">Any</string>
+    <string name="price_band_up_to_rm7">≤ RM7</string>
+    <string name="price_band_middle">RM7.01–RM15</string>
+    <string name="price_band_above_rm15">&gt; RM15</string>
+    <string name="halal_filter_all">All</string>
+    <string name="halal_filter_halal">Halal</string>
+    <string name="halal_filter_non_halal">Non-Halal</string>
+    <string name="distance_500m">500 m</string>
+    <string name="distance_1km">1 km</string>
+    <string name="distance_3km">3 km</string>
+    <string name="sort_nearest">Nearest</string>
+    <string name="sort_cheapest">Cheapest</string>
+    <string name="sort_best_rated">Best rated</string>
+    <string name="rating_none">No ratings yet</string>
+    <string name="rating_value">★ %1$s (%2$d)</string>
+    <string name="rating_spoken">Rated %1$s out of 5 by %2$d users</string>
+    <string name="search_count">Showing %1$d of %2$d nearby spots</string>
+    <string name="search_no_match">No spots match. Try other words or filters.</string>
+    <string name="action_clear_filters">Clear filters</string>
+    <string name="search_open_map_first">Open the map to load food spots near you.</string>
+    <string name="action_open_map">Open map</string>
+
     <!-- Temporary buttons, debug builds only -->
     <string name="debug_action">Debug: %1$s</string>
     <string name="debug_action_done">Debug: %1$s continues here</string>

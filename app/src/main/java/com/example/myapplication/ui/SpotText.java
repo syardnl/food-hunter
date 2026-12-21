@@ -10,6 +10,8 @@ import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.util.SpotFormat;
 
+import java.util.Locale;
+
 /** Describes a spot in words. What is not known is always called unknown. */
 public final class SpotText {
 
@@ -55,6 +57,18 @@ public final class SpotText {
         return context.getString(
                 SpotItem.HALAL_SOURCE_OPENSTREETMAP.equals(spot.getHalalSource())
                         ? R.string.halal_openstreetmap : R.string.halal_reported, status);
+    }
+
+    /** @param spoken true for a wording that TalkBack reads well */
+    @NonNull
+    public static String rating(@NonNull Context context, @NonNull SpotItem spot,
+            boolean spoken) {
+        if (spot.getRatingCount() <= 0) {
+            return context.getString(R.string.rating_none);
+        }
+        return context.getString(spoken ? R.string.rating_spoken : R.string.rating_value,
+                String.format(Locale.ROOT, "%.1f", spot.getAverageRating()),
+                spot.getRatingCount());
     }
 
     @NonNull

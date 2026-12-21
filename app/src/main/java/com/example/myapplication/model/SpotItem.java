@@ -214,6 +214,11 @@ public class SpotItem implements Cloneable {
         return ratingCount;
     }
 
+    /** 0 if nobody has rated the spot. */
+    public double getAverageRating() {
+        return ratingCount <= 0 ? 0 : (double) ratingSum / ratingCount;
+    }
+
     public double getDistanceMetres() {
         return distanceMetres;
     }
