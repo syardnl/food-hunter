@@ -302,6 +302,14 @@
     <string name="favourite_loading">Loading…</string>
     <string name="favourite_remove_named">Remove %1$s from favourites</string>
 
+    <!-- QR codes -->
+    <string name="qr_dialog_title">Share %1$s</string>
+    <string name="qr_dialog_hint">Ask a friend to scan this with the QR button on their Food Hunter map.</string>
+    <string name="qr_image">QR code for %1$s</string>
+    <string name="qr_share_image">Share image</string>
+    <string name="qr_share_failed">The QR image could not be shared.</string>
+    <string name="qr_share_text">%1$s on Food Hunter</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

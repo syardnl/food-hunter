@@ -33,6 +33,7 @@ import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.add.AddSpotFragment;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
+import com.example.myapplication.ui.qr.QrShareDialog;
 import com.example.myapplication.util.Directions;
 import com.example.myapplication.util.SpotKeys;
 import com.example.myapplication.viewmodel.MapViewModel;
@@ -78,8 +79,6 @@ public class SpotDetailFragment extends Fragment {
         binding.backButton.setOnClickListener(
                 v -> NavHostFragment.findNavController(this).popBackStack());
         CreditsDialog.showOnClick(binding.credits);
-        binding.shareButton.setOnClickListener(v -> showMessage(R.string.coming_later));
-        binding.shareQrButton.setOnClickListener(v -> showMessage(R.string.coming_later));
         onAccountClick(binding.favouriteButton, PendingAction.FAVOURITE);
         onAccountClick(binding.checkInButton, PendingAction.CHECK_IN);
         onAccountClick(binding.writeReviewButton, PendingAction.WRITE_REVIEW);
@@ -203,6 +202,10 @@ public class SpotDetailFragment extends Fragment {
                 : getString(R.string.spot_photo, spot.getName()));
         PhotoViews.show(binding.photo, photo, photos,
                 getResources().getDisplayMetrics().widthPixels);
+        View.OnClickListener share = v -> QrShareDialog.show(getChildFragmentManager(),
+                spot.getSpotKey(), spot.getName());
+        binding.shareButton.setOnClickListener(share);
+        binding.shareQrButton.setOnClickListener(share);
         binding.directionsButton.setOnClickListener(v -> {
             if (!Directions.open(context, spot.getLatitude(), spot.getLongitude(),
                     spot.getName())) {

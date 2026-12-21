@@ -139,3 +139,10 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 12.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 111 unit tests |
 | 12.2 three spots including a Geoapify one, deleted spot, second user sees an empty list (T13) | | Phone | Pending | |
 | 9.1–12.2 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + all rules tests | Pass | 111 unit tests, 40 rules tests, lint 0 errors. No screen, camera or real Firestore write was tested on a phone |
+
+## feature/gamification
+
+| Test | Date | Device or tool | Result | Notes |
+|---|---|---|---|---|
+| 13.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 113 unit tests |
+| 13.1 a normal QR app reads the expected text, share sheet sends the image, points unchanged | | Phone | Pending | |
