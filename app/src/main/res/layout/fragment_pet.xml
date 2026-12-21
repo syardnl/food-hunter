@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/spacing_4">
+
+        <ImageButton
+            android:id="@+id/back_button"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_back"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_8"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/title_pet"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="?attr/colorOnBackground"
+            tools:ignore="UnusedAttribute" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/please_wait"
+        android:indeterminate="true"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:id="@+id/form"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_16">
+
+            <TextView
+                android:id="@+id/streak"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnBackground"
+                android:gravity="center"
+                tools:text="3-day check-in streak" />
+
+            <ImageView
+                android:id="@+id/pet"
+                android:layout_width="@dimen/pet_size"
+                android:layout_height="@dimen/pet_size"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:src="@drawable/pet_baby_happy"
+                tools:ignore="ContentDescription" />
+
+            <TextView
+                android:id="@+id/mood"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="?attr/colorOnBackground"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                tools:text="Baby Nasi feels happy" />
+
+            <TextView
+                android:id="@+id/fullness_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnBackground"
+                tools:text="Fullness: 80%" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/fullness_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:importantForAccessibility="no"
+                app:trackCornerRadius="@dimen/spacing_4"
+                app:trackThickness="@dimen/stat_bar_height"
+                tools:progress="80" />
+
+            <TextView
+                android:id="@+id/energy_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnBackground"
+                tools:text="Energy: 80%" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/energy_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:importantForAccessibility="no"
+                app:trackCornerRadius="@dimen/spacing_4"
+                app:trackThickness="@dimen/stat_bar_height"
+                tools:progress="80" />
+
+            <TextView
+                android:id="@+id/happiness_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnBackground"
+                tools:text="Happiness: 80%" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/happiness_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:importantForAccessibility="no"
+                app:trackCornerRadius="@dimen/spacing_4"
+                app:trackThickness="@dimen/stat_bar_height"
+                tools:progress="80" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/snack_button"
+                android:enabled="false"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_24"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/pet_snack" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tap_button"
+                android:enabled="false"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/pet_tap" />
+
+            <TextView
+                android:id="@+id/hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnBackground"
+                android:gravity="center"
+                android:text="@string/pet_hint" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
