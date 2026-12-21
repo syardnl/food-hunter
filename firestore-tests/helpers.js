@@ -19,3 +19,20 @@ export function seed(env, documents) {
     }
   });
 }
+
+/** The two documents a new user starts with (docs/contracts.md section 2). */
+export function startingProfile(time, displayName = 'Hunter A') {
+  return {
+    user: {
+      displayName, avatarKey: null, createdAt: time, updatedAt: time,
+      totalPoints: 0, weekKey: null, weeklyPoints: 0, monthKey: null, monthlyPoints: 0,
+      lastActiveLocalDate: null, currentStreak: 0,
+      pet: {
+        fullnessAtUpdate: 100, energyAtUpdate: 100, happinessAtUpdate: 100,
+        statsUpdatedAt: time, lastFedAt: time, lastSnackDate: null, lastPetAt: null,
+      },
+      preferences: { petReminder: false, nearbyFavouriteAlert: false, reviewAlert: false },
+    },
+    publicProfile: { displayName, avatarKey: null, totalPoints: 0, rankKey: 'HUNTER' },
+  };
+}

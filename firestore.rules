@@ -2,9 +2,102 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Anything not allowed explicitly is denied.
-    match /{document=**} {
-      allow read, write: if false;
+
+    // ---------- Shared checks ----------
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
     }
+
+    function changedFields() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // ---------- Profiles ----------
+
+    function validDisplayName(name) {
+      return name is string && name.size() >= 2 && name.size() <= 40
+          && name.matches('.*\\S.*');
+    }
+
+    function validAvatarKey(key) {
+      return key == null || (key is string && key.size() <= 40);
+    }
+
+    function validPreferences(preferences) {
+      return preferences is map
+          && preferences.keys().hasOnly(['petReminder', 'nearbyFavouriteAlert', 'reviewAlert'])
+          && preferences.keys().hasAll(['petReminder', 'nearbyFavouriteAlert', 'reviewAlert'])
+          && preferences.petReminder is bool
+          && preferences.nearbyFavouriteAlert is bool
+          && preferences.reviewAlert is bool;
+    }
+
+    // The public copy must always show the same name and avatar as the private profile.
+    function sameNameAndAvatar(otherProfile) {
+      let other = getAfter(otherProfile).data;
+      return other.displayName == request.resource.data.displayName
+          && other.avatarKey == request.resource.data.avatarKey;
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      // Points, streak and pet fields are not in this list, so the app cannot change them.
+      allow update: if isOwner(uid)
+          && changedFields().hasOnly(['displayName', 'avatarKey', 'preferences', 'updatedAt'])
+          && validDisplayName(request.resource.data.displayName)
+          && validAvatarKey(request.resource.data.avatarKey)
+          && validPreferences(request.resource.data.preferences)
+          && request.resource.data.updatedAt == request.time
+          && sameNameAndAvatar(/databases/$(database)/documents/publicProfiles/$(uid));
+
+      match /favourites/{spotKey} {
+        allow read, write: if isOwner(uid);
+      }
+      match /devices/{deviceId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /notifications/{notificationId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /checkinHistory/{eventId} {
+        allow read: if isOwner(uid);
+      }
+    }
+
+    match /publicProfiles/{uid} {
+      allow read: if true;
+      allow update: if isOwner(uid)
+          && changedFields().hasOnly(['displayName', 'avatarKey'])
+          && validDisplayName(request.resource.data.displayName)
+          && validAvatarKey(request.resource.data.avatarKey)
+          && sameNameAndAvatar(/databases/$(database)/documents/users/$(uid));
+    }
+
+    // ---------- Rewards: read only until step 14.8 ----------
+
+    match /checkins/{uid}/spots/{spotKey} {
+      allow read: if isOwner(uid);
+    }
+
+    match /leaderboards/{periodKey}/entries/{uid} {
+      allow read: if true;
+    }
+
+    // ---------- Spots and reviews ----------
+
+    match /spots/{spotId} {
+      allow read: if resource.data.status == 'ACTIVE';
+    }
+
+    match /spotMeta/{spotKey} {
+      allow read: if true;
+
+      match /reviews/{uid} {
+        allow read: if resource.data.status == 'PUBLISHED';
+      }
+    }
+
+    // Anything not allowed above is denied, including pointEvents.
   }
 }

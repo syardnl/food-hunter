@@ -27,3 +27,4 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 3.1 emulator start and default deny | 2026-12-21 | Firestore emulator | Pass | `default-deny.test.js` |
 | 3.1 switch on | | Android emulator | Pending | App writes to the emulators |
 | 3.1 switch off | | Phone | Pending | App writes to the real project |
+| 3.2 rules tests | 2026-12-21 | Firestore emulator | Pass | `access.test.js`, 10 tests |
