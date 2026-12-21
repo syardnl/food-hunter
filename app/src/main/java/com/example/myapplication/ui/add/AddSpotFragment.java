@@ -7,10 +7,18 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.myapplication.R;
 import com.example.myapplication.databinding.FragmentAddSpotBinding;
+import com.example.myapplication.model.HalalStatus;
+import com.example.myapplication.model.SpotDraft;
+import com.example.myapplication.util.AccountInput;
+import com.example.myapplication.util.SpotInput;
+import com.google.android.material.textfield.TextInputLayout;
 
 /** The form for a new community spot. */
 public class AddSpotFragment extends Fragment {
@@ -30,6 +38,7 @@ public class AddSpotFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         binding.backButton.setOnClickListener(
                 v -> NavHostFragment.findNavController(this).popBackStack());
+        binding.saveButton.setOnClickListener(v -> readForm(null));
         binding.priceUnknown.setOnCheckedChangeListener((box, unknown) -> showPriceFields());
     }
 
@@ -47,6 +56,42 @@ public class AddSpotFragment extends Fragment {
             binding.priceMinLayout.setError(null);
             binding.priceMaxLayout.setError(null);
         }
+    }
+
+    /** Returns null after marking what is wrong. */
+    @Nullable
+    private SpotDraft readForm(@Nullable double[] location) {
+        String name = AccountInput.cleanName(binding.name.getText());
+        String description = AccountInput.clean(binding.description.getText());
+        SpotInput.Result result = SpotInput.check(name, description,
+                binding.priceUnknown.isChecked(), String.valueOf(binding.priceMin.getText()),
+                String.valueOf(binding.priceMax.getText()), location != null);
+        showError(binding.nameLayout, result.nameError);
+        showError(binding.descriptionLayout, result.descriptionError);
+        showError(binding.priceMinLayout, result.priceMinError);
+        showError(binding.priceMaxLayout, result.priceMaxError);
+        if (result.locationError != 0) {
+            binding.locationText.setText(result.locationError);
+            binding.locationText.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.error));
+        }
+        if (!result.isValid()) {
+            return null;
+        }
+        return new SpotDraft(name, description.isEmpty() ? null : description,
+                result.priceMinSen, result.priceMaxSen, selectedHalal(), location[0],
+                location[1]);
+    }
+
+    private void showError(TextInputLayout field, @StringRes int message) {
+        field.setError(message == 0 ? null : getString(message));
+    }
+
+    @NonNull
+    private HalalStatus selectedHalal() {
+        int id = binding.halal.getCheckedRadioButtonId();
+        return id == R.id.halal_yes ? HalalStatus.HALAL
+                : id == R.id.halal_no ? HalalStatus.NON_HALAL : HalalStatus.UNKNOWN;
     }
 
     @Override
