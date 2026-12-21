@@ -8,17 +8,22 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.AuthError;
 import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.databinding.FragmentLoginBinding;
+import com.example.myapplication.util.AccountInput;
+import com.google.android.material.snackbar.Snackbar;
 
 public class LoginFragment extends Fragment {
 
     private FragmentLoginBinding binding;
+    private AuthViewModel viewModel;
 
     @Nullable
     @Override
@@ -40,9 +45,61 @@ public class LoginFragment extends Fragment {
                 v -> navController.navigate(R.id.signUpFragment, null, once));
         binding.guestButton.setOnClickListener(v -> {
             new AuthRepository(requireContext()).setGuest(true);
-            navController.navigate(R.id.mapFragment, null,
-                    new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
+            openMap();
         });
+
+        viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
+        viewModel.getState().observe(getViewLifecycleOwner(), this::render);
+        binding.signInButton.setOnClickListener(v -> signIn());
+        binding.password.setOnEditorActionListener((v, actionId, event) -> {
+            signIn();
+            return true;
+        });
+    }
+
+    private void signIn() {
+        String email = AccountInput.clean(binding.email.getText());
+        // Spaces can be part of a password, so it is not trimmed.
+        String password = String.valueOf(binding.password.getText());
+        boolean emailOk = AccountInput.isValidEmail(email);
+        boolean passwordOk = !password.isEmpty();
+        binding.emailLayout.setError(emailOk ? null : getString(R.string.error_invalid_email));
+        binding.passwordLayout.setError(
+                passwordOk ? null : getString(R.string.error_empty_password));
+        if (emailOk && passwordOk) {
+            viewModel.signIn(email, password);
+        }
+    }
+
+    private void render(@NonNull AuthViewModel.State state) {
+        boolean busy = state.status == AuthViewModel.Status.LOADING;
+        binding.progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+        for (View button : new View[]{binding.signInButton, binding.googleButton,
+                binding.forgotPasswordButton, binding.createAccountButton, binding.guestButton}) {
+            button.setEnabled(!busy);
+        }
+        if (state.status == AuthViewModel.Status.SUCCESS) {
+            openMap();
+        } else if (state.error != null) {
+            showError(state.error);
+            viewModel.errorShown();
+        }
+    }
+
+    private void showError(@NonNull AuthError error) {
+        if (error == AuthError.WRONG_CREDENTIALS) {
+            binding.passwordLayout.setError(getString(error.getMessage()));
+        } else if (error == AuthError.INVALID_EMAIL) {
+            binding.emailLayout.setError(getString(error.getMessage()));
+        } else {
+            Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+        }
+    }
+
+    /** Clears Login from the back stack, so Back from Map leaves the app. */
+    private void openMap() {
+        NavHostFragment.findNavController(this).navigate(R.id.mapFragment, null,
+                new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
     }
 
     @Override

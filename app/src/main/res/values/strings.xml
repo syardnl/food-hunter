@@ -55,6 +55,9 @@
     <string name="error_sign_in_not_enabled">This sign-in method is not turned on yet</string>
     <string name="error_unknown">Something went wrong. Try again.</string>
 
+    <!-- Account form checks -->
+    <string name="error_empty_password">Enter your password</string>
+
     <!-- Temporary session buttons, debug builds only -->
     <string name="debug_clear_guest">Debug: clear guest flag and go to Login</string>
 
