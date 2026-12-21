@@ -233,10 +233,11 @@
 
     <!-- Add and edit spot -->
     <string name="title_edit_spot">Edit spot</string>
+    <string name="spot_details">Details</string>
     <string name="spot_name">Name of the food spot</string>
     <string name="spot_description">Description (optional)</string>
-    <string name="spot_price_min">Lowest price (RM)</string>
-    <string name="spot_price_max">Highest price (RM)</string>
+    <string name="spot_price_min">Lowest (RM)</string>
+    <string name="spot_price_max">Highest (RM)</string>
     <string name="spot_price_unknown">Price unknown</string>
     <string name="spot_halal_note">Your answer is shown as user-reported. Food Hunter does not check or certify it.</string>
     <string name="halal_dont_know">Don\'t know</string>

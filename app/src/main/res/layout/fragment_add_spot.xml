@@ -61,11 +61,20 @@
             android:orientation="vertical"
             android:padding="@dimen/spacing_16">
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_8"
+                android:accessibilityHeading="true"
+                android:text="@string/spot_details"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnBackground"
+                tools:ignore="UnusedAttribute" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/name_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
                 android:hint="@string/spot_name"
                 app:errorEnabled="true"
                 app:counterEnabled="true"
@@ -97,37 +106,57 @@
                     android:maxLines="5" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/price_min_layout"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:hint="@string/spot_price_min"
-                app:errorEnabled="true">
+                android:layout_marginTop="@dimen/spacing_24"
+                android:layout_marginBottom="@dimen/spacing_8"
+                android:accessibilityHeading="true"
+                android:text="@string/filter_price"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnBackground"
+                tools:ignore="UnusedAttribute" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/price_min"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/price_max_layout"
+            <!-- Below each other with large text, see StackedRow. -->
+            <LinearLayout
+                android:id="@+id/price_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:hint="@string/spot_price_max"
-                app:errorEnabled="true">
+                android:baselineAligned="false"
+                android:divider="@drawable/space_12"
+                android:orientation="horizontal"
+                android:showDividers="middle">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/price_max"
-                    android:layout_width="match_parent"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/price_min_layout"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_weight="1"
+                    android:hint="@string/spot_price_min">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/price_min"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/price_max_layout"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="@string/spot_price_max">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/price_max"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/price_unknown"
@@ -139,40 +168,43 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_16"
+                android:layout_marginTop="@dimen/spacing_24"
                 android:accessibilityHeading="true"
                 android:text="@string/filter_halal"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?attr/colorOnBackground"
                 tools:ignore="UnusedAttribute" />
 
-            <RadioGroup
+            <com.google.android.material.chip.ChipGroup
                 android:id="@+id/halal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:checkedButton="@+id/halal_dont_know">
+                app:checkedChip="@id/halal_dont_know"
+                app:chipSpacingVertical="0dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
-                <com.google.android.material.radiobutton.MaterialRadioButton
+                <com.google.android.material.chip.Chip
                     android:id="@+id/halal_yes"
-                    android:layout_width="match_parent"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="@dimen/touch_target_min"
                     android:text="@string/halal_yes" />
 
-                <com.google.android.material.radiobutton.MaterialRadioButton
+                <com.google.android.material.chip.Chip
                     android:id="@+id/halal_no"
-                    android:layout_width="match_parent"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="@dimen/touch_target_min"
                     android:text="@string/halal_no" />
 
-                <com.google.android.material.radiobutton.MaterialRadioButton
+                <com.google.android.material.chip.Chip
                     android:id="@+id/halal_dont_know"
-                    android:layout_width="match_parent"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="@dimen/touch_target_min"
                     android:text="@string/halal_dont_know" />
-            </RadioGroup>
+            </com.google.android.material.chip.ChipGroup>
 
             <TextView
                 android:layout_width="match_parent"
@@ -183,12 +215,15 @@
 
             <include
                 android:id="@+id/photo_field"
-                layout="@layout/view_photo_field" />
+                layout="@layout/view_photo_field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_16"
+                android:layout_marginTop="@dimen/spacing_24"
                 android:accessibilityHeading="true"
                 android:text="@string/location_heading"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
