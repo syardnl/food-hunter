@@ -56,35 +56,43 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 4.x sign-up flow and rules together | 2026-12-21 | Auth + Firestore emulators, JavaScript client | Pass | Profile created once, kept on second sign-in, changing points denied |
 | 3.1–4.8 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + rules tests | Pass | 63 unit tests, 27 rules tests, lint 0 errors |
 | 5.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 63 unit tests |
-| 5.1 precise, approximate, deny, deny twice | | Phone | Pending | |
+| 5.1 precise location | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
+| 5.1 approximate, deny, deny twice | | Phone | Pending | |
 | 5.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 64 unit tests |
 | 5.2 five fixes outdoors, updates stop in background, location off | | Phone | Pending | |
 | 5.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 64 unit tests |
-| 5.3 map centres on user, 3 km circle, recenter, denied banner and test area, pin, credits | | Phone | Pending | |
+| 5.3 3 km circle | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
+| 5.3 recenter, denied banner and test area, pin, credits | | Phone | Pending | |
 | 5.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 65 unit tests |
-| 5.4 opens a maps app, browser fallback, Back returns | | Phone | Pending | |
+| 5.4 Directions | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
+| 5.4 browser fallback, Back returns | | Phone | Pending | |
 | 6.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 71 unit tests |
-| 6.1 known eateries appear near campus | | Phone | Pending | |
+| 6.1 real eateries appear | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
 | 6.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 76 unit tests |
 | 6.2 one Geoapify log line after opening Map five times, one more after refresh | | Phone | Pending | |
 | 6.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 77 unit tests |
 | 6.3 details of three places match the search | | Phone | Pending | |
 | 7.1 rules and query | 2026-12-21 | Firestore emulator, JavaScript client | Pass | `nearby-query.test.js`; all 29 rules tests pass |
+| 7.1 Firestore index `spots` (`status`, `location`) | 2026-12-21 | Firebase Console | Enabled | Reported by the user |
 | 7.1 SpotRepositoryTest | | Android emulator + Firestore emulator | Pending | Compiles; not run |
 | 7.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 79 unit tests |
 | 7.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 84 unit tests |
 | 7.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 85 unit tests |
-| 7.3 both marker types, legend, clusters, card opens the right spot, Directions | | Phone | Pending | |
+| 7.3 Geoapify places on the map, Directions | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
+| 7.3 community markers, legend, clusters, card opens the right spot | | Phone | Pending | |
 | 7.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 87 unit tests |
-| 7.4 airplane mode error and Retry, saved places message, empty state | | Phone | Pending | |
+| 7.4 airplane mode | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user; saved places or first-time error was not specified |
+| 7.4 Retry after reconnecting, empty state | | Phone | Pending | |
 | 8.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 87 unit tests |
 | 8.1 normal and largest font, TalkBack reads one sentence per spot | | Phone | Pending | |
 | 8.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 88 unit tests |
+| 8.2 search for "kfc" | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
 | 8.2 typing nasi, clearing the field | | Phone | Pending | |
 | 8.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 90 unit tests |
-| 8.3 each filter and combinations (T05) | | Phone | Pending | |
+| 8.3 distance 500 m, 1 km, 3 km | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
+| 8.3 price, Halal and combinations (T05) | | Phone | Pending | |
 | 8.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 92 unit tests |
 | 8.4 nearest, cheapest, best rated | | Phone | Pending | |
 | 8.5 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 92 unit tests |
-| 8.5 a chip set on Map is set on Search and the other way round | | Phone | Pending | |
+| 8.5 Map and Search share filters | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
 | 5.1–8.5 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + rules tests | Pass | 92 unit tests, 29 rules tests, lint 0 errors. No map, GPS or Geoapify call was tested inside the app |
