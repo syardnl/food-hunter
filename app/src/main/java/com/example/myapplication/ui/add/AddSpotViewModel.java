@@ -85,7 +85,7 @@ public class AddSpotViewModel extends AndroidViewModel {
     private static final String KEY_POSITION = "position";
 
     @NonNull
-    public final PhotoDraft photo = new PhotoDraft();
+    public final PhotoDraft photo;
 
     private final SpotRepository spots;
     private final RewardRepository rewards = new RewardRepository();
@@ -101,6 +101,7 @@ public class AddSpotViewModel extends AndroidViewModel {
     public AddSpotViewModel(@NonNull Application application, @NonNull SavedStateHandle saved) {
         super(application);
         this.saved = saved;
+        photo = new PhotoDraft(saved);
         spots = new SpotRepository(application);
         locationProvider = new LocationProvider(application);
         location.setValue(new Location(saved.get(KEY_POSITION), null, 0, false));

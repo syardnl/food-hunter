@@ -1,5 +1,6 @@
 package com.example.myapplication.util;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
 import com.example.myapplication.model.HalalStatus;
@@ -88,6 +89,17 @@ public class SpotFiltersTest {
             letters.append(item.getSpotKey().substring("community_".length()));
         }
         return letters.toString();
+    }
+
+    @Test
+    public void savedFilterComesBackUnchanged() {
+        SpotFilter filter = SpotFilter.DEFAULT.withQuery("nasi")
+                .withPrice(PriceBand.UP_TO_RM7).withHalal(HalalStatus.HALAL)
+                .withMaxDistance(500).withSort(SpotFilter.Sort.CHEAPEST);
+        assertArrayEquals(filter.toSaved(), SpotFilter.fromSaved(filter.toSaved()).toSaved());
+        assertArrayEquals(SpotFilter.DEFAULT.toSaved(),
+                SpotFilter.fromSaved(SpotFilter.DEFAULT.toSaved()).toSaved());
+        assertEquals(SpotFilter.DEFAULT, SpotFilter.fromSaved(null));
     }
 
     private static SpotItem spot(String id, String name, String description, Integer minSen,

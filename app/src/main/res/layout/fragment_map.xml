@@ -26,13 +26,36 @@
             android:textSize="@dimen/text_heading"
             tools:ignore="UnusedAttribute" />
 
-        <ImageButton
-            android:id="@+id/notifications_button"
-            android:layout_width="@dimen/touch_target_min"
-            android:layout_height="@dimen/touch_target_min"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/map_notifications"
-            android:src="@drawable/ic_notifications" />
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <ImageButton
+                android:id="@+id/notifications_button"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/map_notifications"
+                android:src="@drawable/ic_notifications" />
+
+            <!-- The button's description says the number to TalkBack. -->
+            <TextView
+                android:id="@+id/unread_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|top"
+                android:background="@drawable/bg_badge"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:minWidth="@dimen/badge_size"
+                android:minHeight="@dimen/badge_size"
+                android:paddingHorizontal="@dimen/spacing_4"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnError"
+                android:visibility="gone"
+                tools:text="2"
+                tools:visibility="visible" />
+        </FrameLayout>
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
@@ -278,6 +301,7 @@
             android:layout_gravity="bottom"
             android:background="@color/map_credits_background"
             android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min"
             android:paddingHorizontal="@dimen/spacing_8"
             android:paddingVertical="@dimen/spacing_4"
             android:text="@string/map_credits"
@@ -300,6 +324,7 @@
             android:src="@drawable/ic_logo" />
 
         <TextView
+            android:id="@+id/shake_hint"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_8"
@@ -307,5 +332,14 @@
             android:text="@string/map_shake_hint"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurface" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/surprise_button"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_8"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/action_surprise" />
     </LinearLayout>
 </LinearLayout>

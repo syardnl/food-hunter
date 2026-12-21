@@ -8,6 +8,7 @@ import com.example.myapplication.model.HunterProfile;
 import com.example.myapplication.model.HunterRank;
 import com.example.myapplication.util.AccountInput;
 import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -50,6 +51,20 @@ public class ProfileRepository {
         });
     }
 
+    /** Reads the private profile once. Without internet this is the copy on the phone. */
+    @NonNull
+    public Task<HunterProfile> loadProfile(@NonNull String uid) {
+        return firestore.collection("users").document(uid).get().onSuccessTask(document -> {
+            HunterProfile profile = document.toObject(HunterProfile.class);
+            return profile == null ? Tasks.forException(noProfile()) : Tasks.forResult(profile);
+        });
+    }
+
+    private static FirebaseFirestoreException noProfile() {
+        return new FirebaseFirestoreException("No profile",
+                FirebaseFirestoreException.Code.NOT_FOUND);
+    }
+
     /** Reports the private profile now and after every change. */
     @NonNull
     public ListenerRegistration observeProfile(@NonNull String uid,
@@ -62,8 +77,8 @@ public class ProfileRepository {
                         onProfile.accept(profile);
                     } else {
                         onProblem.accept(problem != null ? problem
-                                : new FirebaseFirestoreException("No profile",
-                                        FirebaseFirestoreException.Code.NOT_FOUND));
+                                : document.getMetadata().isFromCache() ? Confirmed.offline()
+                                : noProfile());
                     }
                 });
     }

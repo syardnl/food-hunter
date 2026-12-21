@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
     app:startDestination="@id/splashFragment">
 
@@ -100,11 +99,4 @@
         android:id="@+id/notificationsFragment"
         android:name="com.example.myapplication.ui.notifications.NotificationsFragment"
         android:label="@string/title_notifications" />
-
-    <!-- Temporary: design token preview from step 1.6 -->
-    <fragment
-        android:id="@+id/themePreviewFragment"
-        android:name="com.example.myapplication.ui.ThemePreviewFragment"
-        android:label="@string/theme_preview_title"
-        tools:layout="@layout/fragment_theme_preview" />
 </navigation>

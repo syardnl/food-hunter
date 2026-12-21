@@ -22,7 +22,8 @@ Items marked *(proposed)* are not spelled out in the blueprint or the plan. They
 | Pet stages | Baby Nasi; Hunter Nasi; Legend Nasi (same thresholds as ranks) |
 | Pet decay per whole hour | Fullness −5, Energy −3, Happiness −2, clamped 0–100 |
 | Pet mood | Happy <8 h since last fed; Hungry 8 to <24 h; Weak ≥24 h |
-| Shake debounce | 1.5 seconds (proposed, tune in step 18.3) |
+| Shake debounce | 1.5 seconds |
+| Shake threshold | 11 m/s² without gravity, passed twice within 0.5 seconds (tune on real phones, step 18.3) |
 | Pet tap cooldown | 60 minutes |
 | QR payload prefix | `foodhunter:spot:v1:` followed by `community:` or `geoapify:` and the ID |
 | Canonical spot keys | `community_<documentId>` and `geoapify_<encodedPlaceId>` |
@@ -47,10 +48,11 @@ users/{uid}/favourites/{spotKey}
   spotKey, source, geoapifyPlaceId? , savedAt
 
 users/{uid}/devices/{deviceId}
-  fcmToken, updatedAt (private owner/service access)
+  fcmToken, updatedAt (private; deviceId is the Firebase installation ID)
 
 users/{uid}/notifications/{notificationId}
-  type, title, message, spotKey?, createdAt, readAt?
+  type: PET_HUNGRY | NEW_REVIEW, title, message, spotKey, createdAt, readAt (null while unread)
+  notificationId: pet_<lastFedAt millis> | review_<spotKey>_<authorId>_<createdAt millis>
 
 publicProfiles/{uid}
   displayName, avatarKey, totalPoints, rankKey
@@ -188,7 +190,7 @@ Names are *(proposed)* unless the class already exists. Every asynchronous metho
 | `RewardRepository` | `checkIn`, `observeCheckInAvailableAt`, `rewardNewSpot`, `processReview`, `dailySnack`, `petTap` |
 | `CheckInHistoryRepository` | `load` |
 | `LeaderboardRepository` | `loadTop`, `loadOwn` |
-| `NotificationRepository` | `observeNotifications`, `markRead`, `savePreferences`, `registerDevice`, `unregisterDevice` |
+| `NotificationRepository` | `observeNotifications`, `addIfNew`, `markRead`, `savePreference`, `registerDevice`, `unregisterDevice` |
 
 ## 7. Resolved questions
 

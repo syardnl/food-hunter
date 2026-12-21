@@ -180,3 +180,29 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 17.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 123 unit tests |
 | 17.4 a reward from 95 to 105 points shows the message once and changes the picture | | Phone | Pending | |
 | 13.1–17.4 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + all rules tests | Pass | 123 unit tests, 62 rules tests, lint 0 errors. No screen, camera, GPS or real Firestore reward was tested on a phone |
+| 18.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 123 unit tests |
+| 18.1 one pulse and two pulses are felt; no crash on API 24 | | Phone | Pending | |
+| 18.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 130 unit tests |
+| 18.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 133 unit tests |
+| 18.3 shake on Map opens one result with a vibration; nothing on other tabs; empty message; Surprise me works; threshold tuned with 3 people (T14) | | Phone | Pending | |
+| 19.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 133 unit tests |
+| 19.1 no permission question at first start; Settings lists the channels Si Nasi and Reviews on your spots | | Phone | Pending | |
+| 19.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 133 unit tests |
+| 19.2 permission is asked when a switch is turned on; refusing turns it off again; choices stay after a restart and match Firestore | | Phone | Pending | |
+| 19.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 137 unit tests |
+| 19.3 with the 2-minute debug switch: one notification about 2 minutes after a snack, tapping opens Si Nasi, a new meal cancels the old one, no crash when notifications are blocked (T17) | | Phone | Pending | |
+| 19.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 138 unit tests |
+| 19.4 history shows the pet reminder; tapping opens Si Nasi and the badge on the bell drops by one | | Phone | Pending | |
+| 19.5 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 138 unit tests |
+| 19.5 device document appears after sign-in, a Firebase console message arrives in the background and in the open app, the document is gone after logout; this only proves the transport | | Phone | Pending | |
+| 19.6 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 140 unit tests |
+| 19.6 phone B reviews a spot of phone A: A is told while the app is open, or at the next opening; own reviews and the switched-off alert stay silent (T18, without a server) | | Phone | Pending | |
+| 20.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 140 unit tests |
+| 20.1 every screen looks consistent side by side | | Phone | Pending | |
+| 20.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 141 unit tests |
+| 20.2 airplane mode: History, Leaderboard, Favourites, Notifications, Profile and Si Nasi say that there is no internet instead of being empty, and Retry works | | Phone | Pending | |
+| 20.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 142 unit tests |
+| 20.3 Accessibility Scanner on every screen, largest font, and Map to detail to review with TalkBack only | | Phone | Pending | |
+| 20.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 144 unit tests |
+| 20.4 half a form and its photo stay after turning the phone, and with Don't keep activities; no crash | | Phone | Pending | |
+| 18.1–20.4 final check | 2026-12-21 | `gradlew assembleDebug assembleRelease assembleDebugAndroidTest testDebugUnitTest lintDebug` + all rules tests | Pass | 144 unit tests, 64 rules tests, lint 0 errors. The release APK is unsigned. No sensor, vibration, notification, push message, rotation or TalkBack was tested on a phone |

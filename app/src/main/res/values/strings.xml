@@ -11,7 +11,7 @@
     <string name="title_search">Search</string>
     <string name="title_spot_detail">Spot detail</string>
     <string name="title_qr_scanner">QR scanner</string>
-    <string name="title_shake_result">Shake result</string>
+    <string name="title_shake_result">How about this one?</string>
     <string name="title_add_spot">Add spot</string>
     <string name="title_location_picker">Location picker</string>
     <string name="title_review">Review</string>
@@ -401,11 +401,47 @@
     <string name="pet_tap_wait">Si Nasi is happy for now. Pet again in %1$s.</string>
     <string name="pet_refused">That was refused. Your phone\'s date and time may be wrong.</string>
 
-    <!-- Temporary theme preview screen (step 1.6) -->
-    <string name="theme_preview_title">Theme preview</string>
-    <string name="theme_preview_filled_button">Filled button</string>
-    <string name="theme_preview_outlined_button">Outlined button</string>
-    <string name="theme_preview_card">Card with body text</string>
-    <string name="theme_preview_field">Text field</string>
-    <string name="theme_preview_chip">Chip</string>
+    <!-- Shake and surprise -->
+    <string name="action_surprise">Surprise me</string>
+    <string name="action_details">Details</string>
+    <string name="action_try_another">Try another</string>
+    <string name="map_no_shake_hint">Can\'t decide? Let Food Hunter choose a spot.</string>
+    <string name="surprise_wait">Food spots are not loaded yet. Try again in a moment.</string>
+    <string name="surprise_no_match">Nothing nearby matches your filters.</string>
+    <string name="surprise_nothing">No food spots were found nearby.</string>
+    <string name="surprise_gone">This pick is no longer on the map. Go back and try again.</string>
+
+    <!-- Notification channels and permission -->
+    <string name="channel_pet">Si Nasi</string>
+    <string name="channel_pet_description">A reminder when Si Nasi is hungry</string>
+    <string name="channel_reviews">Reviews on your spots</string>
+    <string name="channel_reviews_description">New reviews on food spots that you added</string>
+    <string name="notify_reason_title">Allow notifications?</string>
+    <string name="notify_reason_message">Food Hunter needs your permission to show the reminders that you turn on here. You can turn them off at any time.</string>
+    <string name="notify_blocked">Android is blocking notifications from Food Hunter, so no reminder can appear.</string>
+
+    <!-- Reminder switches -->
+    <string name="notify_reminders">Reminders</string>
+    <string name="notify_pet_switch">Si Nasi is hungry</string>
+    <string name="notify_pet_details">8 hours after Si Nasi last ate. Android may deliver it a little later.</string>
+    <string name="notify_review_switch">New reviews on my spots</string>
+    <string name="notify_review_details">Checked only while the app is open. You also see reviews from the time it was closed.</string>
+
+    <!-- Hungry reminder -->
+    <string name="notify_hungry_title">Si Nasi is %1$s</string>
+    <string name="notify_hungry_message">Check in at a food spot, or give the daily snack.</string>
+
+    <!-- Notification history -->
+    <string name="notify_history">History</string>
+    <string name="notify_history_empty">No notifications yet.</string>
+    <string name="notify_unread">%1$s · Unread</string>
+    <string name="map_notifications_unread">Notifications, %1$d unread</string>
+    <string name="unread_many">9+</string>
+
+    <!-- Logging out -->
+    <string name="logging_out">Logging out…</string>
+
+    <!-- Review alerts -->
+    <string name="review_alert_title">New review on %1$s</string>
+    <string name="review_alert_message">%1$s rated it %2$d out of 5.</string>
 </resources>

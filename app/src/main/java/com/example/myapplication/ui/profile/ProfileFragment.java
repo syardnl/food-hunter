@@ -47,17 +47,21 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        ProfileViewModel viewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
         FirebaseUser user = new AuthRepository(requireContext()).getCurrentUser();
         if (user != null) {
             showName(AccountInput.displayNameOrDefault(user.getDisplayName()));
             binding.email.setText(user.getEmail());
-            ProfileViewModel viewModel =
-                    new ViewModelProvider(this).get(ProfileViewModel.class);
             viewModel.getProfile().observe(getViewLifecycleOwner(), this::render);
             viewModel.getProblem().observe(getViewLifecycleOwner(), problem -> {
                 binding.problem.setVisibility(problem == null ? View.GONE : View.VISIBLE);
                 binding.problem.setText(ErrorText.of(problem));
+                binding.retryButton.setVisibility(problem == null ? View.GONE : View.VISIBLE);
+                binding.progress.setVisibility(problem == null
+                        && viewModel.getProfile().getValue() == null
+                        ? View.VISIBLE : View.GONE);
             });
+            binding.retryButton.setOnClickListener(v -> viewModel.observe(user.getUid()));
             viewModel.observe(user.getUid());
         }
         opens(binding.petCard, R.id.petFragment);
@@ -70,8 +74,16 @@ public class ProfileFragment extends Fragment {
                 .setTitle(R.string.log_out_title)
                 .setMessage(R.string.log_out_message)
                 .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_log_out, (dialog, which) -> logOut())
+                .setPositiveButton(R.string.action_log_out, (dialog, which) ->
+                        viewModel.logOut(new AuthRepository(requireContext())))
                 .show());
+        viewModel.getLoggedOut().observe(getViewLifecycleOwner(), done -> {
+            binding.logOutButton.setEnabled(false);
+            binding.logOutButton.setText(R.string.logging_out);
+            if (done) {
+                openLogin();
+            }
+        });
     }
 
     private void opens(View button, @IdRes int destination) {
@@ -90,6 +102,7 @@ public class ProfileFragment extends Fragment {
         int points = profile.getTotalPoints();
         int streak = StreakCalculator.displayStreak(profile.getLastActiveLocalDate(),
                 profile.getCurrentStreak(), PeriodKeys.localDate(System.currentTimeMillis()));
+        binding.progress.setVisibility(View.GONE);
         binding.stats.setVisibility(View.VISIBLE);
         binding.points.setText(getString(R.string.profile_points, points));
         binding.rank.setText(getString(R.string.profile_rank,
@@ -103,8 +116,7 @@ public class ProfileFragment extends Fragment {
                 getString(RewardText.stage(stage)), getString(PetText.mood(mood))));
     }
 
-    private void logOut() {
-        new AuthRepository(requireContext()).signOut();
+    private void openLogin() {
         // Emptying the back stack also destroys the view models that hold this user's data.
         NavHostFragment.findNavController(this).navigate(R.id.loginFragment, null,
                 new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());

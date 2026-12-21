@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModel;
 
 import com.example.myapplication.data.LeaderboardRepository;
@@ -55,11 +56,20 @@ public class LeaderboardViewModel extends ViewModel {
         }
     }
 
+    private static final String KEY_TAB = "tab";
+
     private final LeaderboardRepository repository = new LeaderboardRepository();
     private final MutableLiveData<State> state = new MutableLiveData<>();
-    private Period period = Period.WEEK;
+    private final SavedStateHandle saved;
+    private Period period;
     /** Counts requests, so that a slow old tab cannot replace a newer one. */
     private int request;
+
+    public LeaderboardViewModel(@NonNull SavedStateHandle saved) {
+        this.saved = saved;
+        Integer tab = saved.get(KEY_TAB);
+        period = tab == null ? Period.WEEK : Period.values()[tab];
+    }
 
     @NonNull
     public LiveData<State> getState() {
@@ -73,6 +83,7 @@ public class LeaderboardViewModel extends ViewModel {
 
     public void load(@NonNull Period newPeriod, @NonNull String uid) {
         period = newPeriod;
+        saved.set(KEY_TAB, newPeriod.ordinal());
         int number = ++request;
         state.setValue(new State(true, Collections.emptyList(), null, null));
         String key = newPeriod.key();

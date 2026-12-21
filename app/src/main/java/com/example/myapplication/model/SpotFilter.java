@@ -41,6 +41,22 @@ public final class SpotFilter {
         this.sort = sort;
     }
 
+    /** For saving the choices when Android closes the app in the background. */
+    @NonNull
+    public String[] toSaved() {
+        return new String[]{query, price == null ? "" : price.name(),
+                halal == null ? "" : halal.name(), String.valueOf(maxDistanceMetres),
+                sort.name()};
+    }
+
+    @NonNull
+    public static SpotFilter fromSaved(@Nullable String[] saved) {
+        return saved == null ? DEFAULT : new SpotFilter(saved[0],
+                saved[1].isEmpty() ? null : PriceBand.valueOf(saved[1]),
+                saved[2].isEmpty() ? null : HalalStatus.valueOf(saved[2]),
+                Integer.parseInt(saved[3]), Sort.valueOf(saved[4]));
+    }
+
     @NonNull
     public SpotFilter withQuery(@NonNull String newQuery) {
         return new SpotFilter(newQuery, price, halal, maxDistanceMetres, sort);

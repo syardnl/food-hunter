@@ -2,7 +2,6 @@ package com.example.myapplication.ui.map;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -16,12 +15,11 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.NavDestination;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.data.NearbyResult;
 import com.example.myapplication.databinding.FragmentMapBinding;
 import com.example.myapplication.model.HalalStatus;
@@ -29,30 +27,33 @@ import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.SearchCentre;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
+import com.example.myapplication.service.Haptics;
 import com.example.myapplication.service.LocationFix;
 import com.example.myapplication.service.LocationProvider;
+import com.example.myapplication.service.ShakeDetector;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.NearbyMessageView;
 import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.details.SpotDetailFragment;
+import com.example.myapplication.ui.notifications.NotificationsViewModel;
 import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.PermissionHelper.LocationAccess;
-import com.example.myapplication.util.SpotFilters;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.MapViewModel.LocationStatus;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import org.maplibre.android.MapLibre;
 import org.maplibre.android.geometry.LatLng;
 import org.maplibre.android.maps.MapView;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MapFragment extends Fragment {
+
+    private static final int MAX_BADGE = 9;
 
     private final PermissionHelper permissionHelper =
             new PermissionHelper(this, this::onPermissionResult);
@@ -60,6 +61,7 @@ public class MapFragment extends Fragment {
     private FragmentMapBinding binding;
     private MapViewModel viewModel;
     private LocationProvider locationProvider;
+    private ShakeDetector shakeDetector;
     /** Null until the map engine is ready. */
     @Nullable
     private SpotMapController map;
@@ -73,6 +75,7 @@ public class MapFragment extends Fragment {
         super.onCreate(savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(MapViewModel.class);
         locationProvider = new LocationProvider(requireContext());
+        shakeDetector = new ShakeDetector(requireContext(), this::onShake);
     }
 
     @Nullable
@@ -112,14 +115,14 @@ public class MapFragment extends Fragment {
             if (binding == null) {
                 return;
             }
-            map = new SpotMapController(requireContext(), mapLibreMap, viewModel.camera,
+            map = new SpotMapController(requireContext(), mapLibreMap, viewModel.getCamera(),
                     this::showSpotCard);
             showNearby(viewModel.getNearby().getValue());
             SearchCentre centre = viewModel.getCentre().getValue();
             if (centre != null) {
                 map.setCentre(centre);
                 lastKind = centre.kind;
-                if (viewModel.camera == null) {
+                if (viewModel.getCamera() == null) {
                     map.moveTo(centre);
                 }
             }
@@ -144,7 +147,29 @@ public class MapFragment extends Fragment {
             }
         });
         CreditsDialog.showOnClick(binding.credits);
-        setUpDebugMenu();
+        binding.surpriseButton.setOnClickListener(v -> surprise());
+        binding.shakeHint.setText(shakeDetector.isAvailable()
+                ? R.string.map_shake_hint : R.string.map_no_shake_hint);
+        setUpUnreadBadge();
+    }
+
+    private void setUpUnreadBadge() {
+        String uid = new AuthRepository(requireContext()).getUid();
+        if (uid == null) {
+            return;
+        }
+        NotificationsViewModel notifications =
+                new ViewModelProvider(this).get(NotificationsViewModel.class);
+        notifications.getHistory().observe(getViewLifecycleOwner(), items -> {
+            int unread = notifications.unreadCount();
+            binding.unreadBadge.setVisibility(unread == 0 ? View.GONE : View.VISIBLE);
+            binding.unreadBadge.setText(unread > MAX_BADGE ? getString(R.string.unread_many)
+                    : String.format(Locale.getDefault(), "%d", unread));
+            binding.notificationsButton.setContentDescription(unread == 0
+                    ? getString(R.string.map_notifications)
+                    : getString(R.string.map_notifications_unread, unread));
+        });
+        notifications.observeHistory(uid);
     }
 
     private void openTab(@IdRes int destination) {
@@ -164,14 +189,12 @@ public class MapFragment extends Fragment {
         showMarkers();
     }
 
-    /** Uses the same filter as Search, except the search words, which are not visible here. */
     private void showMarkers() {
         NearbyResult result = viewModel.getNearby().getValue().result;
         if (result == null) {
             return;
         }
-        List<SpotItem> spots = SpotFilters.apply(result.items,
-                filter().withQuery(""));
+        List<SpotItem> spots = viewModel.spotsOnMap();
         binding.noMatch.setVisibility(
                 spots.isEmpty() && !result.items.isEmpty() ? View.VISIBLE : View.GONE);
         if (map != null) {
@@ -230,12 +253,39 @@ public class MapFragment extends Fragment {
                 .navigate(R.id.spotDetailFragment, SpotDetailFragment.arguments(spotKey)));
     }
 
+    // ---------- Shake ----------
+
+    private void onShake() {
+        // Not while a dialog or the notification shade is in front of the map.
+        if (isResumed() && binding.getRoot().hasWindowFocus()) {
+            surprise();
+        }
+    }
+
+    private void surprise() {
+        Haptics.pulse(requireContext());
+        NearbyResult result = viewModel.getNearby().getValue().result;
+        SpotItem spot = viewModel.surprise(null);
+        if (spot != null) {
+            NavHostFragment.findNavController(this).navigate(R.id.shakeResultFragment,
+                    ShakeResultFragment.arguments(spot.getSpotKey()));
+        } else if (result == null || result.items.isEmpty()) {
+            Snackbar.make(binding.getRoot(), result == null ? R.string.surprise_wait
+                    : R.string.surprise_nothing, Snackbar.LENGTH_LONG).show();
+        } else {
+            Snackbar.make(binding.getRoot(), R.string.surprise_no_match, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.action_clear_filters,
+                            v -> viewModel.setFilter(SpotFilter.DEFAULT)).show();
+        }
+    }
+
     // ---------- Location ----------
 
     @Override
     public void onResume() {
         super.onResume();
         binding.mapView.onResume();
+        shakeDetector.start();
         if (PermissionHelper.currentAccess(requireContext()) != LocationAccess.DENIED) {
             useLocation(false);
         } else if (!viewModel.permissionAsked) {
@@ -400,38 +450,6 @@ public class MapFragment extends Fragment {
         }
     }
 
-    // ---------- Temporary ----------
-
-    /** Debug builds: hold the title to open screens that nothing links to yet. */
-    private void setUpDebugMenu() {
-        boolean debuggable = (requireContext().getApplicationInfo().flags
-                & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-        if (!debuggable) {
-            return;
-        }
-        NavController navController = NavHostFragment.findNavController(this);
-        List<NavDestination> destinations = new ArrayList<>();
-        List<CharSequence> labels = new ArrayList<>();
-        for (NavDestination destination : navController.getGraph()) {
-            if (destination.getId() != R.id.mapFragment
-                    && destination.getId() != R.id.splashFragment) {
-                destinations.add(destination);
-                labels.add(destination.getLabel());
-            }
-        }
-        binding.title.setOnLongClickListener(v -> {
-            new MaterialAlertDialogBuilder(requireContext())
-                    .setItems(labels.toArray(new CharSequence[0]), (dialog, which) -> {
-                        int id = destinations.get(which).getId();
-                        PendingAction action = PendingAction.forDestination(id);
-                        if (action == null || AccountGate.check(requireActivity(), action)) {
-                            navController.navigate(id);
-                        }
-                    }).show();
-            return true;
-        });
-    }
-
     // ---------- MapView lifecycle ----------
 
     @Override
@@ -442,6 +460,7 @@ public class MapFragment extends Fragment {
 
     @Override
     public void onPause() {
+        shakeDetector.stop();
         locationProvider.stopUpdates();
         binding.mapView.onPause();
         super.onPause();
@@ -450,7 +469,7 @@ public class MapFragment extends Fragment {
     @Override
     public void onStop() {
         if (map != null) {
-            viewModel.camera = map.getCamera();
+            viewModel.setCamera(map.getCamera());
         }
         binding.mapView.onStop();
         super.onStop();

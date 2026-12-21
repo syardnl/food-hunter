@@ -17,9 +17,9 @@ public class CheckInHistoryRepository {
     /** The latest check-ins, newest first. */
     @NonNull
     public Task<List<CheckIn>> load(@NonNull String uid) {
-        return FirebaseFirestore.getInstance().collection("users").document(uid)
-                .collection("checkinHistory").orderBy("eventAt", Query.Direction.DESCENDING)
-                .limit(LIMIT).get()
+        return Confirmed.orOffline(FirebaseFirestore.getInstance().collection("users")
+                .document(uid).collection("checkinHistory")
+                .orderBy("eventAt", Query.Direction.DESCENDING).limit(LIMIT).get())
                 .continueWith(task -> task.getResult().toObjects(CheckIn.class));
     }
 }

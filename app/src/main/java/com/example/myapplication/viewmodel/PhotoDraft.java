@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.SavedStateHandle;
 
 import com.example.myapplication.R;
 import com.example.myapplication.data.PhotoChange;
@@ -39,8 +40,26 @@ public final class PhotoDraft {
 
     private static final Executor EXECUTOR = Executors.newSingleThreadExecutor();
 
-    private final MutableLiveData<State> state = new MutableLiveData<>(new State(null, false, 0));
-    private PhotoChange change = PhotoChange.KEEP;
+    /** The photo is below 200 KB, so it fits into the state that Android keeps for a form. */
+    private static final String KEY_CHANGE = "photoChange";
+
+    private final SavedStateHandle saved;
+    private final MutableLiveData<State> state;
+    private PhotoChange change;
+
+    /** @param saved the photo survives there when Android closes the app in the background */
+    public PhotoDraft(@NonNull SavedStateHandle saved) {
+        this.saved = saved;
+        change = PhotoChange.fromSaved(saved.get(KEY_CHANGE));
+        byte[] jpeg = saved.get(KEY_CHANGE);
+        state = new MutableLiveData<>(new State(jpeg == null || jpeg.length == 0 ? null
+                : BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length), false, 0));
+    }
+
+    private void setChange(PhotoChange newChange) {
+        change = newChange;
+        saved.set(KEY_CHANGE, newChange.toSaved());
+    }
 
     @NonNull
     public LiveData<State> getState() {
@@ -75,7 +94,7 @@ public final class PhotoDraft {
                 file.delete();
             }
         }).addOnSuccessListener(jpeg -> {
-            change = PhotoChange.replaceWith(jpeg);
+            setChange(PhotoChange.replaceWith(jpeg));
             state.setValue(new State(BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length), false,
                     0));
         }).addOnFailureListener(
@@ -83,7 +102,7 @@ public final class PhotoDraft {
     }
 
     public void remove() {
-        change = PhotoChange.REMOVE;
+        setChange(PhotoChange.REMOVE);
         state.setValue(new State(null, false, 0));
     }
 

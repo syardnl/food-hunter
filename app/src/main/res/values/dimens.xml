@@ -7,7 +7,6 @@
     <dimen name="spacing_24">24dp</dimen>
 
     <dimen name="corner_radius_12">12dp</dimen>
-    <dimen name="corner_radius_20">20dp</dimen>
 
     <dimen name="touch_target_min">48dp</dimen>
     <!-- Leaves room for the round map buttons beside the card. -->
@@ -20,6 +19,7 @@
     <dimen name="review_photo_size">96dp</dimen>
     <dimen name="scan_frame_size">260dp</dimen>
     <dimen name="pet_preview_size">120dp</dimen>
+    <dimen name="badge_size">20dp</dimen>
     <dimen name="avatar_size">64dp</dimen>
     <dimen name="podium_first">104dp</dimen>
     <dimen name="podium_second">76dp</dimen>
@@ -32,5 +32,4 @@
     <dimen name="text_heading_large">28sp</dimen>
     <dimen name="text_heading">24sp</dimen>
     <dimen name="text_body">16sp</dimen>
-    <dimen name="text_label">14sp</dimen>
 </resources>

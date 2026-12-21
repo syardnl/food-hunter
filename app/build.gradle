@@ -76,6 +76,9 @@ dependencies {
     implementation libs.recyclerview
     implementation libs.exifinterface
     implementation libs.zxing.embedded
+    implementation libs.work.runtime
+    // Firestore already brings Guava. WorkManager also needs it visible to the compiler.
+    compileOnly libs.guava
     testImplementation libs.junit
     testImplementation libs.json
     androidTestImplementation libs.ext.junit
@@ -83,4 +86,6 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:33.7.0')
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation 'com.google.firebase:firebase-installations'
 }

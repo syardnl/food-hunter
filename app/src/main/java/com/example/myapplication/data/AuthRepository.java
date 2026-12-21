@@ -7,13 +7,17 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.credentials.ClearCredentialStateRequest;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
 import androidx.credentials.exceptions.ClearCredentialException;
 
+import com.example.myapplication.service.DeviceRegistration;
+import com.example.myapplication.service.PetReminder;
 import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -108,8 +112,22 @@ public class AuthRepository {
                 });
     }
 
-    /** Steps 19.3 and 19.5 must also cancel reminders and remove the device token here. */
+    /** Removes this phone's push address first, which needs the account. */
+    @NonNull
+    public Task<Void> logOut() {
+        String uid = getUid();
+        Task<Void> removal =
+                uid == null ? Tasks.forResult(null) : DeviceRegistration.unregister(uid);
+        return removal.continueWith(ignored -> {
+            signOut();
+            return null;
+        });
+    }
+
+    /** Also cancels the reminder and removes notifications, which belong to this user. */
     public void signOut() {
+        PetReminder.cancel(context);
+        NotificationManagerCompat.from(context).cancelAll();
         auth.signOut();
         setGuest(false);
         forgetGoogleAccount();
@@ -128,7 +146,8 @@ public class AuthRepository {
                     @Override
                     public void onError(@NonNull ClearCredentialException e) {
                         // The user is signed out of the app either way.
-                        Log.w(TAG, "Google account state not cleared: " + e.getClass().getSimpleName());
+                        Log.w(TAG, "Google account state not cleared: "
+                                + e.getClass().getSimpleName());
                     }
                 });
     }

@@ -22,6 +22,17 @@ public final class PhotoChange {
         return new PhotoChange(jpeg);
     }
 
+    /** For saving an unfinished form. Empty for REMOVE, null for KEEP. */
+    @Nullable
+    public byte[] toSaved() {
+        return this == REMOVE ? new byte[0] : jpeg;
+    }
+
+    @NonNull
+    public static PhotoChange fromSaved(@Nullable byte[] saved) {
+        return saved == null ? KEEP : saved.length == 0 ? REMOVE : replaceWith(saved);
+    }
+
     boolean hasPhotoAfter(boolean hadPhoto) {
         return jpeg != null || (this == KEEP && hadPhoto);
     }

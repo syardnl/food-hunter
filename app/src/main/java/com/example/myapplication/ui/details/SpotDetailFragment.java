@@ -2,12 +2,10 @@ package com.example.myapplication.ui.details;
 
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
-import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,6 +14,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -34,6 +33,7 @@ import com.example.myapplication.model.Review;
 import com.example.myapplication.model.ReviewItem;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
+import com.example.myapplication.service.Haptics;
 import com.example.myapplication.service.LocationProvider;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
@@ -62,6 +62,8 @@ import java.util.List;
 public class SpotDetailFragment extends Fragment {
 
     private static final String ARG_SPOT_KEY = "spotKey";
+    private static final String KEY_REVIEWS_SHOWN = "reviewsShown";
+    private static final String KEY_CHECKED_IN = "checkedInDialogShown";
     private static final int REVIEWS_STEP = 10;
     private static final long BUTTON_UPDATE_MILLIS = 15_000;
 
@@ -73,6 +75,9 @@ public class SpotDetailFragment extends Fragment {
     private MapViewModel mapViewModel;
     /** A few at a time, because every review can have a photo to download. */
     private int reviewsShown = REVIEWS_STEP;
+    @Nullable
+    private AlertDialog checkedInDialog;
+    private boolean checkedInDialogShown;
     private SpotDetailViewModel viewModel;
     private CheckInViewModel checkIn;
     private final Runnable updateCheckInButton = this::showCheckInButton;
@@ -96,6 +101,10 @@ public class SpotDetailFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         mapViewModel = new ViewModelProvider(requireActivity()).get(MapViewModel.class);
+        if (savedInstanceState != null) {
+            reviewsShown = savedInstanceState.getInt(KEY_REVIEWS_SHOWN, REVIEWS_STEP);
+            checkedInDialogShown = savedInstanceState.getBoolean(KEY_CHECKED_IN);
+        }
         viewModel = new ViewModelProvider(this).get(SpotDetailViewModel.class);
         binding.backButton.setOnClickListener(
                 v -> NavHostFragment.findNavController(this).popBackStack());
@@ -189,13 +198,13 @@ public class SpotDetailFragment extends Fragment {
             checkIn.shown();
             explain(state.problem);
         } else if (state.result != null) {
-            checkIn.shown();
             showCheckedIn(state.result);
         }
     }
 
     private void showCheckedIn(@NonNull RewardRepository.Result result) {
         if (result.refusal != null) {
+            checkIn.shown();
             Snackbar.make(binding.getRoot(), getString(R.string.check_in_too_early,
                     TimeLeft.until(requireContext(), result.availableAt)),
                     Snackbar.LENGTH_LONG).show();
@@ -214,13 +223,20 @@ public class SpotDetailFragment extends Fragment {
             views.evolved.setText(getString(R.string.pet_evolved,
                     getString(RewardText.stage(result.evolvedTo))));
         }
-        new MaterialAlertDialogBuilder(requireContext())
+        boolean again = checkedInDialogShown;
+        checkedInDialogShown = true;
+        // Turning the phone closes the dialog without this listener, so it is shown again.
+        checkedInDialog = new MaterialAlertDialogBuilder(requireContext())
                 .setView(views.getRoot())
                 .setPositiveButton(R.string.check_in_done_button, null)
+                .setOnDismissListener(dialog -> {
+                    checkedInDialogShown = false;
+                    checkIn.shown();
+                })
                 .show();
-        // A short vibration that needs no permission and respects the phone's touch settings.
-        binding.getRoot().performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.LONG_PRESS);
+        if (!again) {
+            Haptics.success(requireContext());
+        }
         viewModel.loadReviews(spotKey()); // An older review now has the badge.
     }
 
@@ -400,7 +416,8 @@ public class SpotDetailFragment extends Fragment {
                 DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_YEAR
                         | DateUtils.FORMAT_ABBREV_MONTH);
         row.author.setText(author);
-        row.starsDate.setText(getString(R.string.review_stars, review.getRating()) + date);
+        String stars = getString(R.string.review_stars, review.getRating());
+        row.starsDate.setText(TextUtils.concat(stars, date));
         row.starsDate.setContentDescription(
                 getString(R.string.review_stars_spoken, review.getRating()) + date);
         row.badge.setVisibility(review.isCheckinBadge() ? View.VISIBLE : View.GONE);
@@ -446,6 +463,13 @@ public class SpotDetailFragment extends Fragment {
         NavHostFragment.findNavController(this).popBackStack();
     }
 
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(KEY_REVIEWS_SHOWN, reviewsShown);
+        outState.putBoolean(KEY_CHECKED_IN, checkedInDialogShown);
+    }
+
     private static void showOptional(TextView view, @Nullable String text) {
         view.setText(text);
         view.setVisibility(TextUtils.isEmpty(text) ? View.GONE : View.VISIBLE);
@@ -459,6 +483,11 @@ public class SpotDetailFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         binding.checkInButton.removeCallbacks(updateCheckInButton);
+        if (checkedInDialog != null) {
+            checkedInDialog.setOnDismissListener(null);
+            checkedInDialog.dismiss();
+            checkedInDialog = null;
+        }
         binding = null;
     }
 }

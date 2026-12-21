@@ -10,6 +10,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.MetadataChanges;
 import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
@@ -31,9 +32,10 @@ public class FavouriteRepository {
     public ListenerRegistration observeFavourites(@NonNull String uid,
             @NonNull Consumer<List<String>> onKeys, @NonNull Consumer<Exception> onProblem) {
         return favourites(uid).orderBy("savedAt", Query.Direction.DESCENDING)
-                .addSnapshotListener((documents, problem) -> {
-                    if (documents == null) {
-                        onProblem.accept(problem);
+                // Also reports when the server confirms the phone's copy.
+                .addSnapshotListener(MetadataChanges.INCLUDE, (documents, problem) -> {
+                    if (documents == null || !Confirmed.isCertain(documents)) {
+                        onProblem.accept(problem != null ? problem : Confirmed.offline());
                         return;
                     }
                     List<String> keys = new ArrayList<>();
