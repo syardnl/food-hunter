@@ -1,24 +1,39 @@
 package com.example.myapplication.ui.details;
 
+import android.content.Context;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
+import com.example.myapplication.databinding.FragmentSpotDetailBinding;
 import com.example.myapplication.model.SpotItem;
-import com.example.myapplication.ui.PlaceholderFragment;
+import com.example.myapplication.model.SpotSource;
+import com.example.myapplication.ui.CreditsDialog;
+import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.util.Directions;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.google.android.material.snackbar.Snackbar;
 
-public class SpotDetailFragment extends PlaceholderFragment {
+/** Everything about one spot. Its only argument is the canonical spot key. */
+public class SpotDetailFragment extends Fragment {
 
     private static final String ARG_SPOT_KEY = "spotKey";
+
+    private FragmentSpotDetailBinding binding;
+    private MapViewModel mapViewModel;
 
     @NonNull
     public static Bundle arguments(@NonNull String spotKey) {
@@ -27,40 +42,90 @@ public class SpotDetailFragment extends PlaceholderFragment {
         return arguments;
     }
 
-    public SpotDetailFragment() {
-        super(R.string.title_spot_detail);
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
+        binding = FragmentSpotDetailBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // Temporary: step 9.2 loads the spot itself, also when it is not nearby.
-        SpotItem spot = new ViewModelProvider(requireActivity()).get(MapViewModel.class)
-                .findSpot(getArguments() == null ? null : getArguments().getString(ARG_SPOT_KEY));
-        setTitle(spot == null ? getString(R.string.spot_not_loaded) : spot.getName());
-        if (spot != null) {
-            addDebugButton(getString(R.string.action_directions), () -> {
-                if (!Directions.open(requireContext(), spot.getLatitude(), spot.getLongitude(),
-                        spot.getName())) {
-                    Snackbar.make(requireView(), R.string.no_maps_app, Snackbar.LENGTH_LONG)
-                            .show();
-                }
-            });
-        }
-        // Temporary: phases 9, 11, 12 and 15 replace these with the real buttons.
-        for (PendingAction action : new PendingAction[]{PendingAction.FAVOURITE,
-                PendingAction.CHECK_IN, PendingAction.WRITE_REVIEW, PendingAction.EDIT_SPOT}) {
-            addDebugButton(getString(R.string.debug_action, action.name()), () -> {
-                if (AccountGate.check(requireActivity(), action)) {
-                    run(action);
-                }
-            });
-        }
+        mapViewModel = new ViewModelProvider(requireActivity()).get(MapViewModel.class);
+        binding.backButton.setOnClickListener(
+                v -> NavHostFragment.findNavController(this).popBackStack());
+        CreditsDialog.showOnClick(binding.credits);
+        binding.shareButton.setOnClickListener(v -> showMessage(R.string.coming_later));
+        binding.shareQrButton.setOnClickListener(v -> showMessage(R.string.coming_later));
+        onAccountClick(binding.favouriteButton, PendingAction.FAVOURITE);
+        onAccountClick(binding.checkInButton, PendingAction.CHECK_IN);
+        onAccountClick(binding.writeReviewButton, PendingAction.WRITE_REVIEW);
         AccountGate.onReturn(this, R.id.spotDetailFragment, this::run);
+        SpotItem spot = mapViewModel.findSpot(spotKey());
+        if (spot != null) {
+            showSpot(spot);
+        }
     }
 
+    @Nullable
+    private String spotKey() {
+        return getArguments() == null ? null : getArguments().getString(ARG_SPOT_KEY);
+    }
+
+    private void onAccountClick(View button, PendingAction action) {
+        button.setOnClickListener(v -> {
+            if (AccountGate.check(requireActivity(), action)) {
+                run(action);
+            }
+        });
+    }
+
+    /** Runs right after the tap, or after a guest has signed in to do it. */
     private void run(@NonNull PendingAction action) {
-        Snackbar.make(requireView(), getString(R.string.debug_action_done, action.name()),
-                Snackbar.LENGTH_LONG).show();
+        showMessage(R.string.coming_later);
+    }
+
+    private void showSpot(@NonNull SpotItem spot) {
+        Context context = requireContext();
+        binding.content.setVisibility(View.VISIBLE);
+        binding.name.setText(spot.getName());
+        binding.priceDistance.setText(TextUtils.join(" · ", new String[]{
+                SpotText.price(context, spot), SpotText.distance(context, spot)}));
+        binding.halal.setText(SpotText.halal(context, spot));
+        binding.rating.setText(getString(R.string.rating_label,
+                SpotText.rating(context, spot, false)));
+        binding.rating.setContentDescription(getString(R.string.rating_label,
+                SpotText.rating(context, spot, true)));
+        showOptional(binding.description, spot.getDescription());
+        showOptional(binding.address, spot.getAddress());
+        showOptional(binding.openingHours, spot.getOpeningHours() == null ? null
+                : getString(R.string.spot_opening_hours, spot.getOpeningHours()));
+        binding.source.setText(SpotText.source(context, spot));
+        binding.credits.setVisibility(
+                spot.getSource() == SpotSource.GEOAPIFY ? View.VISIBLE : View.GONE);
+        binding.photo.setContentDescription(getString(R.string.spot_no_photo));
+        binding.directionsButton.setOnClickListener(v -> {
+            if (!Directions.open(context, spot.getLatitude(), spot.getLongitude(),
+                    spot.getName())) {
+                showMessage(R.string.no_maps_app);
+            }
+        });
+    }
+
+    private static void showOptional(TextView view, @Nullable String text) {
+        view.setText(text);
+        view.setVisibility(TextUtils.isEmpty(text) ? View.GONE : View.VISIBLE);
+    }
+
+    private void showMessage(@StringRes int message) {
+        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

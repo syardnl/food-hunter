@@ -97,3 +97,10 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 8.5 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 92 unit tests |
 | 8.5 Map and Search share filters | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
 | 5.1–8.5 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + rules tests | Pass | 92 unit tests, 29 rules tests, lint 0 errors. No map, GPS or Geoapify call was tested inside the app |
+
+## feature/community
+
+| Test | Date | Device or tool | Result | Notes |
+|---|---|---|---|---|
+| 9.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 92 unit tests |
+| 9.1 community and Geoapify spot, largest font | | Phone | Pending | |

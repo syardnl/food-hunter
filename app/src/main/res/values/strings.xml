@@ -140,7 +140,6 @@
     <string name="action_view_spot">View spot</string>
     <string name="action_directions">Directions</string>
     <string name="no_maps_app">No maps app or browser was found on this phone.</string>
-    <string name="spot_not_loaded">This spot is not loaded. Open the map first.</string>
 
     <!-- Loading, empty and error states -->
     <string name="nearby_empty">No food spots found within 3 km</string>
@@ -185,9 +184,24 @@
     <!-- Map filters -->
     <string name="map_no_match">No spots match your filters.</string>
 
-    <!-- Temporary buttons, debug builds only -->
-    <string name="debug_action">Debug: %1$s</string>
-    <string name="debug_action_done">Debug: %1$s continues here</string>
+    <!-- Spot detail -->
+    <string name="action_back">Back</string>
+    <string name="action_share_qr">Share via QR</string>
+    <string name="action_check_in">Check in</string>
+    <string name="action_write_review">Write review</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="favourite_add">Save to favourites</string>
+    <string name="favourite_remove">Remove from favourites</string>
+    <string name="spot_photo">Photo of %1$s</string>
+    <string name="spot_no_photo">No photo yet</string>
+    <string name="spot_opening_hours">Opening hours: %1$s</string>
+    <string name="spot_unavailable">This spot is no longer available</string>
+    <string name="distance_unknown">Distance unknown</string>
+    <string name="rating_not_loaded">Ratings not loaded</string>
+    <string name="rating_label">Food Hunter rating: %1$s</string>
+    <string name="reviews_heading">Reviews</string>
+    <string name="coming_later">This feature is not ready yet</string>
 
     <!-- Logout -->
     <string name="action_log_out">Log out</string>
