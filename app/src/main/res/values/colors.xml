@@ -10,6 +10,9 @@
     <color name="white">#FFFFFF</color>
     <color name="error">#B3261E</color>
 
+    <color name="map_credits_background">#CCFFFFFF</color>
+    <color name="search_area_fill">#26548B57</color>
+
     <!-- Navigation bar behind 3-button navigation on API 24-25, where icons are always white -->
     <color name="navigation_bar_scrim_legacy">#80000000</color>
 </resources>
