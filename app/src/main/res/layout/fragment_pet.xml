@@ -142,7 +142,6 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/snack_button"
-                android:enabled="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_24"
@@ -151,7 +150,6 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tap_button"
-                android:enabled="false"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -387,13 +387,19 @@
     <string name="pet_picture">Si Nasi, %1$s, looking %2$s</string>
 
     <!-- Si Nasi screen -->
-    <string name="pet_mood_line">%1$s feels %2$s</string>
     <string name="pet_fullness">Fullness: %1$d%%</string>
     <string name="pet_energy">Energy: %1$d%%</string>
     <string name="pet_happiness">Happiness: %1$d%%</string>
     <string name="pet_snack">Daily snack</string>
     <string name="pet_tap">Pet Si Nasi</string>
     <string name="pet_hint">Discover food to earn points. The snack and petting give no points.</string>
+
+    <!-- Snack and petting -->
+    <string name="pet_snack_done">Yum! Si Nasi ate the snack.</string>
+    <string name="pet_tap_done">Si Nasi likes that!</string>
+    <string name="pet_snack_wait">Si Nasi had today\'s snack. The next one is in %1$s.</string>
+    <string name="pet_tap_wait">Si Nasi is happy for now. Pet again in %1$s.</string>
+    <string name="pet_refused">That was refused. Your phone\'s date and time may be wrong.</string>
 
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>

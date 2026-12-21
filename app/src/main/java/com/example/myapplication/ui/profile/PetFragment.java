@@ -13,12 +13,14 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
 import com.example.myapplication.data.AuthRepository;
+import com.example.myapplication.data.RewardRepository;
 import com.example.myapplication.databinding.FragmentPetBinding;
 import com.example.myapplication.model.HunterProfile;
 import com.example.myapplication.model.PetStage;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.PetText;
 import com.example.myapplication.ui.RewardText;
+import com.example.myapplication.ui.TimeLeft;
 import com.example.myapplication.util.PeriodKeys;
 import com.example.myapplication.util.PetCalculator;
 import com.example.myapplication.util.RankRules;
@@ -29,8 +31,11 @@ import com.google.android.material.snackbar.Snackbar;
 /** Si Nasi. The stats are calculated when the screen opens, not by a background timer. */
 public class PetFragment extends Fragment {
 
+    private static final long BOUNCE_MILLIS = 150;
+
     private FragmentPetBinding binding;
     private ProfileViewModel profiles;
+    private PetViewModel actions;
 
     @Nullable
     @Override
@@ -62,6 +67,39 @@ public class PetFragment extends Fragment {
             }
         });
         profiles.observe(uid);
+        actions = new ViewModelProvider(this).get(PetViewModel.class);
+        binding.snackButton.setOnClickListener(v -> actions.snack(uid));
+        binding.tapButton.setOnClickListener(v -> actions.tap(uid));
+        actions.getState().observe(getViewLifecycleOwner(), this::renderAction);
+    }
+
+    private void renderAction(@NonNull PetViewModel.State state) {
+        binding.snackButton.setEnabled(!state.working);
+        binding.tapButton.setEnabled(!state.working);
+        if (state.problem == null && state.result == null) {
+            return;
+        }
+        actions.shown();
+        String message;
+        if (state.problem != null) {
+            message = getString(RewardRepository.isRefusedByRules(state.problem)
+                    ? R.string.pet_refused : ErrorText.of(state.problem));
+        } else if (state.result.refusal != null) {
+            message = getString(state.snack ? R.string.pet_snack_wait : R.string.pet_tap_wait,
+                    TimeLeft.until(requireContext(), state.result.availableAt));
+        } else {
+            message = getString(state.snack ? R.string.pet_snack_done : R.string.pet_tap_done);
+            bounce();
+        }
+        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
+    }
+
+    /** Android skips this by itself when the user has turned off animations. */
+    private void bounce() {
+        View pet = binding.pet;
+        pet.animate().scaleX(1.12f).scaleY(1.12f).setDuration(BOUNCE_MILLIS)
+                .withEndAction(() -> pet.animate().scaleX(1).scaleY(1)
+                        .setDuration(BOUNCE_MILLIS));
     }
 
     @Override
@@ -84,7 +122,7 @@ public class PetFragment extends Fragment {
         binding.pet.setImageResource(PetText.picture(stage, now.getMood()));
         binding.pet.setContentDescription(
                 PetText.describe(requireContext(), stage, now.getMood()));
-        binding.mood.setText(getString(R.string.pet_mood_line,
+        binding.mood.setText(getString(R.string.profile_pet,
                 getString(RewardText.stage(stage)), getString(PetText.mood(now.getMood()))));
         binding.fullnessLabel.setText(getString(R.string.pet_fullness, now.getFullness()));
         binding.fullnessBar.setProgress(now.getFullness());
