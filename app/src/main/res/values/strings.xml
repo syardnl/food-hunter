@@ -209,6 +209,10 @@
     <string name="log_out_message">You will need to sign in again to see your points, pet and favourites.</string>
     <string name="action_cancel">Cancel</string>
 
+    <!-- Loading and saving problems -->
+    <string name="error_not_allowed">This was refused. Sign in again, or the spot may have changed.</string>
+    <string name="error_database_limit">The daily limit of the database has been reached. Try again tomorrow.</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

@@ -14,6 +14,8 @@ public class SpotItem implements Cloneable {
     /** Stated by OpenStreetMap contributors. Every other source is a report by an app user. */
     public static final String HALAL_SOURCE_OPENSTREETMAP = "OPENSTREETMAP";
 
+    public static final int UNKNOWN_COUNT = -1;
+
     private String spotKey;
     private SpotSource source;
     private String name;
@@ -110,6 +112,21 @@ public class SpotItem implements Cloneable {
     public SpotItem withDistance(double newDistanceMetres) {
         SpotItem item = copy();
         item.distanceMetres = newDistanceMetres;
+        return item;
+    }
+
+    @NonNull
+    public SpotItem withMeta(@Nullable SpotMeta meta) {
+        SpotItem item = copy();
+        item.applyMeta(meta);
+        return item;
+    }
+
+    /** For when the ratings could not be loaded, which is not the same as having none. */
+    @NonNull
+    public SpotItem withUnknownRatings() {
+        SpotItem item = copy();
+        item.ratingCount = UNKNOWN_COUNT;
         return item;
     }
 
@@ -210,6 +227,7 @@ public class SpotItem implements Cloneable {
         return ratingSum;
     }
 
+    /** UNKNOWN_COUNT if the ratings could not be loaded. */
     public int getRatingCount() {
         return ratingCount;
     }
@@ -219,6 +237,7 @@ public class SpotItem implements Cloneable {
         return ratingCount <= 0 ? 0 : (double) ratingSum / ratingCount;
     }
 
+    /** NaN if unknown. */
     public double getDistanceMetres() {
         return distanceMetres;
     }

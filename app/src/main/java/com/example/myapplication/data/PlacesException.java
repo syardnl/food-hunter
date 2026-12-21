@@ -13,6 +13,8 @@ public class PlacesException extends Exception {
         KEY_REJECTED,
         DAILY_LIMIT,
         NETWORK,
+        /** Geoapify does not know this place. */
+        NOT_FOUND,
         BAD_ANSWER
     }
 

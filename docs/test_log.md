@@ -104,3 +104,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 |---|---|---|---|---|
 | 9.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 92 unit tests |
 | 9.1 community and Geoapify spot, largest font | | Phone | Pending | |
+| 9.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 94 unit tests |
+| 9.2 community, Geoapify, deleted and invalid key | | Phone | Pending | |

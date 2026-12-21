@@ -9,14 +9,18 @@ import androidx.annotation.VisibleForTesting;
 
 import com.example.myapplication.model.Place;
 import com.example.myapplication.model.Spot;
+import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotMeta;
+import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.model.SpotStatus;
 import com.example.myapplication.util.DistanceUtils;
+import com.example.myapplication.util.SpotKeys;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldPath;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.GeoPoint;
 import com.google.firebase.firestore.QuerySnapshot;
 
@@ -41,7 +45,7 @@ public class SpotRepository {
     }
 
     @VisibleForTesting
-    SpotRepository(@NonNull FirebaseFirestore firestore, @Nullable PlacesRepository places) {
+    SpotRepository(FirebaseFirestore firestore, @Nullable PlacesRepository places) {
         this.firestore = firestore;
         this.places = places;
     }
@@ -81,6 +85,62 @@ public class SpotRepository {
             return addMeta(community, foundPlaces, latitude, longitude, placesProblem, fetchedAt,
                     communityProblem);
         });
+    }
+
+    /**
+     * One spot from either source, with an unknown distance (NaN). Fails with
+     * SpotUnavailableException if the spot is gone or the key is not valid.
+     */
+    @NonNull
+    public Task<SpotItem> loadByKey(@Nullable String spotKey) {
+        SpotKeys.Parsed key = SpotKeys.parse(spotKey);
+        if (key == null) {
+            return Tasks.forException(new SpotUnavailableException());
+        }
+        Task<DocumentSnapshot> metaTask =
+                firestore.collection("spotMeta").document(spotKey).get();
+        Task<SpotItem> spotTask = key.getSource() == SpotSource.COMMUNITY
+                ? firestore.collection("spots").document(key.getId()).get()
+                        .continueWith(task -> communityItem(spotKey, task))
+                : places.fetchDetails(key.getId()).continueWith(task -> placeItem(spotKey, task));
+        return Tasks.whenAllComplete(spotTask, metaTask).continueWithTask(ignored -> {
+            if (!spotTask.isSuccessful()) {
+                return spotTask;
+            }
+            SpotItem item = spotTask.getResult();
+            return Tasks.forResult(metaTask.isSuccessful()
+                    ? item.withMeta(metaTask.getResult().toObject(SpotMeta.class))
+                    : item.withUnknownRatings());
+        });
+    }
+
+    private static SpotItem communityItem(String spotKey, Task<DocumentSnapshot> task)
+            throws Exception {
+        if (!task.isSuccessful()) {
+            // The rules refuse to show deleted spots.
+            throw isPermissionDenied(task.getException())
+                    ? new SpotUnavailableException() : task.getException();
+        }
+        Spot spot = task.getResult().toObject(Spot.class);
+        if (spot == null || spot.getLocation() == null || spot.getStatus() != SpotStatus.ACTIVE) {
+            throw new SpotUnavailableException();
+        }
+        return SpotItem.fromCommunity(spotKey, spot, null, Double.NaN);
+    }
+
+    private static SpotItem placeItem(String spotKey, Task<Place> task) throws Exception {
+        if (!task.isSuccessful()) {
+            Exception problem = task.getException();
+            throw problem instanceof PlacesException && ((PlacesException) problem).reason
+                    == PlacesException.Reason.NOT_FOUND ? new SpotUnavailableException() : problem;
+        }
+        return SpotItem.fromGeoapify(spotKey, task.getResult(), null, Double.NaN);
+    }
+
+    private static boolean isPermissionDenied(@Nullable Exception problem) {
+        return problem instanceof FirebaseFirestoreException
+                && ((FirebaseFirestoreException) problem).getCode()
+                == FirebaseFirestoreException.Code.PERMISSION_DENIED;
     }
 
     private Task<NearbyResult> addMeta(List<CommunitySpot> community, List<Place> foundPlaces,

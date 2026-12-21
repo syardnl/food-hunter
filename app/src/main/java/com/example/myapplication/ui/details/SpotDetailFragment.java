@@ -20,6 +20,7 @@ import com.example.myapplication.databinding.FragmentSpotDetailBinding;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.ui.CreditsDialog;
+import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
@@ -34,6 +35,7 @@ public class SpotDetailFragment extends Fragment {
 
     private FragmentSpotDetailBinding binding;
     private MapViewModel mapViewModel;
+    private SpotDetailViewModel viewModel;
 
     @NonNull
     public static Bundle arguments(@NonNull String spotKey) {
@@ -63,10 +65,10 @@ public class SpotDetailFragment extends Fragment {
         onAccountClick(binding.checkInButton, PendingAction.CHECK_IN);
         onAccountClick(binding.writeReviewButton, PendingAction.WRITE_REVIEW);
         AccountGate.onReturn(this, R.id.spotDetailFragment, this::run);
-        SpotItem spot = mapViewModel.findSpot(spotKey());
-        if (spot != null) {
-            showSpot(spot);
-        }
+        viewModel = new ViewModelProvider(this).get(SpotDetailViewModel.class);
+        binding.retryButton.setOnClickListener(v -> viewModel.load(spotKey()));
+        viewModel.getState().observe(getViewLifecycleOwner(), this::render);
+        viewModel.load(spotKey());
     }
 
     @Nullable
@@ -87,9 +89,25 @@ public class SpotDetailFragment extends Fragment {
         showMessage(R.string.coming_later);
     }
 
+    private void render(@NonNull SpotDetailViewModel.State state) {
+        // What the map already knows is shown until the full answer arrives.
+        SpotItem spot = state.spot == null && state.loading
+                ? mapViewModel.findSpot(spotKey()) : state.spot;
+        binding.progress.setVisibility(state.loading ? View.VISIBLE : View.GONE);
+        binding.messagePanel.setVisibility(state.problem == null ? View.GONE : View.VISIBLE);
+        binding.content.setVisibility(spot == null ? View.GONE : View.VISIBLE);
+        binding.shareButton.setVisibility(spot == null ? View.INVISIBLE : View.VISIBLE);
+        if (state.problem != null) {
+            binding.message.setText(ErrorText.of(state.problem));
+            binding.retryButton.setVisibility(state.isUnavailable() ? View.GONE : View.VISIBLE);
+        }
+        if (spot != null) {
+            showSpot(mapViewModel.withDistance(spot));
+        }
+    }
+
     private void showSpot(@NonNull SpotItem spot) {
         Context context = requireContext();
-        binding.content.setVisibility(View.VISIBLE);
         binding.name.setText(spot.getName());
         binding.priceDistance.setText(TextUtils.join(" · ", new String[]{
                 SpotText.price(context, spot), SpotText.distance(context, spot)}));
