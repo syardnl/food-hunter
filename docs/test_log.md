@@ -61,3 +61,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 5.2 five fixes outdoors, updates stop in background, location off | | Phone | Pending | |
 | 5.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 64 unit tests |
 | 5.3 map centres on user, 3 km circle, recenter, denied banner and test area, pin, credits | | Phone | Pending | |
+| 5.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 65 unit tests |
+| 5.4 opens a maps app, browser fallback, Back returns | | Phone | Pending | |
