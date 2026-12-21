@@ -187,3 +187,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 18.3 shake on Map opens one result with a vibration; nothing on other tabs; empty message; Surprise me works; threshold tuned with 3 people (T14) | | Phone | Pending | |
 | 19.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 133 unit tests |
 | 19.1 no permission question at first start; Settings lists the channels Si Nasi and Reviews on your spots | | Phone | Pending | |
+| 19.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 133 unit tests |
+| 19.2 permission is asked when a switch is turned on; refusing turns it off again; choices stay after a restart and match Firestore | | Phone | Pending | |

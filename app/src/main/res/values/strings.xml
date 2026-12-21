@@ -420,6 +420,13 @@
     <string name="notify_reason_message">Food Hunter needs your permission to show the reminders that you turn on here. You can turn them off at any time.</string>
     <string name="notify_blocked">Android is blocking notifications from Food Hunter, so no reminder can appear.</string>
 
+    <!-- Reminder switches -->
+    <string name="notify_reminders">Reminders</string>
+    <string name="notify_pet_switch">Si Nasi is hungry</string>
+    <string name="notify_pet_details">8 hours after Si Nasi last ate. Android may deliver it a little later.</string>
+    <string name="notify_review_switch">New reviews on my spots</string>
+    <string name="notify_review_details">Checked only while the app is open. You also see reviews from the time it was closed.</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

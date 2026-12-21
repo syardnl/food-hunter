@@ -79,6 +79,18 @@ test('owner changes preferences', () => assertSucceeds(userA.doc('users/a').upda
   updatedAt: serverTimestamp(),
 })));
 
+test('one reminder switch can be saved alone', async () => {
+  await assertSucceeds(userA.doc('users/a').update({
+    'preferences.reviewAlert': true, updatedAt: serverTimestamp(),
+  }));
+  await assertFails(userB.doc('users/a').update({
+    'preferences.reviewAlert': false, updatedAt: serverTimestamp(),
+  }));
+  await assertFails(userA.doc('users/a').update({
+    'preferences.reviewAlert': true, 'pet.fullnessAtUpdate': 100, updatedAt: serverTimestamp(),
+  }));
+});
+
 test('name changes only when both profiles change together', async () => {
   await assertFails(userA.doc('users/a').update({ displayName: 'New name', updatedAt: serverTimestamp() }));
   await assertFails(userA.doc('publicProfiles/a').update({ displayName: 'New name' }));

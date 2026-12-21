@@ -1,11 +1,161 @@
 package com.example.myapplication.ui.notifications;
 
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
+
 import com.example.myapplication.R;
-import com.example.myapplication.ui.PlaceholderFragment;
+import com.example.myapplication.data.AuthRepository;
+import com.example.myapplication.data.NotificationRepository;
+import com.example.myapplication.databinding.FragmentNotificationsBinding;
+import com.example.myapplication.model.HunterProfile;
+import com.example.myapplication.service.Notifier;
+import com.example.myapplication.ui.ErrorText;
+import com.example.myapplication.util.NotificationPermission;
+import com.example.myapplication.viewmodel.ProfileViewModel;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.snackbar.Snackbar;
 
-public class NotificationsFragment extends PlaceholderFragment {
+/** Reminder choices. */
+public class NotificationsFragment extends Fragment {
 
-    public NotificationsFragment() {
-        super(R.string.title_notifications);
+    private static final String KEY_WANTED = "wantedPreference";
+
+    private final NotificationPermission permission =
+            new NotificationPermission(this, this::onPermission);
+
+    private FragmentNotificationsBinding binding;
+    private ProfileViewModel profiles;
+    private NotificationsViewModel viewModel;
+    private String uid;
+    /** The reminder to turn on after Android's permission question. */
+    @Nullable
+    private String wantedPreference;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        uid = new AuthRepository(requireContext()).getUid();
+        if (savedInstanceState != null) {
+            wantedPreference = savedInstanceState.getString(KEY_WANTED);
+        }
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
+        binding = FragmentNotificationsBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        binding.backButton.setOnClickListener(
+                v -> NavHostFragment.findNavController(this).popBackStack());
+        binding.form.setVisibility(View.GONE);
+        if (uid == null) {
+            return; // Guests are asked to sign in before they get here.
+        }
+        profiles = new ViewModelProvider(this).get(ProfileViewModel.class);
+        viewModel = new ViewModelProvider(this).get(NotificationsViewModel.class);
+        setUpSwitch(binding.petSwitch, NotificationRepository.PET_REMINDER);
+        setUpSwitch(binding.reviewSwitch, NotificationRepository.REVIEW_ALERT);
+        binding.settingsButton.setOnClickListener(
+                v -> NotificationPermission.openSettings(requireContext()));
+        binding.progress.setVisibility(View.VISIBLE);
+        profiles.getProfile().observe(getViewLifecycleOwner(), profile -> render());
+        profiles.getProblem().observe(getViewLifecycleOwner(), problem -> {
+            if (problem != null) {
+                binding.progress.setVisibility(View.GONE);
+                Snackbar.make(binding.getRoot(), ErrorText.of(problem),
+                                Snackbar.LENGTH_INDEFINITE)
+                        .setAction(R.string.action_retry, v -> profiles.observe(uid)).show();
+            }
+        });
+        viewModel.getSaveProblem().observe(getViewLifecycleOwner(), problem -> {
+            if (problem != null) {
+                viewModel.saveProblemShown();
+                render();
+                Snackbar.make(binding.getRoot(), ErrorText.of(problem), Snackbar.LENGTH_LONG)
+                        .show();
+            }
+        });
+        profiles.observe(uid);
+    }
+
+    /** Clicks only, so that showing the saved choice does not count as a new one. */
+    private void setUpSwitch(MaterialSwitch view, String preference) {
+        view.setOnClickListener(v -> {
+            if (view.isChecked()) {
+                wantedPreference = preference;
+                permission.request();
+            } else {
+                viewModel.savePreference(uid, preference, false);
+            }
+        });
+    }
+
+    private void onPermission(boolean allowed) {
+        String preference = wantedPreference;
+        wantedPreference = null;
+        if (preference == null || viewModel == null) {
+            return;
+        }
+        if (allowed) {
+            viewModel.savePreference(uid, preference, true);
+            return;
+        }
+        render(); // The switch goes back to off.
+        if (binding != null) {
+            Snackbar.make(binding.getRoot(), R.string.notify_blocked, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.action_open_settings,
+                            v -> NotificationPermission.openSettings(requireContext())).show();
+        }
+    }
+
+    private void render() {
+        HunterProfile profile = profiles.getProfile().getValue();
+        if (binding == null || profile == null) {
+            return;
+        }
+        HunterProfile.Preferences choices = profile.getPreferences() == null
+                ? new HunterProfile.Preferences() : profile.getPreferences();
+        binding.progress.setVisibility(View.GONE);
+        binding.form.setVisibility(View.VISIBLE);
+        binding.petSwitch.setChecked(choices.isPetReminder());
+        binding.reviewSwitch.setChecked(choices.isReviewAlert());
+        int blocked = (choices.isPetReminder() || choices.isReviewAlert())
+                && !Notifier.isAllowed(requireContext()) ? View.VISIBLE : View.GONE;
+        binding.blocked.setVisibility(blocked);
+        binding.settingsButton.setVisibility(blocked);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (uid != null) {
+            render(); // The user may come back from the settings.
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(KEY_WANTED, wantedPreference);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }
