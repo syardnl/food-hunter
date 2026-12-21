@@ -411,6 +411,15 @@
     <string name="surprise_nothing">No food spots were found nearby.</string>
     <string name="surprise_gone">This pick is no longer on the map. Go back and try again.</string>
 
+    <!-- Notification channels and permission -->
+    <string name="channel_pet">Si Nasi</string>
+    <string name="channel_pet_description">A reminder when Si Nasi is hungry</string>
+    <string name="channel_reviews">Reviews on your spots</string>
+    <string name="channel_reviews_description">New reviews on food spots that you added</string>
+    <string name="notify_reason_title">Allow notifications?</string>
+    <string name="notify_reason_message">Food Hunter needs your permission to show the reminders that you turn on here. You can turn them off at any time.</string>
+    <string name="notify_blocked">Android is blocking notifications from Food Hunter, so no reminder can appear.</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>
