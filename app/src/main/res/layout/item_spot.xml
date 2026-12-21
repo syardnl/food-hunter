@@ -9,63 +9,83 @@
     android:layout_marginVertical="@dimen/spacing_4"
     app:cardCornerRadius="@dimen/corner_radius_12">
 
-    <!-- The card reads everything as one sentence, so its parts are silent. -->
+    <!-- The content is read as one sentence: SpotCard describes it, so its parts are silent. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:importantForAccessibility="noHideDescendants"
-        android:orientation="horizontal"
-        android:padding="@dimen/spacing_12">
-
-        <!-- Step 10.5 shows the photo here. -->
-        <ImageView
-            android:id="@+id/thumbnail"
-            android:importantForAccessibility="no"
-            android:layout_width="@dimen/spot_thumbnail_size"
-            android:layout_height="@dimen/spot_thumbnail_size"
-            android:src="@drawable/ic_logo" />
+        android:orientation="horizontal">
 
         <LinearLayout
+            android:id="@+id/content"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/spacing_12"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="@dimen/spacing_12">
 
-            <TextView
-                android:id="@+id/name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorOnSurface"
-                android:ellipsize="end"
-                android:maxLines="2"
-                tools:text="Warung Mak Teh" />
+            <ImageView
+                android:id="@+id/thumbnail"
+                android:importantForAccessibility="no"
+                android:layout_width="@dimen/spot_thumbnail_size"
+                android:layout_height="@dimen/spot_thumbnail_size"
+                android:src="@drawable/ic_logo" />
 
-            <TextView
-                android:id="@+id/price_distance"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurface"
-                tools:text="RM3–RM7 · 450 m" />
+                android:layout_marginStart="@dimen/spacing_12"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/halal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurface"
-                tools:text="Halal (user-reported)" />
+                <TextView
+                    android:id="@+id/name"
+                    android:importantForAccessibility="no"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    tools:text="Warung Mak Teh" />
 
-            <TextView
-                android:id="@+id/rating_source"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurface"
-                tools:text="No ratings yet · Shared by a user" />
+                <TextView
+                    android:id="@+id/price_distance"
+                    android:importantForAccessibility="no"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="RM3–RM7 · 450 m" />
+
+                <TextView
+                    android:id="@+id/halal"
+                    android:importantForAccessibility="no"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Halal (user-reported)" />
+
+                <TextView
+                    android:id="@+id/rating_source"
+                    android:importantForAccessibility="no"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="No ratings yet · Shared by a user" />
+            </LinearLayout>
         </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/remove_button"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/favourite_remove"
+            android:visibility="gone"
+            android:src="@drawable/ic_heart" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

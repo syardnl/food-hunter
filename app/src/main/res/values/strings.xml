@@ -140,7 +140,6 @@
     <string name="action_view_spot">View spot</string>
     <string name="action_directions">Directions</string>
     <string name="no_maps_app">No maps app or browser was found on this phone.</string>
-    <string name="spot_not_loaded">This spot is not loaded. Open the map first.</string>
 
     <!-- Loading, empty and error states -->
     <string name="nearby_empty">No food spots found within 3 km</string>
@@ -185,15 +184,123 @@
     <!-- Map filters -->
     <string name="map_no_match">No spots match your filters.</string>
 
-    <!-- Temporary buttons, debug builds only -->
-    <string name="debug_action">Debug: %1$s</string>
-    <string name="debug_action_done">Debug: %1$s continues here</string>
+    <!-- Spot detail -->
+    <string name="action_back">Back</string>
+    <string name="action_share_qr">Share via QR</string>
+    <string name="action_check_in">Check in</string>
+    <string name="action_write_review">Write review</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="favourite_add">Save to favourites</string>
+    <string name="favourite_remove">Remove from favourites</string>
+    <string name="spot_photo">Photo of %1$s</string>
+    <string name="spot_no_photo">No photo yet</string>
+    <string name="spot_opening_hours">Opening hours: %1$s</string>
+    <string name="spot_unavailable">This spot is no longer available</string>
+    <string name="distance_unknown">Distance unknown</string>
+    <string name="rating_not_loaded">Ratings not loaded</string>
+    <string name="rating_label">Food Hunter rating: %1$s</string>
+    <string name="reviews_heading">Reviews</string>
+    <string name="coming_later">This feature is not ready yet</string>
 
     <!-- Logout -->
     <string name="action_log_out">Log out</string>
     <string name="log_out_title">Log out?</string>
     <string name="log_out_message">You will need to sign in again to see your points, pet and favourites.</string>
     <string name="action_cancel">Cancel</string>
+
+    <!-- Loading and saving problems -->
+    <string name="error_not_allowed">This was refused. Sign in again, or the spot may have changed.</string>
+    <string name="error_database_limit">The daily limit of the database has been reached. Try again tomorrow.</string>
+
+    <!-- Add and edit spot -->
+    <string name="title_edit_spot">Edit spot</string>
+    <string name="spot_name">Name of the food spot</string>
+    <string name="spot_description">Description (optional)</string>
+    <string name="spot_price_min">Lowest price (RM)</string>
+    <string name="spot_price_max">Highest price (RM)</string>
+    <string name="spot_price_unknown">Price unknown</string>
+    <string name="spot_halal_note">Your answer is shown as user-reported. Food Hunter does not check or certify it.</string>
+    <string name="halal_dont_know">Don\'t know</string>
+    <string name="photo_heading">Photo (optional)</string>
+    <string name="photo_take">Take photo</string>
+    <string name="photo_retake">Retake</string>
+    <string name="photo_remove">Remove photo</string>
+    <string name="photo_preview">Your photo</string>
+    <string name="photo_working">Preparing the photo…</string>
+    <string name="photo_failed">The photo could not be used. Try again.</string>
+    <string name="photo_no_camera">No camera app was found on this phone.</string>
+    <string name="photo_permission_denied">Without camera access you cannot take a photo. You can still save the rest.</string>
+    <string name="location_heading">Location</string>
+    <string name="location_none">No location chosen</string>
+    <string name="location_use_current">Use my current location</string>
+    <string name="location_pick">Pick on map</string>
+    <string name="location_chosen">Location chosen: %1$s, %2$s</string>
+    <string name="location_chosen_accuracy">Location chosen: %1$s, %2$s (accurate to about %3$d m)</string>
+    <string name="location_preview">Map with a pin at the chosen location</string>
+    <string name="location_picker_hint">Move the map until the pin is on the food spot.</string>
+    <string name="action_confirm_location">Use this location</string>
+    <string name="action_publish">Publish</string>
+    <string name="action_save">Save</string>
+    <string name="error_spot_name">Enter a name of up to 80 characters</string>
+    <string name="error_spot_description">Use at most 500 characters</string>
+    <string name="error_price_missing">Enter a price, or tick Price unknown</string>
+    <string name="error_price_format">Enter a price such as 5 or 5.50</string>
+    <string name="error_price_too_high">Enter at most RM1000</string>
+    <string name="error_price_order">The highest price is below the lowest price</string>
+    <string name="error_location_missing">Choose where the food spot is</string>
+
+    <!-- Saving a spot -->
+    <string name="spot_published">Spot published</string>
+    <string name="spot_saved">Changes saved</string>
+    <string name="points_awarded">%1$s. +%2$d points</string>
+    <string name="photo_still_working">Wait until the photo is ready</string>
+
+    <!-- Deleting a spot -->
+    <string name="spot_delete_title">Delete %1$s?</string>
+    <string name="spot_delete_message">Other users will no longer see this spot or its photo. You cannot undo this. You keep the points you earned.</string>
+    <string name="spot_deleted">Spot deleted</string>
+
+    <!-- Duplicate spots -->
+    <string name="spot_duplicate_title">Is this the same food spot?</string>
+    <string name="spot_duplicate_message">“%1$s” is already on the map within 50 m of here.</string>
+    <string name="action_publish_anyway">Publish anyway</string>
+
+    <!-- Reviews -->
+    <string name="title_edit_review">Edit your review</string>
+    <string name="review_rating">Your rating</string>
+    <string name="review_rating_description">Your rating, 1 to 5 stars</string>
+    <string name="review_choose_rating">Choose 1 to 5 stars to submit</string>
+    <string name="review_comment">Comment (optional)</string>
+    <string name="action_submit">Submit</string>
+    <string name="action_delete_review">Delete review</string>
+    <string name="review_saved">Review saved</string>
+    <string name="review_deleted">Review deleted</string>
+    <string name="review_delete_title">Delete your review?</string>
+    <string name="review_delete_message">Your rating, comment and photo will be removed. You can write a new review later.</string>
+
+    <!-- Review list -->
+    <string name="reviews_none">No reviews yet</string>
+    <string name="reviews_failed">Reviews could not be loaded. %1$s</string>
+    <string name="reviews_more">Show more reviews</string>
+    <string name="review_stars">★ %1$d</string>
+    <string name="review_stars_spoken">%1$d out of 5 stars</string>
+    <string name="review_badge">Checked in nearby</string>
+    <string name="review_photo">Photo by %1$s</string>
+    <string name="review_unknown_author">Former user</string>
+
+    <!-- Favourites -->
+    <string name="favourite_added">Saved to favourites</string>
+    <string name="favourite_removed">Removed from favourites</string>
+
+    <!-- Favourites tab -->
+    <string name="favourites_empty">No saved spots yet</string>
+    <string name="favourites_empty_hint">Open a food spot and tap the heart to save it here.</string>
+    <string name="favourite_gone">No longer available</string>
+    <string name="favourite_failed">Could not load this spot</string>
+    <string name="favourite_failed_hint">%1$s Tap to try again.</string>
+    <string name="favourite_loading">Loading…</string>
+    <string name="favourite_remove_named">Remove %1$s from favourites</string>
 
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>

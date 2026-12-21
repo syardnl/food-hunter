@@ -35,7 +35,9 @@ public class MainActivity extends AppCompatActivity {
                     R.id.signUpFragment,
                     R.id.resetPasswordFragment,
                     R.id.qrScannerFragment,
-                    R.id.locationPickerFragment));
+                    R.id.locationPickerFragment,
+                    R.id.editSpotFragment,
+                    R.id.reviewFragment));
 
     private ActivityMainBinding binding;
     private NavController navController;

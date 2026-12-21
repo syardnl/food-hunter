@@ -57,6 +57,9 @@ class GeoapifyClient {
     @NonNull
     static PlacesException.Reason reasonFor(int httpStatus) {
         switch (httpStatus) {
+            case 400:
+            case 404:
+                return PlacesException.Reason.NOT_FOUND;
             case 401:
             case 403:
                 return PlacesException.Reason.KEY_REJECTED;

@@ -1,6 +1,7 @@
 package com.example.myapplication.data;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.example.myapplication.model.Spot;
@@ -29,6 +30,20 @@ public class SpotRepositoryNearbyTest {
         assertEquals("s500", spots.get(0).id);
         assertEquals(500, spots.get(0).distanceMetres, 1);
         assertEquals("s2900", spots.get(1).id);
+    }
+
+    @Test
+    public void onlyOtherSimilarSpotsWithinFiftyMetresAreDuplicates() {
+        List<CommunitySpot> spots = new ArrayList<>();
+        for (double metres : new double[]{20, 60}) {
+            Spot spot = new Spot();
+            spot.setName(metres < 50 ? "Warung Test" : "Kedai Jauh");
+            spot.setLocation(new GeoPoint(LAT + metres / 111_194.9, LNG));
+            SpotRepository.addIfNearby(spots, "s" + (int) metres, spot, LAT, LNG);
+        }
+        assertEquals("Warung Test", SpotRepository.similarName(spots, "new", "warung  test"));
+        assertNull(SpotRepository.similarName(spots, "s20", "warung  test"));
+        assertNull(SpotRepository.similarName(spots, "new", "Kedai Jauh"));
     }
 
     @Test
