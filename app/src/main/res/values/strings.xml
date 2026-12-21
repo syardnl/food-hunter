@@ -293,6 +293,15 @@
     <string name="favourite_added">Saved to favourites</string>
     <string name="favourite_removed">Removed from favourites</string>
 
+    <!-- Favourites tab -->
+    <string name="favourites_empty">No saved spots yet</string>
+    <string name="favourites_empty_hint">Open a food spot and tap the heart to save it here.</string>
+    <string name="favourite_gone">No longer available</string>
+    <string name="favourite_failed">Could not load this spot</string>
+    <string name="favourite_failed_hint">%1$s Tap to try again.</string>
+    <string name="favourite_loading">Loading…</string>
+    <string name="favourite_remove_named">Remove %1$s from favourites</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>
