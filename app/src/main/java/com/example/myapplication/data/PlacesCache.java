@@ -18,7 +18,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
-/** Keeps the last nearby answer and opened places in the app's cache folder, for when the network fails. */
+/**
+ * Keeps the last nearby answer and opened places in the app's cache folder, for when the network
+ * fails.
+ */
 class PlacesCache {
 
     private final File folder;

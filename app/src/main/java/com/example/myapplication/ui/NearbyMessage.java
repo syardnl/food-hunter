@@ -43,7 +43,8 @@ public enum NearbyMessage {
                 return context.getString(R.string.nearby_empty);
             case ERROR:
                 return context.getString(result.placesProblem == null
-                        ? R.string.nearby_community_problem : ErrorText.ofPlaces(result.placesProblem));
+                        ? R.string.nearby_community_problem
+                        : ErrorText.ofPlaces(result.placesProblem));
             case OLD_PLACES:
                 return context.getString(R.string.nearby_old_places,
                         context.getString(ErrorText.ofPlaces(result.placesProblem)),
