@@ -266,6 +266,19 @@
     <string name="spot_duplicate_message">“%1$s” is already on the map within 50 m of here.</string>
     <string name="action_publish_anyway">Publish anyway</string>
 
+    <!-- Reviews -->
+    <string name="title_edit_review">Edit your review</string>
+    <string name="review_rating">Your rating</string>
+    <string name="review_rating_description">Your rating, 1 to 5 stars</string>
+    <string name="review_choose_rating">Choose 1 to 5 stars to submit</string>
+    <string name="review_comment">Comment (optional)</string>
+    <string name="action_submit">Submit</string>
+    <string name="action_delete_review">Delete review</string>
+    <string name="review_saved">Review saved</string>
+    <string name="review_deleted">Review deleted</string>
+    <string name="review_delete_title">Delete your review?</string>
+    <string name="review_delete_message">Your rating, comment and photo will be removed. You can write a new review later.</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>
