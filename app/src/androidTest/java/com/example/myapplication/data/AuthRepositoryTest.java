@@ -123,7 +123,7 @@ public class AuthRepositoryTest {
     }
 
     @Test
-    public void resetEmailSucceedsForAnExistingAccount() throws Exception {
+    public void resetEmailLooksTheSameForKnownAndUnknownAccounts() throws Exception {
         AwaitCallback<FirebaseUser> registered = new AwaitCallback<>();
         repository.register("Hunter A", email, PASSWORD, registered);
         registered.result();
@@ -131,5 +131,9 @@ public class AuthRepositoryTest {
         AwaitCallback<Void> reset = new AwaitCallback<>();
         repository.sendPasswordReset(email, reset);
         assertNull(reset.result());
+
+        AwaitCallback<Void> unknown = new AwaitCallback<>();
+        repository.sendPasswordReset("nobody-" + email, unknown);
+        assertNull(unknown.result());
     }
 }

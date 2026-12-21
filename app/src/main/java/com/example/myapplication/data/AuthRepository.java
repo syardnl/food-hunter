@@ -79,10 +79,19 @@ public class AuthRepository {
                 null, callback);
     }
 
+    /** Reports success for unknown accounts too, so the screen cannot reveal who is registered. */
     public void sendPasswordReset(@NonNull String email, @NonNull ResultCallback<Void> callback) {
         auth.sendPasswordResetEmail(email)
                 .addOnSuccessListener(callback::onSuccess)
-                .addOnFailureListener(e -> callback.onError(AuthError.from(e)));
+                .addOnFailureListener(e -> {
+                    AuthError error = AuthError.from(e);
+                    if (error == AuthError.WRONG_CREDENTIALS
+                            || error == AuthError.ACCOUNT_DISABLED) {
+                        callback.onSuccess(null);
+                    } else {
+                        callback.onError(error);
+                    }
+                });
     }
 
     public void signOut() {

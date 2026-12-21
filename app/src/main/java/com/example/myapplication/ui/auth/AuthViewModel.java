@@ -56,6 +56,12 @@ public class AuthViewModel extends AndroidViewModel {
         }
     }
 
+    public void sendPasswordReset(@NonNull String email) {
+        if (start()) {
+            repository.sendPasswordReset(email, finish());
+        }
+    }
+
     /** Stops an error from being shown again after rotation. */
     public void errorShown() {
         state.setValue(new State(Status.IDLE, null));
@@ -64,8 +70,7 @@ public class AuthViewModel extends AndroidViewModel {
     /** Returns false if a request is already running, so a double tap sends only one. */
     private boolean start() {
         State current = state.getValue();
-        if (current != null && (current.status == Status.LOADING
-                || current.status == Status.SUCCESS)) {
+        if (current != null && current.status == Status.LOADING) {
             return false;
         }
         state.setValue(new State(Status.LOADING, null));
