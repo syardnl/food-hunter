@@ -20,6 +20,7 @@ import com.example.myapplication.databinding.FragmentAddSpotBinding;
 import com.example.myapplication.model.HalalStatus;
 import com.example.myapplication.model.SearchCentre;
 import com.example.myapplication.model.SpotDraft;
+import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.PhotoField;
@@ -29,6 +30,7 @@ import com.example.myapplication.ui.details.SpotDetailFragment;
 import com.example.myapplication.util.AccountInput;
 import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.PermissionHelper.LocationAccess;
+import com.example.myapplication.util.SpotFormat;
 import com.example.myapplication.util.SpotInput;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.google.android.material.snackbar.Snackbar;
@@ -36,8 +38,10 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.Locale;
 
-/** The form for a new community spot. */
+/** The form for a new community spot, or for changing one if it gets a spot key. */
 public class AddSpotFragment extends Fragment {
+
+    private static final String ARG_SPOT_KEY = "spotKey";
 
     private final PhotoField photoField = new PhotoField(this, () -> viewModel().photo);
 
@@ -81,6 +85,7 @@ public class AddSpotFragment extends Fragment {
         });
         binding.pickLocationButton.setOnClickListener(v -> pickOnMap());
         viewModel().getLocation().observe(getViewLifecycleOwner(), this::showLocation);
+        setUpEditing();
         viewModel().getSubmission().observe(getViewLifecycleOwner(), this::render);
         binding.saveButton.setOnClickListener(v -> save());
         binding.priceUnknown.setOnCheckedChangeListener((box, unknown) -> showPriceFields());
@@ -105,6 +110,51 @@ public class AddSpotFragment extends Fragment {
             binding.priceMinLayout.setError(null);
             binding.priceMaxLayout.setError(null);
         }
+    }
+
+    // ---------- Editing ----------
+
+    @NonNull
+    public static Bundle editArguments(@NonNull String spotKey) {
+        Bundle arguments = new Bundle();
+        arguments.putString(ARG_SPOT_KEY, spotKey);
+        return arguments;
+    }
+
+    private void setUpEditing() {
+        String spotKey = getArguments() == null ? null : getArguments().getString(ARG_SPOT_KEY);
+        if (spotKey == null) {
+            return;
+        }
+        binding.title.setText(R.string.title_edit_spot);
+        binding.saveButton.setText(R.string.action_save);
+        binding.form.setVisibility(View.GONE);
+        binding.loadProgress.setVisibility(View.VISIBLE);
+        viewModel().edit(spotKey, new AuthRepository(requireContext()).getUid(),
+                getResources().getDisplayMetrics().widthPixels);
+        viewModel().getOriginal().observe(getViewLifecycleOwner(), spot -> {
+            binding.loadProgress.setVisibility(View.GONE);
+            binding.form.setVisibility(View.VISIBLE);
+            if (viewModel().mustFillForm()) {
+                fillForm(spot);
+            }
+        });
+        viewModel().getLoadFailed().observe(getViewLifecycleOwner(), problem -> {
+            showMessage(getString(ErrorText.of(problem)));
+            NavHostFragment.findNavController(this).popBackStack();
+        });
+    }
+
+    private void fillForm(SpotItem spot) {
+        binding.name.setText(spot.getName());
+        binding.description.setText(spot.getDescription());
+        binding.priceMin.setText(SpotFormat.input(spot.getPriceMinSen()));
+        binding.priceMax.setText(SpotFormat.input(spot.getPriceMaxSen()));
+        binding.priceUnknown.setChecked(
+                spot.getPriceMinSen() == null && spot.getPriceMaxSen() == null);
+        binding.halal.check(spot.getHalalStatus() == HalalStatus.HALAL ? R.id.halal_yes
+                : spot.getHalalStatus() == HalalStatus.NON_HALAL ? R.id.halal_no
+                : R.id.halal_dont_know);
     }
 
     // ---------- Location ----------
@@ -182,6 +232,11 @@ public class AddSpotFragment extends Fragment {
 
     private void onSaved(AddSpotViewModel.Submission submission) {
         new ViewModelProvider(requireActivity()).get(MapViewModel.class).reloadCommunity();
+        if (viewModel().isEditing()) {
+            showMessage(getString(R.string.spot_saved));
+            NavHostFragment.findNavController(this).popBackStack();
+            return;
+        }
         String done = getString(R.string.spot_published);
         showMessage(submission.pointsAwarded > 0
                 ? getString(R.string.points_awarded, done, submission.pointsAwarded) : done);

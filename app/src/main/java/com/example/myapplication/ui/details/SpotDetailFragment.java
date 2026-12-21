@@ -26,6 +26,7 @@ import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.PhotoViews;
 import com.example.myapplication.ui.SpotText;
+import com.example.myapplication.ui.add.AddSpotFragment;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.util.Directions;
@@ -69,6 +70,8 @@ public class SpotDetailFragment extends Fragment {
         onAccountClick(binding.favouriteButton, PendingAction.FAVOURITE);
         onAccountClick(binding.checkInButton, PendingAction.CHECK_IN);
         onAccountClick(binding.writeReviewButton, PendingAction.WRITE_REVIEW);
+        binding.editButton.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(R.id.editSpotFragment, AddSpotFragment.editArguments(spotKey())));
         AccountGate.onReturn(this, R.id.spotDetailFragment, this::run);
         viewModel = new ViewModelProvider(this).get(SpotDetailViewModel.class);
         binding.retryButton.setOnClickListener(v -> viewModel.load(spotKey()));

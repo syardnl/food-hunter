@@ -11,15 +11,20 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.SavedStateHandle;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.Photo;
+import com.example.myapplication.data.PhotoRepository;
 import com.example.myapplication.data.RewardRepository;
 import com.example.myapplication.data.SpotRepository;
+import com.example.myapplication.data.SpotUnavailableException;
 import com.example.myapplication.model.SpotDraft;
+import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.service.LocationFix;
 import com.example.myapplication.service.LocationProvider;
 import com.example.myapplication.util.SpotKeys;
 import com.example.myapplication.viewmodel.PhotoDraft;
 import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 
 /** What the spot form knows besides its text fields. */
 public class AddSpotViewModel extends AndroidViewModel {
@@ -67,6 +72,7 @@ public class AddSpotViewModel extends AndroidViewModel {
         }
     }
 
+    private static final String KEY_FILLED = "filled";
     private static final String KEY_SPOT_ID = "spotId";
     /** Survives Android closing the app while the camera is open. */
     private static final String KEY_POSITION = "position";
@@ -78,9 +84,12 @@ public class AddSpotViewModel extends AndroidViewModel {
     private final RewardRepository rewards = new RewardRepository();
     private final MutableLiveData<Submission> submission =
             new MutableLiveData<>(Submission.IDLE);
+    private final MutableLiveData<SpotItem> original = new MutableLiveData<>();
+    private final MutableLiveData<Exception> loadFailed = new MutableLiveData<>();
     private final SavedStateHandle saved;
     private final LocationProvider locationProvider;
     private final MutableLiveData<Location> location = new MutableLiveData<>();
+    private boolean editing;
 
     public AddSpotViewModel(@NonNull Application application, @NonNull SavedStateHandle saved) {
         super(application);
@@ -99,6 +108,53 @@ public class AddSpotViewModel extends AndroidViewModel {
         submission.setValue(Submission.IDLE);
     }
 
+    /** Null when adding a new spot. Otherwise null only until the spot has loaded. */
+    @NonNull
+    public LiveData<SpotItem> getOriginal() {
+        return original;
+    }
+
+    public boolean isEditing() {
+        return editing;
+    }
+
+    /** True once, so that later changes by the user are not overwritten. */
+    public boolean mustFillForm() {
+        boolean first = !Boolean.TRUE.equals(saved.get(KEY_FILLED));
+        saved.set(KEY_FILLED, true);
+        return first;
+    }
+
+    /** Loads the spot to edit. Problems are reported as a failed submission. */
+    public void edit(@NonNull String spotKey, @Nullable String uid, int photoPixels) {
+        if (editing) {
+            return;
+        }
+        editing = true;
+        spots.loadByKey(spotKey).addOnSuccessListener(spot -> {
+            if (!spot.isOwnedBy(uid)) {
+                loadFailed.setValue(new SpotUnavailableException());
+                return;
+            }
+            saved.set(KEY_SPOT_ID, SpotKeys.parse(spotKey).getId());
+            if (location.getValue().position == null) {
+                setLocation(spot.getLatitude(), spot.getLongitude(), null);
+            }
+            Photo savedPhoto = Photo.ofSpot(spot);
+            if (savedPhoto != null) {
+                new PhotoRepository().load(savedPhoto, photoPixels)
+                        .addOnSuccessListener(photo::showSaved);
+            }
+            original.setValue(spot);
+        }).addOnFailureListener(loadFailed::setValue);
+    }
+
+    /** Set if the spot to edit could not be loaded. */
+    @NonNull
+    public LiveData<Exception> getLoadFailed() {
+        return loadFailed;
+    }
+
     /** Does nothing while a submission is running, so quick taps save only once. */
     public void save(@NonNull SpotDraft draft, @NonNull String uid) {
         if (submission.getValue().working) {
@@ -107,7 +163,8 @@ public class AddSpotViewModel extends AndroidViewModel {
         submission.setValue(new Submission(true, null, 0, null));
         String id = spotId();
         spots.saveSpot(id, uid, draft, photo.getChange())
-                .onSuccessTask(ignored -> reward(id))
+                // Editing never awards points.
+                .onSuccessTask(ignored -> editing ? Tasks.forResult(0) : reward(id))
                 .addOnSuccessListener(points -> submission.setValue(new Submission(false,
                         SpotKeys.build(SpotSource.COMMUNITY, id), points, null)))
                 .addOnFailureListener(e ->

@@ -42,6 +42,14 @@
         android:indeterminate="true"
         android:visibility="gone" />
 
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/load_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/please_wait"
+        android:indeterminate="true"
+        android:visibility="gone" />
+
     <ScrollView
         android:id="@+id/form"
         android:layout_width="match_parent"
