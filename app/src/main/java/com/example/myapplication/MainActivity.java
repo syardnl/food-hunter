@@ -19,6 +19,8 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.databinding.ActivityMainBinding;
+import com.example.myapplication.ui.auth.AccountGate;
+import com.example.myapplication.ui.auth.PendingAction;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -69,6 +71,10 @@ public class MainActivity extends AppCompatActivity {
         NavDestination current = navController.getCurrentDestination();
         if (current != null && current.getId() == tabId) {
             return true;
+        }
+        PendingAction action = PendingAction.forDestination(tabId);
+        if (action != null && !AccountGate.check(this, action)) {
+            return false;
         }
         if (tabId == R.id.mapFragment) {
             return navController.popBackStack(R.id.mapFragment, false);

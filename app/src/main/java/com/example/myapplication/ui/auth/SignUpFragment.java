@@ -10,7 +10,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
@@ -77,7 +76,7 @@ public class SignUpFragment extends Fragment {
         binding.signUpButton.setEnabled(!busy);
         binding.backToLoginButton.setEnabled(!busy);
         if (state.status == AuthViewModel.Status.SUCCESS) {
-            openMap();
+            AccountGate.finishSignIn(NavHostFragment.findNavController(this));
         } else if (state.error != null) {
             showError(state.error);
             viewModel.errorShown();
@@ -92,11 +91,6 @@ public class SignUpFragment extends Fragment {
         } else {
             Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
         }
-    }
-
-    private void openMap() {
-        NavHostFragment.findNavController(this).navigate(R.id.mapFragment, null,
-                new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
     }
 
     @Override

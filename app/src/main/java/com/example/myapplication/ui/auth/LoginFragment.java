@@ -49,7 +49,7 @@ public class LoginFragment extends Fragment {
                 v -> navController.navigate(R.id.signUpFragment, null, once));
         binding.guestButton.setOnClickListener(v -> {
             new AuthRepository(requireContext()).setGuest(true);
-            openMap();
+            AccountGate.continueAsGuest(navController);
         });
 
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
@@ -111,7 +111,7 @@ public class LoginFragment extends Fragment {
             button.setEnabled(!busy);
         }
         if (state.status == AuthViewModel.Status.SUCCESS) {
-            openMap();
+            AccountGate.finishSignIn(NavHostFragment.findNavController(this));
         } else if (state.error != null) {
             showError(state.error);
             viewModel.errorShown();
@@ -126,12 +126,6 @@ public class LoginFragment extends Fragment {
         } else {
             Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
         }
-    }
-
-    /** Clears Login from the back stack, so Back from Map leaves the app. */
-    private void openMap() {
-        NavHostFragment.findNavController(this).navigate(R.id.mapFragment, null,
-                new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
     }
 
     @Override

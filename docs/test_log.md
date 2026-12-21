@@ -43,3 +43,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 4.5 real inbox, unregistered email | | Phone | Pending | |
 | 4.6 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 62 unit tests |
 | 4.6 Google sign-in | | Phone | Blocked | `google-services.json` has no OAuth client yet: turn on the Google provider, add SHA-1 and download the file again |
+| 4.7 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 63 unit tests |
+| 4.7 guest limits and return after sign-in (T01) | | Phone | Pending | Spot detail actions are debug buttons for now |
