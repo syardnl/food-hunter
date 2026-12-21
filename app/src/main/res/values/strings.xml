@@ -33,8 +33,18 @@
     <string name="tab_me">Me</string>
     <string name="tab_me_description">Your profile</string>
 
+    <!-- Login, sign up and reset password -->
+    <string name="login_heading">Welcome to Food Hunter</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_forgot_password">Forgot password?</string>
+    <string name="action_create_account">Create account</string>
+    <string name="action_continue_as_guest">Continue as Guest</string>
+    <string name="please_wait">Please wait</string>
+
     <!-- Temporary session buttons, debug builds only -->
-    <string name="debug_continue_as_guest">Debug: continue as guest</string>
     <string name="debug_clear_guest">Debug: clear guest flag and go to Login</string>
 
     <!-- Temporary theme preview screen (step 1.6) -->

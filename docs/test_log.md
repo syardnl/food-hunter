@@ -30,3 +30,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 3.2 rules tests | 2026-12-21 | Firestore emulator | Pass | `access.test.js`, 10 tests |
 | 3.3 rules tests | 2026-12-21 | Firestore emulator | Pass | `spots-reviews.test.js`, 10 tests; all 21 rules tests pass |
 | 3.4, 3.5 | 2026-12-21 | | Skipped | No billing, see `docs/decisions.md` |
+| 4.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | |
+| 4.1 largest font, TalkBack | | Phone | Pending | |

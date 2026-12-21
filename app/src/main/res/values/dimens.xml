@@ -10,6 +10,7 @@
     <dimen name="corner_radius_20">20dp</dimen>
 
     <dimen name="touch_target_min">48dp</dimen>
+    <dimen name="login_logo_size">96dp</dimen>
 
     <dimen name="text_heading_large">28sp</dimen>
     <dimen name="text_heading">24sp</dimen>
