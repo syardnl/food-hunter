@@ -67,7 +67,7 @@ final class GoogleSignIn {
                     @Override
                     public void onError(@NonNull GetCredentialException e) {
                         // A missing SHA-1 fingerprint can also arrive here as "cancelled".
-                        Log.w(TAG, "No credential: " + e.getType() + ", " + e.getMessage());
+                        Log.w(TAG, "No credential: " + e.getClass().getSimpleName() + ", " + e.getMessage());
                         if (e instanceof GetCredentialCancellationException) {
                             callback.onCancelled();
                         } else if (e instanceof NoCredentialException) {

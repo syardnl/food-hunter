@@ -122,7 +122,7 @@ public class AuthRepository {
                     @Override
                     public void onError(@NonNull ClearCredentialException e) {
                         // The user is signed out of the app either way.
-                        Log.w(TAG, "Google account state not cleared: " + e.getType());
+                        Log.w(TAG, "Google account state not cleared: " + e.getClass().getSimpleName());
                     }
                 });
     }
