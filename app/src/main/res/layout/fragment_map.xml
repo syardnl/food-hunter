@@ -127,6 +127,10 @@
         </com.google.android.material.chip.ChipGroup>
     </LinearLayout>
 
+    <include
+        android:id="@+id/nearby"
+        layout="@layout/view_nearby_message" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

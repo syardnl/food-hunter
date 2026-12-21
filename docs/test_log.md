@@ -75,3 +75,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 7.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 84 unit tests |
 | 7.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 85 unit tests |
 | 7.3 both marker types, legend, clusters, card opens the right spot, Directions | | Phone | Pending | |
+| 7.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 87 unit tests |
+| 7.4 airplane mode error and Retry, saved places message, empty state | | Phone | Pending | |

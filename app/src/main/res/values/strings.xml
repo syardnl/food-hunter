@@ -142,6 +142,18 @@
     <string name="no_maps_app">No maps app or browser was found on this phone.</string>
     <string name="spot_not_loaded">This spot is not loaded. Open the map first.</string>
 
+    <!-- Loading, empty and error states -->
+    <string name="nearby_empty">No food spots found within 3 km</string>
+    <string name="action_add_hidden_gem">Add a hidden gem</string>
+    <string name="action_retry">Retry</string>
+    <string name="nearby_old_places">%1$s Showing places saved on %2$s.</string>
+    <string name="nearby_places_missing">%1$s Showing only spots shared by users.</string>
+    <string name="nearby_community_problem">Spots and ratings shared by users may be missing or out of date.</string>
+    <string name="places_problem_network">Food places could not be updated. Check your internet.</string>
+    <string name="places_problem_limit">The daily limit for food place searches has been reached.</string>
+    <string name="places_problem_key">Food place search is not set up correctly in this build.</string>
+    <string name="places_problem_other">The food place service did not answer correctly.</string>
+
     <!-- Temporary buttons, debug builds only -->
     <string name="debug_action">Debug: %1$s</string>
     <string name="debug_action_done">Debug: %1$s continues here</string>

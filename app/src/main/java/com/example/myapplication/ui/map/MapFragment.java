@@ -28,6 +28,7 @@ import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.service.LocationFix;
 import com.example.myapplication.service.LocationProvider;
 import com.example.myapplication.ui.CreditsDialog;
+import com.example.myapplication.ui.NearbyMessageView;
 import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
@@ -121,7 +122,7 @@ public class MapFragment extends Fragment {
 
     private void setUpButtons() {
         binding.recenterButton.setOnClickListener(v -> recenter());
-        binding.refreshButton.setOnClickListener(v -> viewModel.refresh());
+        binding.refreshButton.setOnClickListener(v -> retry());
         binding.searchBar.setOnClickListener(v -> openTab(R.id.searchFragment));
         binding.qrButton.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.qrScannerFragment));
@@ -149,9 +150,21 @@ public class MapFragment extends Fragment {
 
     private void showNearby(@NonNull MapViewModel.Nearby nearby) {
         binding.refreshButton.setEnabled(!nearby.loading);
+        NearbyMessageView.render(binding.nearby, nearby, this::retry, () -> {
+            if (AccountGate.check(requireActivity(), PendingAction.OPEN_ADD)) {
+                openTab(R.id.addSpotFragment);
+            }
+        });
         if (map != null && nearby.result != null) {
             map.setSpots(nearby.result.items);
         }
+    }
+
+    private void retry() {
+        if (map != null && !map.isStyleLoaded()) {
+            map.loadStyle();
+        }
+        viewModel.refresh();
     }
 
     /** Works like a marker's info window, but TalkBack can read and open it. */
