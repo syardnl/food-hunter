@@ -16,6 +16,7 @@ public class SplashFragment extends Fragment {
     public void onStart() {
         super.onStart();
         AuthRepository auth = new AuthRepository(requireContext());
+        auth.repairProfile();
         @IdRes int next = auth.isSignedIn() || auth.isGuest()
                 ? R.id.mapFragment
                 : R.id.loginFragment;

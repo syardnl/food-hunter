@@ -20,6 +20,32 @@ public class AccountInputTest {
     }
 
     @Test
+    public void nameAndPasswordLimits() {
+        assertFalse(AccountInput.isValidName("a"));
+        assertTrue(AccountInput.isValidName("ab"));
+        assertTrue(AccountInput.isValidName(repeat("a", 40)));
+        assertFalse(AccountInput.isValidName(repeat("a", 41)));
+        assertFalse(AccountInput.isValidName("\uD83D\uDE00"));
+        assertFalse(AccountInput.isValidNewPassword("1234567"));
+        assertTrue(AccountInput.isValidNewPassword("12345678"));
+        assertEquals("Ali bin Abu", AccountInput.cleanName("  Ali  bin\nAbu "));
+    }
+
+    @Test
+    public void unusableAccountNamesAreReplacedOrShortened() {
+        assertEquals("Hunter", AccountInput.displayNameOrDefault(null));
+        assertEquals("Hunter", AccountInput.displayNameOrDefault(" x "));
+        assertEquals("Ali", AccountInput.displayNameOrDefault("Ali"));
+        assertEquals(repeat("a", 40), AccountInput.displayNameOrDefault(repeat("a", 60)));
+        assertEquals(repeat("a", 39),
+                AccountInput.displayNameOrDefault(repeat("a", 39) + "\uD83D\uDE00"));
+    }
+
+    private static String repeat(String text, int count) {
+        return new String(new char[count]).replace("\0", text);
+    }
+
+    @Test
     public void cleanTrimsAndHandlesNull() {
         assertEquals("a@b.co", AccountInput.clean("  a@b.co "));
         assertEquals("", AccountInput.clean(null));

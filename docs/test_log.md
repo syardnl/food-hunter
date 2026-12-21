@@ -36,3 +36,6 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 4.2 AuthRepositoryTest | | Android emulator + Auth emulator | Pending | Compiles; not run |
 | 4.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 59 unit tests |
 | 4.3 inline errors, Back from Map, double tap | | Phone | Pending | |
+| 4.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest` | Pass | 62 unit tests |
+| 4.4 rules tests | 2026-12-21 | Firestore emulator | Pass | `profile-create.test.js`, 6 tests; all 27 rules tests pass |
+| 4.4 new account, sign in again | | Phone | Pending | Publish `firestore.rules` first |

@@ -58,6 +58,17 @@
     <!-- Account form checks -->
     <string name="error_empty_password">Enter your password</string>
 
+    <!-- Sign up -->
+    <string name="sign_up_heading">Create your account</string>
+    <string name="hint_name">Name</string>
+    <string name="hint_confirm_password">Confirm password</string>
+    <string name="password_rule">At least 8 characters</string>
+    <string name="action_back_to_login">Back to Login</string>
+    <string name="error_name_length">Use 2 to 40 characters</string>
+    <string name="error_password_short">Use at least 8 characters</string>
+    <string name="error_password_mismatch">The passwords do not match</string>
+    <string name="error_profile_failed">Your account works, but your profile could not be set up. Sign in to try again.</string>
+
     <!-- Temporary session buttons, debug builds only -->
     <string name="debug_clear_guest">Debug: clear guest flag and go to Login</string>
 

@@ -40,8 +40,32 @@ service cloud.firestore {
           && other.avatarKey == request.resource.data.avatarKey;
     }
 
+    function startingUser(displayName) {
+      return {
+        'displayName': displayName, 'avatarKey': null,
+        'createdAt': request.time, 'updatedAt': request.time,
+        'totalPoints': 0, 'weekKey': null, 'weeklyPoints': 0, 'monthKey': null, 'monthlyPoints': 0,
+        'lastActiveLocalDate': null, 'currentStreak': 0,
+        'pet': {
+          'fullnessAtUpdate': 100, 'energyAtUpdate': 100, 'happinessAtUpdate': 100,
+          'statsUpdatedAt': request.time, 'lastFedAt': request.time,
+          'lastSnackDate': null, 'lastPetAt': null
+        },
+        'preferences': {
+          'petReminder': false, 'nearbyFavouriteAlert': false, 'reviewAlert': false
+        }
+      };
+    }
+
+    // Both profile documents must be created together, with exactly the starting values. There is
+    // no delete rule, so a user cannot delete a profile to start again.
     match /users/{uid} {
       allow get: if isOwner(uid);
+      allow create: if isOwner(uid)
+          && validDisplayName(request.resource.data.displayName)
+          && request.resource.data == startingUser(request.resource.data.displayName)
+          && !exists(/databases/$(database)/documents/publicProfiles/$(uid))
+          && sameNameAndAvatar(/databases/$(database)/documents/publicProfiles/$(uid));
       // Points, streak and pet fields are not in this list, so the app cannot change them.
       allow update: if isOwner(uid)
           && changedFields().hasOnly(['displayName', 'avatarKey', 'preferences', 'updatedAt'])
@@ -67,6 +91,13 @@ service cloud.firestore {
 
     match /publicProfiles/{uid} {
       allow read: if true;
+      allow create: if isOwner(uid)
+          && request.resource.data == {
+            'displayName': request.resource.data.displayName, 'avatarKey': null,
+            'totalPoints': 0, 'rankKey': 'HUNTER'
+          }
+          && !exists(/databases/$(database)/documents/users/$(uid))
+          && sameNameAndAvatar(/databases/$(database)/documents/users/$(uid));
       allow update: if isOwner(uid)
           && changedFields().hasOnly(['displayName', 'avatarKey'])
           && validDisplayName(request.resource.data.displayName)

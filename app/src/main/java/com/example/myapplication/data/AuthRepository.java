@@ -14,22 +14,28 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.UserProfileChangeRequest;
 
-/** Signs users in and out, and remembers whether somebody chose to browse as a guest. */
+/**
+ * Signs users in and out, and remembers whether somebody chose to browse as a guest. Every sign-in
+ * makes sure the user has a profile before it reports success.
+ */
 public class AuthRepository {
 
     private static final String PREFS_NAME = "session";
     private static final String KEY_GUEST = "guest";
 
     private final FirebaseAuth auth;
+    private final ProfileRepository profiles;
     private final SharedPreferences prefs;
 
     public AuthRepository(@NonNull Context context) {
-        this(context, FirebaseAuth.getInstance());
+        this(context, FirebaseAuth.getInstance(), new ProfileRepository());
     }
 
     @VisibleForTesting
-    AuthRepository(@NonNull Context context, @NonNull FirebaseAuth auth) {
+    AuthRepository(@NonNull Context context, @NonNull FirebaseAuth auth,
+            @NonNull ProfileRepository profiles) {
         this.auth = auth;
+        this.profiles = profiles;
         prefs = context.getApplicationContext()
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
@@ -53,7 +59,7 @@ public class AuthRepository {
 
     public void signInWithEmail(@NonNull String email, @NonNull String password,
             @NonNull ResultCallback<FirebaseUser> callback) {
-        finishSignIn(auth.signInWithEmailAndPassword(email, password), callback);
+        finishSignIn(auth.signInWithEmailAndPassword(email, password), null, callback);
     }
 
     public void register(@NonNull String name, @NonNull String email, @NonNull String password,
@@ -64,13 +70,13 @@ public class AuthRepository {
                                 .setDisplayName(name).build())
                         // The account exists by now, so a failed name update is not a failure.
                         .continueWith(ignored -> result));
-        finishSignIn(registration, callback);
+        finishSignIn(registration, name, callback);
     }
 
     public void signInWithGoogle(@NonNull String idToken,
             @NonNull ResultCallback<FirebaseUser> callback) {
         finishSignIn(auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)),
-                callback);
+                null, callback);
     }
 
     public void sendPasswordReset(@NonNull String email, @NonNull ResultCallback<Void> callback) {
@@ -84,11 +90,33 @@ public class AuthRepository {
         setGuest(false);
     }
 
-    private void finishSignIn(@NonNull Task<AuthResult> task,
+    /**
+     * Creates the profile in the background for somebody who is already signed in. This repairs an
+     * account whose first sign-up was interrupted. If it fails, the next app start tries again.
+     */
+    public void repairProfile() {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user != null) {
+            profiles.ensureProfile(user.getUid(), user.getDisplayName());
+        }
+    }
+
+    /** @param newName the name typed at sign-up, or null to use the one stored in the account */
+    private void finishSignIn(@NonNull Task<AuthResult> task, @Nullable String newName,
             @NonNull ResultCallback<FirebaseUser> callback) {
+        task.addOnFailureListener(e -> callback.onError(AuthError.from(e)));
         task.addOnSuccessListener(result -> {
-            setGuest(false);
-            callback.onSuccess(result.getUser());
-        }).addOnFailureListener(e -> callback.onError(AuthError.from(e)));
+            FirebaseUser user = result.getUser();
+            profiles.ensureProfile(user.getUid(), newName != null ? newName : user.getDisplayName())
+                    .addOnSuccessListener(ignored -> {
+                        setGuest(false);
+                        callback.onSuccess(user);
+                    })
+                    .addOnFailureListener(e -> {
+                        // Nothing works without a profile, so do not stay half signed in.
+                        auth.signOut();
+                        callback.onError(AuthError.PROFILE_FAILED);
+                    });
+        });
     }
 }

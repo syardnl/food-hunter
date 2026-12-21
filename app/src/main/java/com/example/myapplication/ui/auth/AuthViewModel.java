@@ -50,6 +50,12 @@ public class AuthViewModel extends AndroidViewModel {
         }
     }
 
+    public void register(@NonNull String name, @NonNull String email, @NonNull String password) {
+        if (start()) {
+            repository.register(name, email, password, finish());
+        }
+    }
+
     /** Stops an error from being shown again after rotation. */
     public void errorShown() {
         state.setValue(new State(Status.IDLE, null));
