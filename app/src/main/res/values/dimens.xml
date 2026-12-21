@@ -14,6 +14,9 @@
     <dimen name="map_card_end_margin">72dp</dimen>
     <dimen name="spot_thumbnail_size">56dp</dimen>
     <dimen name="spot_photo_height">200dp</dimen>
+    <dimen name="location_preview_height">160dp</dimen>
+    <!-- Lifts a centred pin so that its tip marks the exact centre. -->
+    <dimen name="pin_height">33dp</dimen>
     <dimen name="login_logo_size">96dp</dimen>
 
     <dimen name="text_heading_large">28sp</dimen>
