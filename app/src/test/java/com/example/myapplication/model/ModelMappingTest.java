@@ -20,6 +20,9 @@ import java.util.Set;
  */
 public class ModelMappingTest {
 
+    private static final Place PLACE =
+            new Place("b", "Kedai", 3.07, 101.5, null, null, HalalStatus.UNKNOWN);
+
     @Test
     public void spotUsesSchemaFields() {
         assertMapping(ModelSamples.spot(), "ownerId", "name", "description", "location", "geohash",
@@ -71,7 +74,7 @@ public class ModelMappingTest {
         spot.setLocation(new GeoPoint(3.07, 101.5));
 
         SpotItem community = SpotItem.fromCommunity("community_a", spot, null, 10);
-        SpotItem geoapify = SpotItem.fromGeoapify("geoapify_b", "b", "Kedai", 3.07, 101.5, null, 10);
+        SpotItem geoapify = SpotItem.fromGeoapify("geoapify_b", PLACE, null, 10);
 
         for (SpotItem item : Arrays.asList(community, geoapify)) {
             assertNull(item.getPriceMinSen());
@@ -82,8 +85,7 @@ public class ModelMappingTest {
 
     @Test
     public void metadataFillsUnknownsButNeverReplacesOwnerValues() {
-        SpotItem geoapify = SpotItem.fromGeoapify("geoapify_b", "b", "Kedai", 3.07, 101.5,
-                ModelSamples.spotMeta(), 10);
+        SpotItem geoapify = SpotItem.fromGeoapify("geoapify_b", PLACE, ModelSamples.spotMeta(), 10);
         assertEquals(Integer.valueOf(400), geoapify.getPriceMinSen());
         assertEquals(HalalStatus.NON_HALAL, geoapify.getHalalStatus());
         assertEquals(9, geoapify.getRatingSum());

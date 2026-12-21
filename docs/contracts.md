@@ -102,7 +102,7 @@ Model classes live in `model/` and use these field names exactly.
 - Display names are 2–40 characters and must be the same in both profile documents.
 - `preferences` is the nested class `HunterProfile.Preferences`; `pet` is `PetState`.
 - `CheckIn` models `users/{uid}/checkinHistory/{eventId}`. The two-field cooldown document in `checkins` has no class.
-- `halalSource` is a string: `USER_REPORTED` *(proposed)*.
+- `halalSource` is a string: `USER_REPORTED` *(proposed)*. On screen only, never in Firestore, it can also be `OPENSTREETMAP` when Geoapify passes on a Halal tag.
 - Review `status` is a string: `PUBLISHED` *(proposed)*.
 - `PointEvent.action` is a string: `CHECK_IN`, `REVIEW` or `NEW_SPOT` *(proposed)*.
 - Clients must not write `checkinBadge`. Save reviews field by field instead of passing a whole `Review` object, because the object always contains that field.

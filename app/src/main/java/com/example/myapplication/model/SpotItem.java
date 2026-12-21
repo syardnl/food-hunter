@@ -11,6 +11,9 @@ import com.google.firebase.firestore.GeoPoint;
  */
 public class SpotItem {
 
+    /** Stated by OpenStreetMap contributors. Every other source is a report by an app user. */
+    public static final String HALAL_SOURCE_OPENSTREETMAP = "OPENSTREETMAP";
+
     private String spotKey;
     private SpotSource source;
     private String name;
@@ -29,6 +32,10 @@ public class SpotItem {
     private HalalStatus halalStatus = HalalStatus.UNKNOWN;
     @Nullable
     private String halalSource;
+    @Nullable
+    private String address;
+    @Nullable
+    private String openingHours;
     private boolean hasPhoto;
     private int ratingSum;
     private int ratingCount;
@@ -65,14 +72,22 @@ public class SpotItem {
         return item;
     }
 
-    /** Geoapify supplies no price or Halal data, so both stay unknown unless metadata has them. */
+    /**
+     * Geoapify has no prices and rarely knows the Halal status. What it does not state stays
+     * unknown unless the app's own metadata has it.
+     */
     @NonNull
-    public static SpotItem fromGeoapify(@NonNull String spotKey, @NonNull String geoapifyPlaceId,
-            @NonNull String name, double latitude, double longitude, @Nullable SpotMeta meta,
-            double distanceMetres) {
-        SpotItem item = new SpotItem(spotKey, SpotSource.GEOAPIFY, name, latitude, longitude,
-                distanceMetres);
-        item.geoapifyPlaceId = geoapifyPlaceId;
+    public static SpotItem fromGeoapify(@NonNull String spotKey, @NonNull Place place,
+            @Nullable SpotMeta meta, double distanceMetres) {
+        SpotItem item = new SpotItem(spotKey, SpotSource.GEOAPIFY, place.name, place.latitude,
+                place.longitude, distanceMetres);
+        item.geoapifyPlaceId = place.id;
+        item.address = place.address;
+        item.openingHours = place.openingHours;
+        if (place.halalStatus != HalalStatus.UNKNOWN) {
+            item.halalStatus = place.halalStatus;
+            item.halalSource = HALAL_SOURCE_OPENSTREETMAP;
+        }
         item.applyMeta(meta);
         return item;
     }
@@ -126,6 +141,16 @@ public class SpotItem {
     @Nullable
     public String getGeoapifyPlaceId() {
         return geoapifyPlaceId;
+    }
+
+    @Nullable
+    public String getAddress() {
+        return address;
+    }
+
+    @Nullable
+    public String getOpeningHours() {
+        return openingHours;
     }
 
     @Nullable
