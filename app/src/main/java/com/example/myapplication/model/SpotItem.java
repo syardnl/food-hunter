@@ -184,6 +184,11 @@ public class SpotItem implements Cloneable {
         return ownerId;
     }
 
+    /** Only for showing buttons. The security rules decide who may really change a spot. */
+    public boolean isOwnedBy(@Nullable String uid) {
+        return source == SpotSource.COMMUNITY && uid != null && uid.equals(ownerId);
+    }
+
     @Nullable
     public String getGeoapifyPlaceId() {
         return geoapifyPlaceId;

@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.databinding.FragmentSpotDetailBinding;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
@@ -123,6 +124,8 @@ public class SpotDetailFragment extends Fragment {
         binding.source.setText(SpotText.source(context, spot));
         binding.credits.setVisibility(
                 spot.getSource() == SpotSource.GEOAPIFY ? View.VISIBLE : View.GONE);
+        binding.ownerActions.setVisibility(
+                spot.isOwnedBy(new AuthRepository(context).getUid()) ? View.VISIBLE : View.GONE);
         binding.photo.setContentDescription(getString(R.string.spot_no_photo));
         binding.directionsButton.setOnClickListener(v -> {
             if (!Directions.open(context, spot.getLatitude(), spot.getLongitude(),
