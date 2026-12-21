@@ -88,15 +88,19 @@ public class LeaderboardFragment extends Fragment {
         }
         binding.retryButton.setVisibility(failed ? View.VISIBLE : View.GONE);
 
-        binding.podium.setVisibility(top.isEmpty() ? View.GONE : View.VISIBLE);
-        showPodium(binding.first, top, 1, R.dimen.podium_first);
-        showPodium(binding.second, top, 2, R.dimen.podium_second);
-        showPodium(binding.third, top, 3, R.dimen.podium_third);
+        // A podium with empty places looks broken, so one or two people are normal rows.
+        boolean podium = top.size() >= PODIUM;
+        binding.podium.setVisibility(podium ? View.VISIBLE : View.GONE);
+        if (podium) {
+            showPodium(binding.first, top.get(0), 1, R.dimen.podium_first);
+            showPodium(binding.second, top.get(1), 2, R.dimen.podium_second);
+            showPodium(binding.third, top.get(2), 3, R.dimen.podium_third);
+        }
         binding.rows.removeAllViews();
         boolean ownShown = false;
         for (int i = 0; i < top.size(); i++) {
             ownShown |= top.get(i).uid.equals(uid);
-            if (i >= PODIUM) {
+            if (!podium || i >= PODIUM) {
                 addRow(top.get(i), i + 1);
             }
         }
@@ -111,14 +115,8 @@ public class LeaderboardFragment extends Fragment {
         NavHostFragment.findNavController(this).popBackStack(R.id.mapFragment, false);
     }
 
-    private void showPodium(ItemPodiumBinding place, List<LeaderboardEntry> top, int rank,
+    private void showPodium(ItemPodiumBinding place, LeaderboardEntry entry, int rank,
             @DimenRes int height) {
-        boolean taken = top.size() >= rank;
-        place.getRoot().setVisibility(taken ? View.VISIBLE : View.INVISIBLE);
-        if (!taken) {
-            return;
-        }
-        LeaderboardEntry entry = top.get(rank - 1);
         place.name.setText(name(entry));
         place.points.setText(getString(R.string.leaderboard_points, entry.points));
         place.rank.setText(getString(R.string.leaderboard_rank, rank));
