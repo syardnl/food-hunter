@@ -119,6 +119,29 @@
     <string name="map_credits_links"><![CDATA[Map data: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><br><br>Map tiles: <a href="https://openfreemap.org">OpenFreeMap</a>, <a href="https://openmaptiles.org">© OpenMapTiles</a><br><br>Food places: Powered by <a href="https://www.geoapify.com">Geoapify</a>]]></string>
     <string name="action_close">Close</string>
 
+    <!-- Food spots -->
+    <string name="map_refresh">Refresh food spots</string>
+    <string name="source_community">Shared by a user</string>
+    <string name="source_geoapify">From Geoapify</string>
+    <string name="legend_community">Shared by users</string>
+    <string name="legend_geoapify">From Geoapify</string>
+    <string name="price_unknown">Price unknown</string>
+    <string name="price_range">RM%1$s–RM%2$s</string>
+    <string name="price_exact">RM%1$s</string>
+    <string name="price_from">From RM%1$s</string>
+    <string name="price_up_to">Up to RM%1$s</string>
+    <string name="halal_unknown">Halal status unknown</string>
+    <string name="halal_yes">Halal</string>
+    <string name="halal_no">Non-Halal</string>
+    <string name="halal_reported">%1$s (user-reported)</string>
+    <string name="halal_openstreetmap">%1$s (from OpenStreetMap)</string>
+    <string name="distance_metres">%1$d m</string>
+    <string name="distance_kilometres">%1$s km</string>
+    <string name="action_view_spot">View spot</string>
+    <string name="action_directions">Directions</string>
+    <string name="no_maps_app">No maps app or browser was found on this phone.</string>
+    <string name="spot_not_loaded">This spot is not loaded. Open the map first.</string>
+
     <!-- Temporary buttons, debug builds only -->
     <string name="debug_action">Debug: %1$s</string>
     <string name="debug_action_done">Debug: %1$s continues here</string>

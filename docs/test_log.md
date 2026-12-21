@@ -73,3 +73,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 7.1 SpotRepositoryTest | | Android emulator + Firestore emulator | Pending | Compiles; not run |
 | 7.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 79 unit tests |
 | 7.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 84 unit tests |
+| 7.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 85 unit tests |
+| 7.3 both marker types, legend, clusters, card opens the right spot, Directions | | Phone | Pending | |

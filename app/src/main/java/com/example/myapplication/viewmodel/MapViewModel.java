@@ -3,14 +3,23 @@ package com.example.myapplication.viewmodel;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.myapplication.data.NearbyResult;
+import com.example.myapplication.data.SearchThrottle;
+import com.example.myapplication.data.SpotRepository;
 import com.example.myapplication.model.SearchCentre;
+import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.service.LocationFix;
+import com.example.myapplication.util.DistanceUtils;
 
 import org.maplibre.android.camera.CameraPosition;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Shared by Map and Search. Belongs to the activity, so it survives switching tabs. */
 public class MapViewModel extends AndroidViewModel {
@@ -18,6 +27,26 @@ public class MapViewModel extends AndroidViewModel {
     public enum LocationStatus {
         LOCATING, PRECISE, APPROXIMATE, DENIED, DENIED_PERMANENTLY, OFF, NO_FIX
     }
+
+    /** What is known about nearby food right now. */
+    public static final class Nearby {
+
+        public final boolean loading;
+        /** Null until the first search has finished. Kept while a newer search runs. */
+        @Nullable
+        public final NearbyResult result;
+
+        private Nearby(boolean loading, @Nullable NearbyResult result) {
+            this.loading = loading;
+            this.result = result;
+        }
+    }
+
+    private final SpotRepository repository;
+    private final SearchThrottle throttle = new SearchThrottle();
+    private final MutableLiveData<Nearby> nearby = new MutableLiveData<>(new Nearby(false, null));
+    /** Counts searches, so that a slow old search cannot replace a newer one. */
+    private int searchNumber;
 
     private final MutableLiveData<LocationStatus> locationStatus = new MutableLiveData<>();
     private final MutableLiveData<SearchCentre> centre = new MutableLiveData<>();
@@ -29,11 +58,31 @@ public class MapViewModel extends AndroidViewModel {
 
     public MapViewModel(@NonNull Application application) {
         super(application);
+        repository = new SpotRepository(application);
     }
 
     @NonNull
     public LiveData<LocationStatus> getLocationStatus() {
         return locationStatus;
+    }
+
+    @NonNull
+    public LiveData<Nearby> getNearby() {
+        return nearby;
+    }
+
+    /** Returns null if the spot is not among the nearby results. */
+    @Nullable
+    public SpotItem findSpot(@Nullable String spotKey) {
+        NearbyResult result = nearby.getValue().result;
+        if (result != null) {
+            for (SpotItem item : result.items) {
+                if (item.getSpotKey().equals(spotKey)) {
+                    return item;
+                }
+            }
+        }
+        return null;
     }
 
     @NonNull
@@ -67,5 +116,44 @@ public class MapViewModel extends AndroidViewModel {
 
     private void setCentre(@NonNull SearchCentre newCentre) {
         centre.setValue(newCentre);
+        if (throttle.maySearch(newCentre.latitude, newCentre.longitude, false)) {
+            search(newCentre, false);
+        } else {
+            NearbyResult result = nearby.getValue().result;
+            if (result != null) {
+                nearby.setValue(new Nearby(nearby.getValue().loading, measuredFrom(result)));
+            }
+        }
+    }
+
+    /** Searches again because the user asked for it. */
+    public void refresh() {
+        if (centre.getValue() != null && !nearby.getValue().loading) {
+            search(centre.getValue(), true);
+        }
+    }
+
+    private void search(SearchCentre around, boolean refresh) {
+        throttle.onSearch(around.latitude, around.longitude);
+        int number = ++searchNumber;
+        nearby.setValue(new Nearby(true, nearby.getValue().result));
+        repository.loadNearby(around.latitude, around.longitude, refresh)
+                .addOnSuccessListener(result -> {
+                    if (number == searchNumber) {
+                        nearby.setValue(new Nearby(false, measuredFrom(result)));
+                    }
+                });
+    }
+
+    /** The user can walk up to 500 m before a new search, so distances are updated in between. */
+    private NearbyResult measuredFrom(NearbyResult result) {
+        SearchCentre from = centre.getValue();
+        List<SpotItem> items = new ArrayList<>();
+        for (SpotItem item : result.items) {
+            items.add(item.withDistance(DistanceUtils.distanceMetres(from.latitude,
+                    from.longitude, item.getLatitude(), item.getLongitude())));
+        }
+        return new NearbyResult(items, result.placesProblem, result.placesFetchedAt,
+                result.communityProblem);
     }
 }

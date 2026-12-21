@@ -156,6 +156,15 @@
             android:orientation="vertical">
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/refresh_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_8"
+                android:contentDescription="@string/map_refresh"
+                android:src="@drawable/ic_refresh"
+                app:fabSize="mini" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/recenter_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -172,6 +181,82 @@
                 android:src="@drawable/ic_qr_scan"
                 app:fabSize="mini" />
         </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/spacing_8"
+            android:background="@color/map_credits_background"
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_4">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="@dimen/spacing_4"
+                android:gravity="center_vertical"
+                android:text="@string/legend_community"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="@color/cocoa"
+                app:drawableStartCompat="@drawable/ic_marker_community" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="@dimen/spacing_4"
+                android:gravity="center_vertical"
+                android:text="@string/legend_geoapify"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="@color/cocoa"
+                app:drawableStartCompat="@drawable/ic_marker_place" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/spot_card"
+            style="?attr/materialCardViewElevatedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="@dimen/spacing_12"
+            android:layout_marginEnd="@dimen/map_card_end_margin"
+            android:layout_marginBottom="@dimen/touch_target_min"
+            android:visibility="gone"
+            app:cardCornerRadius="@dimen/corner_radius_12"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_12">
+
+                <TextView
+                    android:id="@+id/spot_card_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Warung Mak Teh" />
+
+                <TextView
+                    android:id="@+id/spot_card_details"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="450 m · RM3–RM7" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:text="@string/action_view_spot"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorPrimary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:id="@+id/credits"

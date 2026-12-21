@@ -7,7 +7,7 @@ import com.example.myapplication.util.DistanceUtils;
  * or after moving more than 500 m. A failed search counts too, so a bad connection cannot cause a
  * request for every GPS update.
  */
-final class SearchThrottle {
+public final class SearchThrottle {
 
     static final double MIN_MOVE_METRES = 500;
 
@@ -15,7 +15,7 @@ final class SearchThrottle {
     private double latitude;
     private double longitude;
 
-    boolean maySearch(double newLatitude, double newLongitude, boolean refresh) {
+    public boolean maySearch(double newLatitude, double newLongitude, boolean refresh) {
         return !searched || refresh || hasMoved(newLatitude, newLongitude);
     }
 
@@ -25,7 +25,7 @@ final class SearchThrottle {
                 newLongitude, MIN_MOVE_METRES);
     }
 
-    void onSearch(double newLatitude, double newLongitude) {
+    public void onSearch(double newLatitude, double newLongitude) {
         searched = true;
         latitude = newLatitude;
         longitude = newLongitude;

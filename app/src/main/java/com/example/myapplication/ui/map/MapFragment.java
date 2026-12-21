@@ -1,9 +1,11 @@
 package com.example.myapplication.ui.map;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,11 +24,14 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.FragmentMapBinding;
 import com.example.myapplication.model.SearchCentre;
+import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.service.LocationFix;
 import com.example.myapplication.service.LocationProvider;
 import com.example.myapplication.ui.CreditsDialog;
+import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
+import com.example.myapplication.ui.details.SpotDetailFragment;
 import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.PermissionHelper.LocationAccess;
 import com.example.myapplication.viewmodel.MapViewModel;
@@ -80,6 +85,7 @@ public class MapFragment extends Fragment {
         setUpButtons();
         viewModel.getLocationStatus().observe(getViewLifecycleOwner(), status -> renderBanner());
         viewModel.getCentre().observe(getViewLifecycleOwner(), this::showCentre);
+        viewModel.getNearby().observe(getViewLifecycleOwner(), this::showNearby);
     }
 
     private void setUpMap(@Nullable Bundle savedInstanceState) {
@@ -99,7 +105,9 @@ public class MapFragment extends Fragment {
             if (binding == null) {
                 return;
             }
-            map = new SpotMapController(requireContext(), mapLibreMap, viewModel.camera);
+            map = new SpotMapController(requireContext(), mapLibreMap, viewModel.camera,
+                    this::showSpotCard);
+            showNearby(viewModel.getNearby().getValue());
             SearchCentre centre = viewModel.getCentre().getValue();
             if (centre != null) {
                 map.setCentre(centre);
@@ -113,6 +121,7 @@ public class MapFragment extends Fragment {
 
     private void setUpButtons() {
         binding.recenterButton.setOnClickListener(v -> recenter());
+        binding.refreshButton.setOnClickListener(v -> viewModel.refresh());
         binding.searchBar.setOnClickListener(v -> openTab(R.id.searchFragment));
         binding.qrButton.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.qrScannerFragment));
@@ -134,6 +143,34 @@ public class MapFragment extends Fragment {
     private void openTab(@IdRes int destination) {
         NavHostFragment.findNavController(this).navigate(destination, null,
                 new NavOptions.Builder().setPopUpTo(R.id.mapFragment, false).build());
+    }
+
+    // ---------- Food spots ----------
+
+    private void showNearby(@NonNull MapViewModel.Nearby nearby) {
+        binding.refreshButton.setEnabled(!nearby.loading);
+        if (map != null && nearby.result != null) {
+            map.setSpots(nearby.result.items);
+        }
+    }
+
+    /** Works like a marker's info window, but TalkBack can read and open it. */
+    private void showSpotCard(@Nullable String spotKey) {
+        SpotItem spot = viewModel.findSpot(spotKey);
+        if (binding == null) {
+            return;
+        }
+        binding.spotCard.setVisibility(spot == null ? View.GONE : View.VISIBLE);
+        if (spot == null) {
+            return;
+        }
+        Context context = requireContext();
+        binding.spotCardName.setText(spot.getName());
+        binding.spotCardDetails.setText(TextUtils.join(" · ", new String[]{
+                SpotText.distance(context, spot), SpotText.price(context, spot),
+                SpotText.halal(context, spot), SpotText.source(context, spot)}));
+        binding.spotCard.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(R.id.spotDetailFragment, SpotDetailFragment.arguments(spotKey)));
     }
 
     // ---------- Location ----------

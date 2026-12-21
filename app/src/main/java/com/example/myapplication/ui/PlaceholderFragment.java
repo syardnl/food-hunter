@@ -34,6 +34,10 @@ public abstract class PlaceholderFragment extends Fragment {
         return binding.getRoot();
     }
 
+    protected void setTitle(@NonNull CharSequence title) {
+        binding.placeholderTitle.setText(title);
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
