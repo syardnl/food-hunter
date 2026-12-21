@@ -53,7 +53,7 @@ public class AddSpotViewModel extends AndroidViewModel {
 
     public static final class Submission {
 
-        static final Submission IDLE = new Submission(false, null, 0, null);
+        static final Submission IDLE = new Submission(false, null, 0, null, null);
 
         public final boolean working;
         /** Set once the spot is saved. */
@@ -62,9 +62,13 @@ public class AddSpotViewModel extends AndroidViewModel {
         public final int pointsAwarded;
         @Nullable
         public final Exception problem;
+        /** Nothing was saved, because this similar spot exists nearby. */
+        @Nullable
+        public final String duplicateName;
 
         private Submission(boolean working, @Nullable String savedKey, int pointsAwarded,
-                @Nullable Exception problem) {
+                @Nullable Exception problem, @Nullable String duplicateName) {
+            this.duplicateName = duplicateName;
             this.working = working;
             this.savedKey = savedKey;
             this.pointsAwarded = pointsAwarded;
@@ -104,7 +108,7 @@ public class AddSpotViewModel extends AndroidViewModel {
         return submission;
     }
 
-    public void problemShown() {
+    public void messageShown() {
         submission.setValue(Submission.IDLE);
     }
 
@@ -155,20 +159,38 @@ public class AddSpotViewModel extends AndroidViewModel {
         return loadFailed;
     }
 
-    /** Does nothing while a submission is running, so quick taps save only once. */
-    public void save(@NonNull SpotDraft draft, @NonNull String uid) {
+    /**
+     * Does nothing while a submission is running, so quick taps save only once.
+     *
+     * @param allowDuplicate true if the user has already seen the warning
+     */
+    public void save(@NonNull SpotDraft draft, @NonNull String uid, boolean allowDuplicate) {
         if (submission.getValue().working) {
             return;
         }
-        submission.setValue(new Submission(true, null, 0, null));
+        submission.setValue(new Submission(true, null, 0, null, null));
         String id = spotId();
+        if (editing || allowDuplicate) {
+            write(id, draft, uid);
+            return;
+        }
+        spots.findSimilarSpot(id, draft).addOnSuccessListener(similar -> {
+            if (similar == null) {
+                write(id, draft, uid);
+            } else {
+                submission.setValue(new Submission(false, null, 0, null, similar));
+            }
+        });
+    }
+
+    private void write(String id, SpotDraft draft, String uid) {
         spots.saveSpot(id, uid, draft, photo.getChange())
                 // Editing never awards points.
                 .onSuccessTask(ignored -> editing ? Tasks.forResult(0) : reward(id))
                 .addOnSuccessListener(points -> submission.setValue(new Submission(false,
-                        SpotKeys.build(SpotSource.COMMUNITY, id), points, null)))
+                        SpotKeys.build(SpotSource.COMMUNITY, id), points, null, null)))
                 .addOnFailureListener(e ->
-                        submission.setValue(new Submission(false, null, 0, e)));
+                        submission.setValue(new Submission(false, null, 0, e, null)));
     }
 
     /** The spot is saved by now, so a failed reward is not a failed submission. */

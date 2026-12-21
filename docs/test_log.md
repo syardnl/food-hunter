@@ -123,3 +123,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 10.6 edit name, price and photo; points unchanged (T04) | | Phone | Pending | |
 | 10.7 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 104 unit tests |
 | 10.7 gone from map and Search on both phones, photo document gone, points unchanged | | Phone | Pending | |
+| 10.8 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 107 unit tests |
+| 10.8 same name 20 m away shows the warning; cancel and publish anyway | | Phone | Pending | |

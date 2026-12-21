@@ -17,6 +17,7 @@ import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.model.SpotStatus;
 import com.example.myapplication.util.DistanceUtils;
 import com.example.myapplication.util.SpotKeys;
+import com.example.myapplication.util.SpotNames;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentReference;
@@ -39,6 +40,8 @@ public class SpotRepository {
 
     private static final String TAG = "SpotRepository";
     private static final String HALAL_SOURCE_USER_REPORTED = "USER_REPORTED";
+    /** docs/contracts.md section 1. */
+    private static final double DUPLICATE_RADIUS_METRES = 50;
     /** Firestore accepts at most 30 values in one "in" query. */
     private static final int META_BATCH = 30;
 
@@ -64,7 +67,8 @@ public class SpotRepository {
     @NonNull
     public Task<NearbyResult> loadNearby(double latitude, double longitude, boolean refresh) {
         Task<PlacesResult> placesTask = places.searchNearby(latitude, longitude, refresh);
-        Task<QuerySnapshot> communityTask = queryCommunity(latitude);
+        Task<QuerySnapshot> communityTask = queryCommunity(latitude,
+                DistanceUtils.NEARBY_RADIUS_METRES);
         return Tasks.whenAllComplete(placesTask, communityTask).continueWithTask(ignored -> {
             List<Place> foundPlaces = Collections.emptyList();
             PlacesException.Reason placesProblem = PlacesException.Reason.BAD_ANSWER;
@@ -123,6 +127,35 @@ public class SpotRepository {
     @NonNull
     public String newSpotId() {
         return firestore.collection("spots").document().getId();
+    }
+
+    /**
+     * The name of an active community spot within 50 m with a similar name, or null. Also null if
+     * this cannot be checked: the warning is a help, not a barrier.
+     */
+    @NonNull
+    public Task<String> findSimilarSpot(@NonNull String ownSpotId, @NonNull SpotDraft draft) {
+        return queryCommunity(draft.latitude, DUPLICATE_RADIUS_METRES).continueWith(task -> {
+            if (!task.isSuccessful()) {
+                Log.w(TAG, "Duplicates not checked", task.getException());
+                return null;
+            }
+            return similarName(nearby(task.getResult(), draft.latitude, draft.longitude),
+                    ownSpotId, draft.name);
+        });
+    }
+
+    @VisibleForTesting
+    @Nullable
+    static String similarName(@NonNull List<CommunitySpot> closestFirst, @NonNull String ownSpotId,
+            @NonNull String name) {
+        for (CommunitySpot found : closestFirst) {
+            if (found.distanceMetres <= DUPLICATE_RADIUS_METRES && !found.id.equals(ownSpotId)
+                    && SpotNames.areSimilar(found.spot.getName(), name)) {
+                return found.spot.getName();
+            }
+        }
+        return null;
     }
 
     /**
@@ -240,13 +273,13 @@ public class SpotRepository {
     }
 
     /**
-     * Active community spots in a 6 km high band around the position. Firestore compares latitude
+     * Active community spots in a horizontal band around the position. Firestore compares latitude
      * before longitude, so it can only limit the latitude; nearby() does the rest. Needs the index
      * in firestore.indexes.json.
      */
     @NonNull
-    Task<QuerySnapshot> queryCommunity(double latitude) {
-        double margin = DistanceUtils.metresToLatitudeDegrees(DistanceUtils.NEARBY_RADIUS_METRES);
+    Task<QuerySnapshot> queryCommunity(double latitude, double radiusMetres) {
+        double margin = DistanceUtils.metresToLatitudeDegrees(radiusMetres);
         return firestore.collection("spots")
                 .whereEqualTo("status", SpotStatus.ACTIVE.name())
                 .whereGreaterThanOrEqualTo("location",

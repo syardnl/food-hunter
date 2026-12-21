@@ -33,6 +33,7 @@ import com.example.myapplication.util.PermissionHelper.LocationAccess;
 import com.example.myapplication.util.SpotFormat;
 import com.example.myapplication.util.SpotInput;
 import com.example.myapplication.viewmodel.MapViewModel;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -87,7 +88,7 @@ public class AddSpotFragment extends Fragment {
         viewModel().getLocation().observe(getViewLifecycleOwner(), this::showLocation);
         setUpEditing();
         viewModel().getSubmission().observe(getViewLifecycleOwner(), this::render);
-        binding.saveButton.setOnClickListener(v -> save());
+        binding.saveButton.setOnClickListener(v -> save(false));
         binding.priceUnknown.setOnCheckedChangeListener((box, unknown) -> showPriceFields());
     }
 
@@ -207,7 +208,7 @@ public class AddSpotFragment extends Fragment {
 
     // ---------- Saving ----------
 
-    private void save() {
+    private void save(boolean allowDuplicate) {
         SpotDraft draft = readForm(viewModel().getLocation().getValue().position);
         if (draft == null) {
             return;
@@ -215,7 +216,8 @@ public class AddSpotFragment extends Fragment {
         if (viewModel().photo.isWorking()) {
             showMessage(getString(R.string.photo_still_working));
         } else if (AccountGate.check(requireActivity(), PendingAction.OPEN_ADD)) {
-            viewModel().save(draft, new AuthRepository(requireContext()).getUid());
+            viewModel().save(draft, new AuthRepository(requireContext()).getUid(),
+                    allowDuplicate);
         }
     }
 
@@ -224,10 +226,23 @@ public class AddSpotFragment extends Fragment {
         binding.saveButton.setEnabled(!submission.working);
         if (submission.problem != null) {
             showMessage(getString(ErrorText.of(submission.problem)));
-            viewModel().problemShown();
+            viewModel().messageShown();
+        } else if (submission.duplicateName != null) {
+            warnAboutDuplicate(submission.duplicateName);
+            viewModel().messageShown();
         } else if (submission.savedKey != null) {
             onSaved(submission);
         }
+    }
+
+    private void warnAboutDuplicate(String name) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.spot_duplicate_title)
+                .setMessage(getString(R.string.spot_duplicate_message, name))
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_publish_anyway,
+                        (dialog, which) -> save(true))
+                .show();
     }
 
     private void onSaved(AddSpotViewModel.Submission submission) {
