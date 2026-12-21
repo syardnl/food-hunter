@@ -1,22 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Food Hunter design tokens. Layouts use the theme's colour roles, not these directly. -->
-    <color name="cream">#FFF5E4</color>
-    <color name="sand">#E3D2B5</color>
-    <color name="leaf">#D6E6CC</color>
-    <color name="pandan">#548B57</color>
-    <color name="dark_green">#285D3B</color>
-    <color name="cocoa">#493629</color>
-    <color name="cocoa_soft">#6B5546</color>
-    <!-- Brand yellow: only for the main action of a screen (Widget.FoodHunter.Button.Main). -->
-    <color name="golden">#F4CF62</color>
-    <!-- Only for the marker of spots shared by users. -->
-    <color name="mango">#F59E42</color>
+    <color name="purple">#7B4FC4</color>
+    <color name="purple_soft">#EADFFC</color>
+    <!-- The screen behind white cards. -->
+    <color name="lavender">#F5F0FF</color>
+    <color name="line">#E9E2F5</color>
+    <color name="ink">#2B2140</color>
+    <color name="ink_soft">#645B78</color>
+    <!-- Points and spots shared by users. Never for text: it is too light to read on white. -->
+    <color name="gold">#FBD111</color>
     <color name="white">#FFFFFF</color>
     <color name="error">#B3261E</color>
 
-    <color name="map_credits_background">#CCFFF5E4</color>
-    <color name="search_area_fill">#26548B57</color>
+    <color name="map_credits_background">#CCF5F0FF</color>
+    <color name="search_area_fill">#1F7B4FC4</color>
 
     <!-- Navigation bar behind 3-button navigation on API 24-25, where icons are always white -->
     <color name="navigation_bar_scrim_legacy">#80000000</color>

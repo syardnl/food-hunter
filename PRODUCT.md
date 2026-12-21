@@ -78,7 +78,7 @@ Weak GPS indoors, a denied permission, and a poor or missing connection are norm
 **Fixed (confirmed 21 December 2026):** redesigns must keep these.
 - The name Food Hunter. The tagline used with it is "Hunt good food. Spend less. Grow a pet.", which the blueprint calls a working tagline.
 - Si Nasi as the character, its three stages (Baby Nasi, Hunter Nasi, Legend Nasi) and their artwork.
-- The current logo.
+- The logo: the pin with the rice character in leaves, with the green and orange wordmark (chosen 21 December 2026, replaces the first logo).
 
 **May change:** colours, fonts, spacing and layout.
 
@@ -89,7 +89,7 @@ Weak GPS indoors, a denied permission, and a poor or missing connection are norm
 ## Evidence on Hand
 
 - Working app code with interface copy in `app/src/main/res/values/strings.xml`.
-- Logo `ic_logo.xml` and nine pet pictures `pet_*.xml` (fixed identity) in `app/src/main/res/drawable/`.
+- Logo `ic_logo.webp` and `logo_wordmark.webp` in `app/src/main/res/drawable-nodpi/`, and nine pet pictures `pet_*.xml` in `app/src/main/res/drawable/` (fixed identity).
 - Decisions, contracts, blueprint and test results in `docs/`. `docs/decisions.md` wins where they disagree.
 - Automated tests and lint pass as recorded in `docs/test_log.md`. Many checks on real phones are still pending there.
 

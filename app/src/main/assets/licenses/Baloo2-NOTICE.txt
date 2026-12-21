@@ -1,6 +1,0 @@
-Baloo 2 SemiBold is used for headings in Food Hunter (res/font/baloo_2_semibold.ttf).
-
-Source: Google Fonts, Baloo 2 version 23, static weight 600.
-Changes: overlapping outlines were merged, so that letters have clean edges. The line height was
-reduced from 1.6 to 1.2 times the text size, which is enough for Latin letters with accents.
-Licence: SIL Open Font License 1.1, see Baloo2-OFL.txt.

@@ -6,6 +6,11 @@
         <item name="cornerSize">@dimen/corner_small</item>
     </style>
 
+    <style name="ShapeAppearance.FoodHunter.Control" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_control</item>
+    </style>
+
     <style name="ShapeAppearance.FoodHunter.Medium" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/corner_medium</item>
@@ -22,18 +27,30 @@
         <item name="android:textColor">@color/button_main_content</item>
         <item name="iconTint">@color/button_main_content</item>
         <item name="rippleColor">@color/button_main_ripple</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
     </style>
 
-    <!-- Cards have the colour of the screen and are told apart by a thin line. -->
-    <style name="Widget.FoodHunter.Card" parent="Widget.Material3.CardView.Outlined">
+    <style name="Widget.FoodHunter.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
+    </style>
+
+    <style name="Widget.FoodHunter.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">?attr/colorSurface</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
+    </style>
+
+    <!-- White cards on the lavender screen need no outline. -->
+    <style name="Widget.FoodHunter.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurface</item>
-        <item name="strokeColor">?attr/colorOutlineVariant</item>
-        <item name="strokeWidth">@dimen/stroke_thin</item>
     </style>
 
     <style name="Widget.FoodHunter.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
         <item name="android:background">@drawable/bg_bottom_nav</item>
         <item name="elevation">0dp</item>
+        <item name="itemIconTint">@color/bottom_nav_item</item>
+        <item name="itemTextColor">@color/bottom_nav_item</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.FoodHunter.Label.Small</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.FoodHunter.Label.Small</item>
     </style>
 
     <!-- One row of a simple list: icon, text and an arrow to another screen. -->

@@ -354,7 +354,7 @@
             android:paddingVertical="@dimen/spacing_4"
             android:text="@string/map_credits"
             android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/cocoa" />
+            android:textColor="@color/ink" />
 
         <LinearLayout
             android:id="@+id/shake_row"

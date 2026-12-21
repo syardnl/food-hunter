@@ -86,7 +86,7 @@ public final class Notifier {
         NotificationManagerCompat.from(context).notify(tag, ID,
                 new NotificationCompat.Builder(context, channel)
                         .setSmallIcon(R.drawable.ic_notifications)
-                        .setColor(ContextCompat.getColor(context, R.color.dark_green))
+                        .setColor(ContextCompat.getColor(context, R.color.purple))
                         .setContentTitle(title)
                         .setContentText(message)
                         .setStyle(new NotificationCompat.BigTextStyle().bigText(message))

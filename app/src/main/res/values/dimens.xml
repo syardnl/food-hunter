@@ -6,8 +6,9 @@
     <dimen name="spacing_16">16dp</dimen>
     <dimen name="spacing_24">24dp</dimen>
 
-    <!-- Chips and fields, then cards and round map buttons, then dialogs -->
+    <!-- Chips and fields, then buttons, then cards, then dialogs -->
     <dimen name="corner_small">8dp</dimen>
+    <dimen name="corner_control">12dp</dimen>
     <dimen name="corner_medium">16dp</dimen>
     <dimen name="corner_large">24dp</dimen>
     <dimen name="stroke_thin">1dp</dimen>
@@ -34,5 +35,5 @@
     <dimen name="pet_size">220dp</dimen>
     <dimen name="stat_bar_height">12dp</dimen>
     <dimen name="qr_size">280dp</dimen>
-    <dimen name="login_logo_size">96dp</dimen>
+    <dimen name="login_logo_height">72dp</dimen>
 </resources>

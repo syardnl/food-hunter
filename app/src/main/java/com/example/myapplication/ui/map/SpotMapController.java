@@ -159,24 +159,24 @@ final class SpotMapController {
     }
 
     private void addAreaLayers(Style style) {
-        int pandan = ContextCompat.getColor(context, R.color.pandan);
+        int purple = ContextCompat.getColor(context, R.color.purple);
         style.addSource(new GeoJsonSource(SOURCE_AREA));
         style.addSource(new GeoJsonSource(SOURCE_CENTRE));
         style.addLayer(new FillLayer("fh-area-fill", SOURCE_AREA).withProperties(
                 PropertyFactory.fillColor(
                         ContextCompat.getColor(context, R.color.search_area_fill))));
         style.addLayer(new LineLayer("fh-area-line", SOURCE_AREA).withProperties(
-                PropertyFactory.lineColor(pandan),
+                PropertyFactory.lineColor(purple),
                 PropertyFactory.lineWidth(2f)));
         style.addLayer(new CircleLayer("fh-centre-dot", SOURCE_CENTRE).withProperties(
-                PropertyFactory.circleColor(ContextCompat.getColor(context, R.color.dark_green)),
+                PropertyFactory.circleColor(ContextCompat.getColor(context, R.color.purple)),
                 PropertyFactory.circleRadius(8f),
                 PropertyFactory.circleStrokeColor(ContextCompat.getColor(context, R.color.white)),
                 PropertyFactory.circleStrokeWidth(3f)));
     }
 
     private void addSpotLayers(Style style) {
-        int cocoa = ContextCompat.getColor(context, R.color.cocoa);
+        int ink = ContextCompat.getColor(context, R.color.ink);
         int white = ContextCompat.getColor(context, R.color.white);
         style.addImage(ICON_COMMUNITY, bitmap(R.drawable.ic_marker_community));
         style.addImage(ICON_PLACE, bitmap(R.drawable.ic_marker_place));
@@ -188,9 +188,9 @@ final class SpotMapController {
         CircleLayer clusters = new CircleLayer(LAYER_CLUSTERS, SOURCE_SPOTS);
         clusters.setFilter(Expression.has(PROPERTY_COUNT));
         style.addLayer(clusters.withProperties(
-                PropertyFactory.circleColor(ContextCompat.getColor(context, R.color.cream)),
+                PropertyFactory.circleColor(ContextCompat.getColor(context, R.color.lavender)),
                 PropertyFactory.circleRadius(20f),
-                PropertyFactory.circleStrokeColor(cocoa),
+                PropertyFactory.circleStrokeColor(ink),
                 PropertyFactory.circleStrokeWidth(1f)));
         SymbolLayer counts = new SymbolLayer("fh-cluster-counts", SOURCE_SPOTS);
         counts.setFilter(Expression.has(PROPERTY_COUNT));
@@ -199,7 +199,7 @@ final class SpotMapController {
                         Expression.toString(Expression.get(PROPERTY_COUNT))),
                 PropertyFactory.textFont(FONT),
                 PropertyFactory.textSize(14f),
-                PropertyFactory.textColor(cocoa),
+                PropertyFactory.textColor(ink),
                 PropertyFactory.textAllowOverlap(true)));
 
         SymbolLayer single = new SymbolLayer(LAYER_SPOTS, SOURCE_SPOTS);
@@ -215,7 +215,7 @@ final class SpotMapController {
                 PropertyFactory.textSize(12f),
                 PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
                 PropertyFactory.textMaxWidth(8f),
-                PropertyFactory.textColor(cocoa),
+                PropertyFactory.textColor(ink),
                 PropertyFactory.textHaloColor(white),
                 PropertyFactory.textHaloWidth(1.5f)));
     }

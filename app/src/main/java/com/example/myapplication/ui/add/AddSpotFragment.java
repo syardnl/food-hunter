@@ -191,7 +191,7 @@ public class AddSpotFragment extends Fragment {
         binding.locationCredits.setVisibility(visibility);
         binding.currentLocationButton.setEnabled(!location.searching);
         binding.locationText.setTextColor(
-                ContextCompat.getColor(requireContext(), R.color.cocoa));
+                ContextCompat.getColor(requireContext(), R.color.ink));
         String text = position == null ? getString(R.string.location_none)
                 : chosenText(position, location.accuracyMetres);
         binding.locationText.setText(location.message == 0 ? text
