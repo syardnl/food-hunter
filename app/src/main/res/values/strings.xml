@@ -310,6 +310,13 @@
     <string name="qr_share_failed">The QR image could not be shared.</string>
     <string name="qr_share_text">%1$s on Food Hunter</string>
 
+    <!-- QR scanner -->
+    <string name="scan_hint">Scan a Food Hunter QR</string>
+    <string name="scan_camera_needed">Food Hunter needs the camera to scan a QR code. It does not take or keep photos while scanning.</string>
+    <string name="scan_allow_camera">Allow camera</string>
+    <string name="scan_torch_on">Turn on the light</string>
+    <string name="scan_torch_off">Turn off the light</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>
