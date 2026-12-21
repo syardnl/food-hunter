@@ -20,13 +20,13 @@ public class SpotKeysTest {
     }
 
     @Test
-    public void googlePlaceIdRoundTrips() {
-        assertRoundTrip(SpotSource.GOOGLE, PLACE_ID, "google_" + PLACE_ID);
+    public void geoapifyPlaceIdRoundTrips() {
+        assertRoundTrip(SpotSource.GEOAPIFY, PLACE_ID, "geoapify_" + PLACE_ID);
     }
 
     @Test
-    public void unusualGoogleIdIsEncodedReversibly() {
-        assertRoundTrip(SpotSource.GOOGLE, "a/b:c%d+é", "google_a%2Fb%3Ac%25d%2B%C3%A9");
+    public void unusualGeoapifyIdIsEncodedReversibly() {
+        assertRoundTrip(SpotSource.GEOAPIFY, "a/b:c%d+é", "geoapify_a%2Fb%3Ac%25d%2B%C3%A9");
     }
 
     @Test
@@ -41,9 +41,9 @@ public class SpotKeysTest {
         assertNull(SpotKeys.parse(null));
         assertNull(SpotKeys.parse(""));
         assertNull(SpotKeys.parse("community_"));
-        assertNull(SpotKeys.parse("google_"));
+        assertNull(SpotKeys.parse("geoapify_"));
         assertThrows(IllegalArgumentException.class, () -> SpotKeys.build(SpotSource.COMMUNITY, ""));
-        assertThrows(IllegalArgumentException.class, () -> SpotKeys.build(SpotSource.GOOGLE, ""));
+        assertThrows(IllegalArgumentException.class, () -> SpotKeys.build(SpotSource.GEOAPIFY, ""));
     }
 
     @Test
@@ -58,7 +58,7 @@ public class SpotKeysTest {
     @Test
     public void unsafeCharactersAreRejected() {
         assertNull(SpotKeys.parse("community_a/b"));
-        assertNull(SpotKeys.parse("google_a/b"));
+        assertNull(SpotKeys.parse("geoapify_a/b"));
         assertNull(SpotKeys.parse("community_a b"));
         assertNull(SpotKeys.parse("community_a%2Fb"));
         assertThrows(IllegalArgumentException.class,
@@ -67,12 +67,12 @@ public class SpotKeysTest {
 
     @Test
     public void malformedOrAlternativeEncodingIsRejected() {
-        assertNull(SpotKeys.parse("google_a%"));
-        assertNull(SpotKeys.parse("google_a%2"));
-        assertNull(SpotKeys.parse("google_a%ZZ"));
-        assertNull(SpotKeys.parse("google_a%2f"));
-        assertNull(SpotKeys.parse("google_%41"));
-        assertNull(SpotKeys.parse("google_%FF"));
+        assertNull(SpotKeys.parse("geoapify_a%"));
+        assertNull(SpotKeys.parse("geoapify_a%2"));
+        assertNull(SpotKeys.parse("geoapify_a%ZZ"));
+        assertNull(SpotKeys.parse("geoapify_a%2f"));
+        assertNull(SpotKeys.parse("geoapify_%41"));
+        assertNull(SpotKeys.parse("geoapify_%FF"));
     }
 
     private static void assertRoundTrip(SpotSource source, String id, String expectedKey) {

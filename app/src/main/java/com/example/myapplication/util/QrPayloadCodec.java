@@ -9,7 +9,7 @@ import com.example.myapplication.model.SpotSource;
 public final class QrPayloadCodec {
 
     private static final String COMMUNITY_PREFIX = "foodhunter:spot:v1:community:";
-    private static final String GOOGLE_PREFIX = "foodhunter:spot:v1:google:";
+    private static final String GEOAPIFY_PREFIX = "foodhunter:spot:v1:geoapify:";
 
     private QrPayloadCodec() {
     }
@@ -23,7 +23,7 @@ public final class QrPayloadCodec {
         }
         String prefix = parsed.getSource() == SpotSource.COMMUNITY
                 ? COMMUNITY_PREFIX
-                : GOOGLE_PREFIX;
+                : GEOAPIFY_PREFIX;
         // The key's own ID part is already encoded, so it is copied unchanged.
         return prefix + spotKey.substring(spotKey.indexOf('_') + 1);
     }
@@ -37,8 +37,8 @@ public final class QrPayloadCodec {
         String spotKey;
         if (payload.startsWith(COMMUNITY_PREFIX)) {
             spotKey = "community_" + payload.substring(COMMUNITY_PREFIX.length());
-        } else if (payload.startsWith(GOOGLE_PREFIX)) {
-            spotKey = "google_" + payload.substring(GOOGLE_PREFIX.length());
+        } else if (payload.startsWith(GEOAPIFY_PREFIX)) {
+            spotKey = "geoapify_" + payload.substring(GEOAPIFY_PREFIX.length());
         } else {
             return null;
         }

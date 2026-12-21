@@ -11,10 +11,10 @@ import java.nio.charset.StandardCharsets;
 /** Builds and parses the canonical spot keys defined in docs/contracts.md section 3. */
 public final class SpotKeys {
 
-    public static final int MAX_KEY_LENGTH = 200;
+    public static final int MAX_KEY_LENGTH = 500;
 
     private static final String COMMUNITY_PREFIX = "community_";
-    private static final String GOOGLE_PREFIX = "google_";
+    private static final String GEOAPIFY_PREFIX = "geoapify_";
     private static final String HEX = "0123456789ABCDEF";
 
     private SpotKeys() {
@@ -43,14 +43,14 @@ public final class SpotKeys {
     }
 
     /**
-     * @param id the Firestore document ID, or the raw Google place ID
+     * @param id the Firestore document ID, or the raw Geoapify place ID
      * @throws IllegalArgumentException if the ID cannot form a valid key
      */
     @NonNull
     public static String build(@NonNull SpotSource source, @NonNull String id) {
         String key = source == SpotSource.COMMUNITY
                 ? COMMUNITY_PREFIX + id
-                : GOOGLE_PREFIX + encode(id);
+                : GEOAPIFY_PREFIX + encode(id);
         Parsed parsed = parse(key);
         if (parsed == null || !parsed.getId().equals(id)) {
             throw new IllegalArgumentException("Not a valid " + source + " spot ID");
@@ -70,12 +70,12 @@ public final class SpotKeys {
                     ? new Parsed(SpotSource.COMMUNITY, id)
                     : null;
         }
-        if (key.startsWith(GOOGLE_PREFIX)) {
-            String encoded = key.substring(GOOGLE_PREFIX.length());
+        if (key.startsWith(GEOAPIFY_PREFIX)) {
+            String encoded = key.substring(GEOAPIFY_PREFIX.length());
             String id = decode(encoded);
             // Encoding again must give the same text, so each place ID has only one key.
             return id != null && !id.isEmpty() && encode(id).equals(encoded)
-                    ? new Parsed(SpotSource.GOOGLE, id)
+                    ? new Parsed(SpotSource.GEOAPIFY, id)
                     : null;
         }
         return null;

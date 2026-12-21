@@ -22,14 +22,13 @@ public class Spot {
     private HalalStatus halalStatus = HalalStatus.UNKNOWN;
     @Nullable
     private String halalSource;
-    @Nullable
-    private String photoStoragePath;
+    private boolean hasPhoto;
     @Nullable
     private Timestamp createdAt;
     @Nullable
     private Timestamp updatedAt;
     @Nullable
-    private String linkedGooglePlaceId;
+    private String linkedGeoapifyPlaceId;
     private SpotStatus status = SpotStatus.ACTIVE;
     private boolean demoOnly;
 
@@ -114,13 +113,13 @@ public class Spot {
         this.halalSource = halalSource;
     }
 
-    @Nullable
-    public String getPhotoStoragePath() {
-        return photoStoragePath;
+    /** The image itself is a separate document, see docs/contracts.md section 2. */
+    public boolean getHasPhoto() {
+        return hasPhoto;
     }
 
-    public void setPhotoStoragePath(@Nullable String photoStoragePath) {
-        this.photoStoragePath = photoStoragePath;
+    public void setHasPhoto(boolean hasPhoto) {
+        this.hasPhoto = hasPhoto;
     }
 
     @Nullable
@@ -142,12 +141,12 @@ public class Spot {
     }
 
     @Nullable
-    public String getLinkedGooglePlaceId() {
-        return linkedGooglePlaceId;
+    public String getLinkedGeoapifyPlaceId() {
+        return linkedGeoapifyPlaceId;
     }
 
-    public void setLinkedGooglePlaceId(@Nullable String linkedGooglePlaceId) {
-        this.linkedGooglePlaceId = linkedGooglePlaceId;
+    public void setLinkedGeoapifyPlaceId(@Nullable String linkedGeoapifyPlaceId) {
+        this.linkedGeoapifyPlaceId = linkedGeoapifyPlaceId;
     }
 
     public SpotStatus getStatus() {

@@ -1,6 +1,6 @@
 # Food Hunter shared contracts
 
-**Status:** Draft. Needs approval from all four members (step 2.1). M3 and M4 must both approve sections 3 and 4.
+**Status:** Draft. Needs approval from all four members (step 2.1), including the no-billing changes in `docs/decisions.md`. M3 and M4 must both approve sections 3 and 4.
 **Changing this file:** new pull request with all four approvals.
 **Android package:** `com.example.myapplication`
 
@@ -24,12 +24,12 @@ Items marked *(proposed)* are not spelled out in the blueprint or the plan. They
 | Pet mood | Happy <8 h since last fed; Hungry 8 to <24 h; Weak ≥24 h |
 | Shake debounce | 1.5 seconds (proposed, tune in step 18.3) |
 | Pet tap cooldown | 60 minutes |
-| QR payload prefix | `foodhunter:spot:v1:` followed by `community:` or `google:` and the ID |
-| Canonical spot keys | `community_<documentId>` and `google_<encodedPlaceId>` |
+| QR payload prefix | `foodhunter:spot:v1:` followed by `community:` or `geoapify:` and the ID |
+| Canonical spot keys | `community_<documentId>` and `geoapify_<encodedPlaceId>` |
 
 ## 2. Firestore schema
 
-Copied from blueprint section 7.3.
+Based on blueprint section 7.3, changed for the no-billing decision: Geoapify IDs replace Google place IDs, and photos are stored in Firestore.
 
 ```text
 users/{uid}
@@ -43,7 +43,7 @@ users/{uid}
   preferences: { petReminder, nearbyFavouriteAlert, reviewAlert }
 
 users/{uid}/favourites/{spotKey}
-  spotKey, source, googlePlaceId? , savedAt
+  spotKey, source, geoapifyPlaceId? , savedAt
 
 users/{uid}/devices/{deviceId}
   fcmToken, updatedAt (private owner/service access)
@@ -57,20 +57,26 @@ publicProfiles/{uid}
 spots/{communityId}
   ownerId, name, description, location: GeoPoint, geohash?
   priceMinSen, priceMaxSen, halalStatus, halalSource
-  photoStoragePath, createdAt, updatedAt
-  linkedGooglePlaceId?, status: ACTIVE | DELETED
+  hasPhoto: boolean, createdAt, updatedAt
+  linkedGeoapifyPlaceId?, status: ACTIVE | DELETED
   demoOnly: boolean (demo environment only)
 
+spots/{communityId}/photos/main
+  ownerId, data: bytes, updatedAt
+
 spotMeta/{spotKey}
-  source: COMMUNITY | GOOGLE
-  communityId? , googlePlaceId?
+  source: COMMUNITY | GEOAPIFY
+  communityId? , geoapifyPlaceId?
   appPriceMinSen?, appPriceMaxSen?
   halalStatus?, halalSource?, metadataContributorId?
   ratingSum, ratingCount, updatedAt
 
 spotMeta/{spotKey}/reviews/{uid}
-  authorId, rating: 1..5, comment, photoStoragePath?
+  authorId, rating: 1..5, comment, hasPhoto: boolean
   checkinBadge, createdAt, updatedAt, status
+
+spotMeta/{spotKey}/reviews/{uid}/photos/main
+  ownerId, data: bytes, updatedAt
 
 checkins/{uid}/spots/{spotKey}
   lastCheckinAt, lastCheckinEventId
@@ -89,7 +95,11 @@ leaderboards/{periodKey}/entries/{uid}
 Model classes live in `model/` and use these field names exactly.
 
 - Prices are nullable integers in sen. `null` means unknown.
-- Enum values are stored as their names: `COMMUNITY`, `GOOGLE`; `HALAL`, `NON_HALAL`, `UNKNOWN`; `ACTIVE`, `DELETED`.
+- Enum values are stored as their names: `COMMUNITY`, `GEOAPIFY`; `HALAL`, `NON_HALAL`, `UNKNOWN`; `ACTIVE`, `DELETED`.
+- Photos are JPEG, resized and compressed by the app to at most 200 KB *(proposed)*, one per spot or review. They sit in their own document so that lists and maps do not download them. Their rules are written with step 10.5; until then every photo write is denied.
+- `rankKey` is the `HunterRank` name: `HUNTER`, `PRO_HUNTER` or `LEGEND`.
+- Starting profile (step 4.4): 0 points in all counters, streak 0, pet stats 100, `statsUpdatedAt` and `lastFedAt` set to the server time, all preferences off, and every other field `null`. The app creates `users/{uid}` and `publicProfiles/{uid}` together in one transaction. The rules accept only these values, accept them only once, and never allow the profile to be deleted.
+- Display names are 2–40 characters and must be the same in both profile documents.
 - `preferences` is the nested class `HunterProfile.Preferences`; `pet` is `PetState`.
 - `CheckIn` models `users/{uid}/checkinHistory/{eventId}`. The two-field cooldown document in `checkins` has no class.
 - `halalSource` is a string: `USER_REPORTED` *(proposed)*.
@@ -102,10 +112,10 @@ Model classes live in `model/` and use these field names exactly.
 Implemented by `util/SpotKeys`.
 
 - Community: `community_<documentId>`
-- Google: `google_<encodedPlaceId>`
-- The part after the first `_` must not be empty. The whole key is at most 200 characters.
+- Geoapify: `geoapify_<encodedPlaceId>`
+- The part after the first `_` must not be empty. The whole key is at most 500 characters *(proposed, was 200)*. Geoapify IDs are long because they contain the place name in hexadecimal.
 - Community document IDs may contain only `A-Z a-z 0-9 _ -`. Firestore auto IDs already do.
-- Google place IDs are percent-encoded *(proposed)*: every UTF-8 byte outside `A-Z a-z 0-9 _ -` becomes `%XX` with uppercase hex. Normal place IDs come out unchanged. JavaScript's `decodeURIComponent` can decode this, but `encodeURIComponent` leaves `. ! ~ * ' ( )` alone, so the backend must encode those too.
+- Geoapify place IDs are percent-encoded *(proposed)*: every UTF-8 byte outside `A-Z a-z 0-9 _ -` becomes `%XX` with uppercase hex. Normal place IDs are hexadecimal and come out unchanged.
 - Each place ID has exactly one valid key. Any other spelling, such as `%41` for `A` or lowercase hex, is rejected.
 - Keys never contain `/` or `:`.
 
@@ -115,29 +125,30 @@ Implemented by `util/QrPayloadCodec`.
 
 ```text
 foodhunter:spot:v1:community:<documentId>
-foodhunter:spot:v1:google:<encodedPlaceId>
+foodhunter:spot:v1:geoapify:<encodedPlaceId>
 ```
 
-- The last section is the part of the canonical key after `community_` or `google_`, unchanged.
+- The last section is the part of the canonical key after `community_` or `geoapify_`, unchanged.
 - Matching is exact and case-sensitive. Extra sections, spaces, other versions and other sources are invalid.
-- The payload never contains names, coordinates, user data or payment data.
+- The payload has no separate name field. A Geoapify ID does carry the public place name in hexadecimal, which cannot be avoided.
+- The payload never contains coordinates, user data or payment data.
 - Scanning never awards points or checks in.
 
-## 5. Backend callables
+## 5. Rewards without Cloud Functions
 
-All need a signed-in caller and return `unauthenticated` otherwise. Times are epoch milliseconds in UTC *(proposed)*. Output field names are *(proposed)*.
+There is no trusted backend. Rewards follow step 14.8: `RewardRepository` runs each one as a Firestore transaction in the app, and `firestore.rules` limits what that transaction may write. A modified app could still fake a reward, for example by sending a false location. The README and the report must say so.
 
-| Function | Input | Output | Step |
+| Method | Input | Result | Step |
 |---|---|---|---|
-| `initProfile` | none | `created` | 4.4 |
 | `checkIn` | `spotKey`, `latitude`, `longitude`, `accuracy`, `fixTime`, `requestId` | `totalPoints`, `pointsAwarded`, `streak`, `petMood`; on cooldown `remainingMs` | 14.2 |
 | `rewardNewSpot` | `spotId` | `pointsAwarded`, `totalPoints`, `reason` when nothing is awarded | 14.4 |
 | `processReview` *(proposed name)* | `spotKey` | `pointsAwarded`, `totalPoints`, `checkinBadge` | 14.5 |
 | `dailySnack` | none | `pet`; when refused `nextAvailableAt` | 14.6 |
 | `petTap` | none | `pet`; when refused `nextAvailableAt` | 14.6 |
 
-- Cooldown display (step 14.3): the owner may read `checkins/{uid}/spots/{spotKey}`, so no extra callable is needed *(proposed)*.
-- `initProfile` changes to an Auth trigger if step 4.4 uses one.
+- Until step 14.8 is built, the rules deny every write to points, streak, pet stats, `checkins`, `checkinHistory`, `pointEvents` and `leaderboards`.
+- The owner may read `checkins/{uid}/spots/{spotKey}` to show the cooldown (step 14.3).
+- Profile creation is not a reward. `ProfileRepository.ensureProfile` does it (step 4.4).
 
 Idempotency keys for `pointEvents/{eventId}`:
 
@@ -153,14 +164,15 @@ Names are *(proposed)* unless the class already exists. Every asynchronous metho
 
 | Class | Methods |
 |---|---|
-| `AuthRepository` | exists: `isSignedIn`, `isGuest`, `setGuest`; step 4.2: `signInWithEmail`, `register`, `sendPasswordReset`, `signInWithGoogle`, `signOut`, `getCurrentUser` |
+| `AuthRepository` | `isSignedIn`, `isGuest`, `setGuest`, `signInWithEmail`, `register`, `sendPasswordReset`, `signInWithGoogle`, `signOut`, `getCurrentUser` |
+| `ProfileRepository` | `ensureProfile` |
 | `PlacesRepository` | `searchNearby`, `fetchDetails` |
 | `SpotRepository` | `loadNearbyCommunity`, `loadNearby`, `loadByKey`, `createSpot`, `updateSpot`, `deleteSpot` |
 | `ReviewRepository` | `loadReviews`, `loadOwnReview`, `saveReview`, `deleteReview` |
 | `FavouriteRepository` | `observeFavourites`, `isFavourite`, `addFavourite`, `removeFavourite` |
-| `RewardRepository` | one per callable: `initProfile`, `checkIn`, `rewardNewSpot`, `processReview`, `dailySnack`, `petTap` |
+| `RewardRepository` | `checkIn`, `rewardNewSpot`, `processReview`, `dailySnack`, `petTap` |
 | `NotificationRepository` | `observeNotifications`, `markRead`, `savePreferences`, `registerDevice`, `unregisterDevice` |
 
-## 7. Open question
+## 7. Resolved questions
 
-Pet stage names differ between the two documents. Blueprint section 2.1 lists "Hang lapar, Hang Kenyang, Hang Legend"; blueprint section 9.1 and the plan use "Baby Nasi, Hunter Nasi, Legend Nasi". The code follows the plan.
+- Pet stage names are Baby Nasi, Hunter Nasi and Legend Nasi (decided 21 December 2026).

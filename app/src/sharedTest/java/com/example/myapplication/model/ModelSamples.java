@@ -22,10 +22,10 @@ final class ModelSamples {
         spot.setPriceMaxSen(700);
         spot.setHalalStatus(HalalStatus.HALAL);
         spot.setHalalSource("USER_REPORTED");
-        spot.setPhotoStoragePath("spots/owner1/spot1/photo.jpg");
+        spot.setHasPhoto(true);
         spot.setCreatedAt(TIME);
         spot.setUpdatedAt(TIME);
-        spot.setLinkedGooglePlaceId("ChIJtest");
+        spot.setLinkedGeoapifyPlaceId("ChIJtest");
         spot.setStatus(SpotStatus.DELETED);
         spot.setDemoOnly(true);
         return spot;
@@ -33,9 +33,9 @@ final class ModelSamples {
 
     static SpotMeta spotMeta() {
         SpotMeta meta = new SpotMeta();
-        meta.setSource(SpotSource.GOOGLE);
+        meta.setSource(SpotSource.GEOAPIFY);
         meta.setCommunityId("spot1");
-        meta.setGooglePlaceId("ChIJtest");
+        meta.setGeoapifyPlaceId("ChIJtest");
         meta.setAppPriceMinSen(400);
         meta.setAppPriceMaxSen(800);
         meta.setHalalStatus(HalalStatus.NON_HALAL);
@@ -52,7 +52,7 @@ final class ModelSamples {
         review.setAuthorId("user1");
         review.setRating(5);
         review.setComment("Sedap");
-        review.setPhotoStoragePath("reviews/user1/community_spot1/photo.jpg");
+        review.setHasPhoto(true);
         review.setCheckinBadge(true);
         review.setCreatedAt(TIME);
         review.setUpdatedAt(TIME);

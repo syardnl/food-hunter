@@ -21,7 +21,7 @@ public class SpotItem {
     @Nullable
     private String ownerId;
     @Nullable
-    private String googlePlaceId;
+    private String geoapifyPlaceId;
     @Nullable
     private Integer priceMinSen;
     @Nullable
@@ -29,8 +29,7 @@ public class SpotItem {
     private HalalStatus halalStatus = HalalStatus.UNKNOWN;
     @Nullable
     private String halalSource;
-    @Nullable
-    private String photoStoragePath;
+    private boolean hasPhoto;
     private int ratingSum;
     private int ratingCount;
     private double distanceMetres;
@@ -54,8 +53,8 @@ public class SpotItem {
                 location.getLatitude(), location.getLongitude(), distanceMetres);
         item.description = spot.getDescription();
         item.ownerId = spot.getOwnerId();
-        item.googlePlaceId = spot.getLinkedGooglePlaceId();
-        item.photoStoragePath = spot.getPhotoStoragePath();
+        item.geoapifyPlaceId = spot.getLinkedGeoapifyPlaceId();
+        item.hasPhoto = spot.getHasPhoto();
         item.priceMinSen = spot.getPriceMinSen();
         item.priceMaxSen = spot.getPriceMaxSen();
         if (spot.getHalalStatus() != null) {
@@ -66,14 +65,14 @@ public class SpotItem {
         return item;
     }
 
-    /** Google supplies no price or Halal data, so both stay unknown unless metadata has them. */
+    /** Geoapify supplies no price or Halal data, so both stay unknown unless metadata has them. */
     @NonNull
-    public static SpotItem fromGoogle(@NonNull String spotKey, @NonNull String googlePlaceId,
+    public static SpotItem fromGeoapify(@NonNull String spotKey, @NonNull String geoapifyPlaceId,
             @NonNull String name, double latitude, double longitude, @Nullable SpotMeta meta,
             double distanceMetres) {
-        SpotItem item = new SpotItem(spotKey, SpotSource.GOOGLE, name, latitude, longitude,
+        SpotItem item = new SpotItem(spotKey, SpotSource.GEOAPIFY, name, latitude, longitude,
                 distanceMetres);
-        item.googlePlaceId = googlePlaceId;
+        item.geoapifyPlaceId = geoapifyPlaceId;
         item.applyMeta(meta);
         return item;
     }
@@ -125,8 +124,8 @@ public class SpotItem {
     }
 
     @Nullable
-    public String getGooglePlaceId() {
-        return googlePlaceId;
+    public String getGeoapifyPlaceId() {
+        return geoapifyPlaceId;
     }
 
     @Nullable
@@ -148,9 +147,9 @@ public class SpotItem {
         return halalSource;
     }
 
-    @Nullable
-    public String getPhotoStoragePath() {
-        return photoStoragePath;
+    /** The image itself is a separate document, see docs/contracts.md section 2. */
+    public boolean getHasPhoto() {
+        return hasPhoto;
     }
 
     public int getRatingSum() {

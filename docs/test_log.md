@@ -22,3 +22,4 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 2.7 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | `RulesTest`, app/build/test-results/testDebugUnitTest/TEST-com.example.myapplication.util.PriceRulesTest.xml:4 tests |
 | 2.8 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | `PetCalculatorTest`, 7 tests |
 | 2.9 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | `StreakCalculatorTest`, 7 tests |
+| No-billing change (GEOAPIFY) | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 55 unit tests |

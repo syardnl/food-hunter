@@ -19,18 +19,18 @@ public class QrPayloadCodecTest {
     }
 
     @Test
-    public void googleKeyRoundTrips() {
-        String key = SpotKeys.build(SpotSource.GOOGLE, "ChIJN1t_tDeuEmsRUsoyG83frY4");
+    public void geoapifyKeyRoundTrips() {
+        String key = SpotKeys.build(SpotSource.GEOAPIFY, "ChIJN1t_tDeuEmsRUsoyG83frY4");
         String payload = QrPayloadCodec.encode(key);
-        assertEquals("foodhunter:spot:v1:google:ChIJN1t_tDeuEmsRUsoyG83frY4", payload);
+        assertEquals("foodhunter:spot:v1:geoapify:ChIJN1t_tDeuEmsRUsoyG83frY4", payload);
         assertEquals(key, QrPayloadCodec.decode(payload));
     }
 
     @Test
-    public void googleIdWithReservedCharactersRoundTrips() {
-        String key = SpotKeys.build(SpotSource.GOOGLE, "a:b/c");
+    public void geoapifyIdWithReservedCharactersRoundTrips() {
+        String key = SpotKeys.build(SpotSource.GEOAPIFY, "a:b/c");
         String payload = QrPayloadCodec.encode(key);
-        assertEquals("foodhunter:spot:v1:google:a%3Ab%2Fc", payload);
+        assertEquals("foodhunter:spot:v1:geoapify:a%3Ab%2Fc", payload);
         assertEquals(key, QrPayloadCodec.decode(payload));
     }
 
@@ -52,14 +52,14 @@ public class QrPayloadCodecTest {
     @Test
     public void emptyIdIsInvalid() {
         assertNull(QrPayloadCodec.decode("foodhunter:spot:v1:community:"));
-        assertNull(QrPayloadCodec.decode("foodhunter:spot:v1:google:"));
+        assertNull(QrPayloadCodec.decode("foodhunter:spot:v1:geoapify:"));
         assertNull(QrPayloadCodec.decode("foodhunter:spot:v1:community"));
     }
 
     @Test
     public void extraContentIsInvalid() {
         assertNull(QrPayloadCodec.decode("foodhunter:spot:v1:community:x:extra"));
-        assertNull(QrPayloadCodec.decode("foodhunter:spot:v1:google:x:extra"));
+        assertNull(QrPayloadCodec.decode("foodhunter:spot:v1:geoapify:x:extra"));
         assertNull(QrPayloadCodec.decode("foodhunter:spot:v1:community:x "));
         assertNull(QrPayloadCodec.decode(" foodhunter:spot:v1:community:x"));
     }

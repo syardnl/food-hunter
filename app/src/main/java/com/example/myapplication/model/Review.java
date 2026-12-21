@@ -11,8 +11,7 @@ public class Review {
     private int rating;
     @Nullable
     private String comment;
-    @Nullable
-    private String photoStoragePath;
+    private boolean hasPhoto;
     private boolean checkinBadge;
     @Nullable
     private Timestamp createdAt;
@@ -49,13 +48,13 @@ public class Review {
         this.comment = comment;
     }
 
-    @Nullable
-    public String getPhotoStoragePath() {
-        return photoStoragePath;
+    /** The image itself is a separate document, see docs/contracts.md section 2. */
+    public boolean getHasPhoto() {
+        return hasPhoto;
     }
 
-    public void setPhotoStoragePath(@Nullable String photoStoragePath) {
-        this.photoStoragePath = photoStoragePath;
+    public void setHasPhoto(boolean hasPhoto) {
+        this.hasPhoto = hasPhoto;
     }
 
     public boolean isCheckinBadge() {

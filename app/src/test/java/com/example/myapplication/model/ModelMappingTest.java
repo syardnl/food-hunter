@@ -23,20 +23,20 @@ public class ModelMappingTest {
     @Test
     public void spotUsesSchemaFields() {
         assertMapping(ModelSamples.spot(), "ownerId", "name", "description", "location", "geohash",
-                "priceMinSen", "priceMaxSen", "halalStatus", "halalSource", "photoStoragePath",
-                "createdAt", "updatedAt", "linkedGooglePlaceId", "status", "demoOnly");
+                "priceMinSen", "priceMaxSen", "halalStatus", "halalSource", "hasPhoto",
+                "createdAt", "updatedAt", "linkedGeoapifyPlaceId", "status", "demoOnly");
     }
 
     @Test
     public void spotMetaUsesSchemaFields() {
-        assertMapping(ModelSamples.spotMeta(), "source", "communityId", "googlePlaceId",
+        assertMapping(ModelSamples.spotMeta(), "source", "communityId", "geoapifyPlaceId",
                 "appPriceMinSen", "appPriceMaxSen", "halalStatus", "halalSource",
                 "metadataContributorId", "ratingSum", "ratingCount", "updatedAt");
     }
 
     @Test
     public void reviewUsesSchemaFields() {
-        assertMapping(ModelSamples.review(), "authorId", "rating", "comment", "photoStoragePath",
+        assertMapping(ModelSamples.review(), "authorId", "rating", "comment", "hasPhoto",
                 "checkinBadge", "createdAt", "updatedAt", "status");
     }
 
@@ -71,9 +71,9 @@ public class ModelMappingTest {
         spot.setLocation(new GeoPoint(3.07, 101.5));
 
         SpotItem community = SpotItem.fromCommunity("community_a", spot, null, 10);
-        SpotItem google = SpotItem.fromGoogle("google_b", "b", "Kedai", 3.07, 101.5, null, 10);
+        SpotItem geoapify = SpotItem.fromGeoapify("geoapify_b", "b", "Kedai", 3.07, 101.5, null, 10);
 
-        for (SpotItem item : Arrays.asList(community, google)) {
+        for (SpotItem item : Arrays.asList(community, geoapify)) {
             assertNull(item.getPriceMinSen());
             assertNull(item.getPriceMaxSen());
             assertEquals(HalalStatus.UNKNOWN, item.getHalalStatus());
@@ -82,11 +82,11 @@ public class ModelMappingTest {
 
     @Test
     public void metadataFillsUnknownsButNeverReplacesOwnerValues() {
-        SpotItem google = SpotItem.fromGoogle("google_b", "b", "Kedai", 3.07, 101.5,
+        SpotItem geoapify = SpotItem.fromGeoapify("geoapify_b", "b", "Kedai", 3.07, 101.5,
                 ModelSamples.spotMeta(), 10);
-        assertEquals(Integer.valueOf(400), google.getPriceMinSen());
-        assertEquals(HalalStatus.NON_HALAL, google.getHalalStatus());
-        assertEquals(9, google.getRatingSum());
+        assertEquals(Integer.valueOf(400), geoapify.getPriceMinSen());
+        assertEquals(HalalStatus.NON_HALAL, geoapify.getHalalStatus());
+        assertEquals(9, geoapify.getRatingSum());
 
         SpotItem community = SpotItem.fromCommunity("community_a", ModelSamples.spot(),
                 ModelSamples.spotMeta(), 10);

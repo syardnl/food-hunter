@@ -11,7 +11,7 @@ public class SpotMeta {
     @Nullable
     private String communityId;
     @Nullable
-    private String googlePlaceId;
+    private String geoapifyPlaceId;
     @Nullable
     private Integer appPriceMinSen;
     @Nullable
@@ -49,12 +49,12 @@ public class SpotMeta {
     }
 
     @Nullable
-    public String getGooglePlaceId() {
-        return googlePlaceId;
+    public String getGeoapifyPlaceId() {
+        return geoapifyPlaceId;
     }
 
-    public void setGooglePlaceId(@Nullable String googlePlaceId) {
-        this.googlePlaceId = googlePlaceId;
+    public void setGeoapifyPlaceId(@Nullable String geoapifyPlaceId) {
+        this.geoapifyPlaceId = geoapifyPlaceId;
     }
 
     @Nullable
