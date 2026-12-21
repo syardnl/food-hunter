@@ -4,7 +4,7 @@ import androidx.annotation.Nullable;
 
 import com.google.firebase.Timestamp;
 
-/** A points award written by the backend at {@code pointEvents/{eventId}}. */
+/** A points award, written once at {@code pointEvents/{eventId}}. */
 public class PointEvent {
 
     private String uid;

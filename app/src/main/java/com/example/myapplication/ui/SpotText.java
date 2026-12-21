@@ -39,6 +39,9 @@ public final class SpotText {
 
     @NonNull
     public static String distance(@NonNull Context context, @NonNull SpotItem spot) {
+        if (Double.isNaN(spot.getDistanceMetres())) {
+            return context.getString(R.string.distance_unknown);
+        }
         int metres = SpotFormat.roundedMetres(spot.getDistanceMetres());
         return metres < 1000
                 ? context.getString(R.string.distance_metres, metres)
@@ -63,6 +66,9 @@ public final class SpotText {
     @NonNull
     public static String rating(@NonNull Context context, @NonNull SpotItem spot,
             boolean spoken) {
+        if (spot.getRatingCount() == SpotItem.UNKNOWN_COUNT) {
+            return context.getString(R.string.rating_not_loaded);
+        }
         if (spot.getRatingCount() <= 0) {
             return context.getString(R.string.rating_none);
         }

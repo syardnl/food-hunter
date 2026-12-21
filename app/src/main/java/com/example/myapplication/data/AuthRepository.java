@@ -57,6 +57,12 @@ public class AuthRepository {
         return auth.getCurrentUser();
     }
 
+    /** Returns null for guests. */
+    @Nullable
+    public String getUid() {
+        return auth.getUid();
+    }
+
     public boolean isGuest() {
         return prefs.getBoolean(KEY_GUEST, false);
     }

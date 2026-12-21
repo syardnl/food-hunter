@@ -97,6 +97,14 @@ public class MapViewModel extends AndroidViewModel {
         return null;
     }
 
+    /** Adds the distance from the map's centre, if there is one. */
+    @NonNull
+    public SpotItem withDistance(@NonNull SpotItem spot) {
+        SearchCentre from = centre.getValue();
+        return from == null ? spot : spot.withDistance(DistanceUtils.distanceMetres(from.latitude,
+                from.longitude, spot.getLatitude(), spot.getLongitude()));
+    }
+
     @NonNull
     public LiveData<SearchCentre> getCentre() {
         return centre;
@@ -145,8 +153,19 @@ public class MapViewModel extends AndroidViewModel {
         }
     }
 
+    /** Shows a saved or deleted spot without asking Geoapify again. */
+    public void reloadCommunity() {
+        if (centre.getValue() != null) {
+            load(centre.getValue(), false);
+        }
+    }
+
     private void search(SearchCentre around, boolean refresh) {
         throttle.onSearch(around.latitude, around.longitude);
+        load(around, refresh);
+    }
+
+    private void load(SearchCentre around, boolean refresh) {
         int number = ++searchNumber;
         nearby.setValue(new Nearby(true, nearby.getValue().result));
         repository.loadNearby(around.latitude, around.longitude, refresh)
@@ -159,11 +178,9 @@ public class MapViewModel extends AndroidViewModel {
 
     /** The user can walk up to 500 m before a new search, so distances are updated in between. */
     private NearbyResult measuredFrom(NearbyResult result) {
-        SearchCentre from = centre.getValue();
         List<SpotItem> items = new ArrayList<>();
         for (SpotItem item : result.items) {
-            items.add(item.withDistance(DistanceUtils.distanceMetres(from.latitude,
-                    from.longitude, item.getLatitude(), item.getLongitude())));
+            items.add(withDistance(item));
         }
         return new NearbyResult(items, result.placesProblem, result.placesFetchedAt,
                 result.communityProblem);

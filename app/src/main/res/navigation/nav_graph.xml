@@ -55,6 +55,12 @@
         android:name="com.example.myapplication.ui.add.AddSpotFragment"
         android:label="@string/title_add_spot" />
 
+    <!-- The same form, filled with an existing spot. Its argument is the spot key. -->
+    <fragment
+        android:id="@+id/editSpotFragment"
+        android:name="com.example.myapplication.ui.add.AddSpotFragment"
+        android:label="@string/title_edit_spot" />
+
     <fragment
         android:id="@+id/locationPickerFragment"
         android:name="com.example.myapplication.ui.add.LocationPickerFragment"
@@ -84,6 +90,11 @@
         android:id="@+id/leaderboardFragment"
         android:name="com.example.myapplication.ui.profile.LeaderboardFragment"
         android:label="@string/title_leaderboard" />
+
+    <fragment
+        android:id="@+id/checkInHistoryFragment"
+        android:name="com.example.myapplication.ui.profile.CheckInHistoryFragment"
+        android:label="@string/profile_check_in_history" />
 
     <fragment
         android:id="@+id/notificationsFragment"

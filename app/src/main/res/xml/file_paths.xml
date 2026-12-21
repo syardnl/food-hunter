@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folders that other apps may open: the camera saves a photo, the share sheet reads a QR. -->
+<paths>
+    <cache-path
+        name="camera"
+        path="camera/" />
+    <cache-path
+        name="qr"
+        path="qr/" />
+</paths>

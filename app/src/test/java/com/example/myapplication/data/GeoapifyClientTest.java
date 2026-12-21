@@ -18,6 +18,7 @@ public class GeoapifyClientTest {
     public void httpErrorsAreRecognised() {
         assertEquals(PlacesException.Reason.KEY_REJECTED, GeoapifyClient.reasonFor(401));
         assertEquals(PlacesException.Reason.DAILY_LIMIT, GeoapifyClient.reasonFor(429));
+        assertEquals(PlacesException.Reason.NOT_FOUND, GeoapifyClient.reasonFor(400));
         assertEquals(PlacesException.Reason.BAD_ANSWER, GeoapifyClient.reasonFor(500));
     }
 }

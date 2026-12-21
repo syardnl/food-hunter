@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Step 16.1 adds points, rank, streak and the pet preview. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -11,23 +10,165 @@
         android:orientation="vertical"
         android:padding="@dimen/spacing_16">
 
-        <TextView
-            android:id="@+id/name"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            android:textColor="?attr/colorOnBackground"
-            android:textSize="@dimen/text_heading"
-            tools:text="Hunter A" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- The first letter of the name. -->
+            <TextView
+                android:id="@+id/avatar"
+                android:layout_width="@dimen/avatar_size"
+                android:layout_height="@dimen/avatar_size"
+                android:background="@drawable/bg_avatar"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:textColor="@color/white"
+                android:textSize="@dimen/text_heading_large"
+                tools:text="H" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_16"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textColor="?attr/colorOnBackground"
+                    android:textSize="@dimen/text_heading"
+                    tools:text="Hunter A" />
+
+                <TextView
+                    android:id="@+id/email"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnBackground"
+                    tools:text="hunter@example.com" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Hidden until the profile has loaded. -->
+        <LinearLayout
+            android:id="@+id/stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_16"
+            android:orientation="vertical"
+            android:visibility="invisible"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/points"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="?attr/colorOnBackground"
+                tools:text="120 Hunter Points" />
+
+            <TextView
+                android:id="@+id/rank"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnBackground"
+                tools:text="Rank: Pro Hunter" />
+
+            <TextView
+                android:id="@+id/streak"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnBackground"
+                tools:text="3-day check-in streak" />
+
+            <LinearLayout
+                android:id="@+id/pet_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:background="?attr/colorSurface"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal"
+                android:padding="@dimen/spacing_12"
+                tools:ignore="UnusedAttribute">
+
+                <ImageView
+                    android:id="@+id/pet_image"
+                    android:layout_width="@dimen/review_photo_size"
+                    android:layout_height="@dimen/review_photo_size"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/pet_baby_happy" />
+
+                <TextView
+                    android:id="@+id/pet_mood"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_12"
+                    android:layout_weight="1"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Baby Nasi feels happy" />
+            </LinearLayout>
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/email"
+            android:id="@+id/problem"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_4"
             android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnBackground"
-            tools:text="hunter@example.com" />
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/pet_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_24"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/title_pet" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/leaderboard_button"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/title_leaderboard" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/history_button"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/profile_check_in_history" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/notifications_button"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/title_notifications" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/log_out_button"

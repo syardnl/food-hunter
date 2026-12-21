@@ -58,4 +58,21 @@ npm test
 
 ## Limitations
 
-The project uses the free Firebase Spark plan, so there is no trusted server. Points, check-ins and pet rewards will be written by the app and limited by `firestore.rules`. Someone with a modified app, or a faked GPS location, could still fake rewards.
+The project uses the free Firebase Spark plan, so there is no trusted server (no Cloud Functions). The app itself writes points, check-ins and pet rewards, each in one Firestore transaction, and `firestore.rules` checks them.
+
+**What the rules guarantee**
+
+- Points rise only by the exact amount: check-in +10, new spot +20, first review of a spot +5. The snack, petting Si Nasi and QR codes give 0.
+- Every reward has a permanent record in `pointEvents` that nobody can change or delete, so it cannot be claimed twice. Deleting a review or spot and adding it again gives nothing.
+- The 24-hour cooldown, weeks, months and streak days use the server's clock.
+- The leaderboards and the public profile always equal the user's own points. Nobody can write the rewards of another user.
+
+**What they cannot prevent**
+
+- **False locations.** The phone measures the distance, GPS accuracy and age of the position. Someone with a fake GPS app or a modified app can check in without being there. "Checked in nearby" is not proof of a visit.
+- **Invented Geoapify places.** The rules can check how a place ID is written, but not whether the place exists. A modified app could check in at, and review, invented places without a daily limit.
+- **Low-quality content.** A user can add up to 5 rewarded spots in 24 hours. The rules cannot tell whether a spot or review is honest, and a renamed copy of a spot counts as a new one.
+- **Pet stats.** They may be up to one hour of decay too high, which allows for phone clocks that are slightly behind. This never affects points.
+- **Several accounts.** One person can create more than one.
+
+A phone with a wrong date or time cannot earn rewards until its clock is corrected. Preventing false locations and invented places needs a trusted server, such as Cloud Functions with App Check, which needs billing.

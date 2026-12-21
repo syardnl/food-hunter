@@ -1,6 +1,7 @@
 package com.example.myapplication.service;
 
 import android.location.Location;
+import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
 
@@ -17,12 +18,19 @@ public final class LocationFix {
     public final float accuracyMetres;
     /** Epoch milliseconds. */
     public final long timeMillis;
+    private final long elapsedNanos;
 
     LocationFix(@NonNull Location location) {
         latitude = location.getLatitude();
         longitude = location.getLongitude();
         accuracyMetres = location.getAccuracy();
         timeMillis = location.getTime();
+        elapsedNanos = location.getElapsedRealtimeNanos();
+    }
+
+    /** Uses the time since boot, because the user can change the phone's clock. */
+    public long ageMillis() {
+        return TimeUnit.NANOSECONDS.toMillis(SystemClock.elapsedRealtimeNanos() - elapsedNanos);
     }
 
     /** Uses the time since boot, because the user can change the phone's clock. */
