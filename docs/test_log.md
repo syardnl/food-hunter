@@ -57,3 +57,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 3.1–4.8 final check | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` + rules tests | Pass | 63 unit tests, 27 rules tests, lint 0 errors |
 | 5.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 63 unit tests |
 | 5.1 precise, approximate, deny, deny twice | | Phone | Pending | |
+| 5.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 64 unit tests |
+| 5.2 five fixes outdoors, updates stop in background, location off | | Phone | Pending | |
