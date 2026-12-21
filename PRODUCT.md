@@ -79,8 +79,10 @@ Weak GPS indoors, a denied permission, and a poor or missing connection are norm
 - The name Food Hunter. The tagline used with it is "Hunt good food. Spend less. Grow a pet.", which the blueprint calls a working tagline.
 - Si Nasi as the character, its three stages (Baby Nasi, Hunter Nasi, Legend Nasi) and their artwork.
 - The logo: the pin with the rice character in leaves, with the green and orange wordmark (chosen 21 December 2026, replaces the first logo).
+- The purple palette: purple `#7B4FC4` for headers and main actions, lavender `#F5F0FF` behind white cards, and gold `#FBD111` for points and shared spots, never for text. The full list is in `app/src/main/res/values/colors.xml`.
+- Nunito for all text.
 
-**May change:** colours, fonts, spacing and layout.
+**May change:** spacing and layout.
 
 **Language:** English only. Malay food words such as warung and nasi stay as they are.
 
