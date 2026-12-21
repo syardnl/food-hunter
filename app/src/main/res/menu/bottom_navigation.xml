@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item ids match the destination ids in nav_graph.xml. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/mapFragment"
+        android:icon="@drawable/ic_tab_map"
+        android:title="@string/tab_map"
+        app:contentDescription="@string/tab_map_description" />
+
+    <item
+        android:id="@+id/searchFragment"
+        android:icon="@drawable/ic_tab_search"
+        android:title="@string/tab_search"
+        app:contentDescription="@string/tab_search_description" />
+
+    <item
+        android:id="@+id/addSpotFragment"
+        android:icon="@drawable/ic_tab_add"
+        android:title="@string/tab_add"
+        app:contentDescription="@string/tab_add_description" />
+
+    <item
+        android:id="@+id/favouritesFragment"
+        android:icon="@drawable/ic_tab_favourites"
+        android:title="@string/tab_favourites"
+        app:contentDescription="@string/tab_favourites_description" />
+
+    <item
+        android:id="@+id/profileFragment"
+        android:icon="@drawable/ic_tab_me"
+        android:title="@string/tab_me"
+        app:contentDescription="@string/tab_me_description" />
+</menu>

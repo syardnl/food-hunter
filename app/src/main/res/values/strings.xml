@@ -2,6 +2,37 @@
 <resources>
     <string name="app_name">Food Hunter</string>
 
+    <!-- Destination titles -->
+    <string name="title_splash">Splash</string>
+    <string name="title_login">Login</string>
+    <string name="title_sign_up">Sign up</string>
+    <string name="title_reset_password">Reset password</string>
+    <string name="title_map">Map</string>
+    <string name="title_search">Search</string>
+    <string name="title_spot_detail">Spot detail</string>
+    <string name="title_qr_scanner">QR scanner</string>
+    <string name="title_shake_result">Shake result</string>
+    <string name="title_add_spot">Add spot</string>
+    <string name="title_location_picker">Location picker</string>
+    <string name="title_review">Review</string>
+    <string name="title_favourites">Favourites</string>
+    <string name="title_profile">Profile</string>
+    <string name="title_pet">Si Nasi</string>
+    <string name="title_leaderboard">Leaderboard</string>
+    <string name="title_notifications">Notifications</string>
+
+    <!-- Bottom navigation -->
+    <string name="tab_map">Map</string>
+    <string name="tab_map_description">Map, find food near you</string>
+    <string name="tab_search">Search</string>
+    <string name="tab_search_description">Search food spots</string>
+    <string name="tab_add">Add</string>
+    <string name="tab_add_description">Add a food spot</string>
+    <string name="tab_favourites">Favourites</string>
+    <string name="tab_favourites_description">Your favourite spots</string>
+    <string name="tab_me">Me</string>
+    <string name="tab_me_description">Your profile</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/mapFragment">
+
+    <fragment
+        android:id="@+id/splashFragment"
+        android:name="com.example.myapplication.ui.auth.SplashFragment"
+        android:label="@string/title_splash" />
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.example.myapplication.ui.auth.LoginFragment"
+        android:label="@string/title_login" />
+
+    <fragment
+        android:id="@+id/signUpFragment"
+        android:name="com.example.myapplication.ui.auth.SignUpFragment"
+        android:label="@string/title_sign_up" />
+
+    <fragment
+        android:id="@+id/resetPasswordFragment"
+        android:name="com.example.myapplication.ui.auth.ResetPasswordFragment"
+        android:label="@string/title_reset_password" />
+
+    <fragment
+        android:id="@+id/mapFragment"
+        android:name="com.example.myapplication.ui.map.MapFragment"
+        android:label="@string/title_map" />
+
+    <fragment
+        android:id="@+id/searchFragment"
+        android:name="com.example.myapplication.ui.search.SearchFragment"
+        android:label="@string/title_search" />
+
+    <fragment
+        android:id="@+id/spotDetailFragment"
+        android:name="com.example.myapplication.ui.details.SpotDetailFragment"
+        android:label="@string/title_spot_detail" />
+
+    <fragment
+        android:id="@+id/qrScannerFragment"
+        android:name="com.example.myapplication.ui.qr.QrScannerFragment"
+        android:label="@string/title_qr_scanner" />
+
+    <fragment
+        android:id="@+id/shakeResultFragment"
+        android:name="com.example.myapplication.ui.map.ShakeResultFragment"
+        android:label="@string/title_shake_result" />
+
+    <fragment
+        android:id="@+id/addSpotFragment"
+        android:name="com.example.myapplication.ui.add.AddSpotFragment"
+        android:label="@string/title_add_spot" />
+
+    <fragment
+        android:id="@+id/locationPickerFragment"
+        android:name="com.example.myapplication.ui.add.LocationPickerFragment"
+        android:label="@string/title_location_picker" />
+
+    <fragment
+        android:id="@+id/reviewFragment"
+        android:name="com.example.myapplication.ui.details.ReviewFragment"
+        android:label="@string/title_review" />
+
+    <fragment
+        android:id="@+id/favouritesFragment"
+        android:name="com.example.myapplication.ui.favourites.FavouritesFragment"
+        android:label="@string/title_favourites" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.myapplication.ui.profile.ProfileFragment"
+        android:label="@string/title_profile" />
+
+    <fragment
+        android:id="@+id/petFragment"
+        android:name="com.example.myapplication.ui.profile.PetFragment"
+        android:label="@string/title_pet" />
+
+    <fragment
+        android:id="@+id/leaderboardFragment"
+        android:name="com.example.myapplication.ui.profile.LeaderboardFragment"
+        android:label="@string/title_leaderboard" />
+
+    <fragment
+        android:id="@+id/notificationsFragment"
+        android:name="com.example.myapplication.ui.notifications.NotificationsFragment"
+        android:label="@string/title_notifications" />
+
+    <!-- Temporary: design token preview from step 1.6 -->
+    <fragment
+        android:id="@+id/themePreviewFragment"
+        android:name="com.example.myapplication.ui.ThemePreviewFragment"
+        android:label="@string/theme_preview_title"
+        tools:layout="@layout/fragment_theme_preview" />
+</navigation>

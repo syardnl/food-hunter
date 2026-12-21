@@ -7,3 +7,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 1.6 build | 2026-12-21 | `gradlew assembleDebug` | Pass | |
 | 1.6 contrast | 2026-12-21 | WCAG 2.x formula, computed | Pass | Dark green/White 7.72:1; Cocoa/Cream 10.54:1; Cocoa/Mango 5.35:1; Cocoa/Golden 7.57:1. Pandan/White is only 4.03:1, so do not use it for small text. |
 | 1.6 screen colours | | Phone | Pending | Map > "Theme preview" debug button |
+| 1.7 build | 2026-12-21 | `gradlew assembleDebug` | Pass | |
+| 1.7 tabs, Back, hidden bottom bar | | Phone | Pending | Use the debug buttons on Map |
