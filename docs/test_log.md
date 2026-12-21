@@ -114,3 +114,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 10.2 each inline error, two quick taps on Publish create one spot | | Phone | Pending | |
 | 10.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 100 unit tests |
 | 10.3 photo upright, Retake, Remove, below 200 KB, camera permission denied | | Phone | Pending | |
+| 10.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 100 unit tests |
+| 10.4 current location, pick on map, preview, rotation while picking | | Phone | Pending | |

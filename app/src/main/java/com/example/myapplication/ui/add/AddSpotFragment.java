@@ -16,18 +16,38 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.FragmentAddSpotBinding;
 import com.example.myapplication.model.HalalStatus;
+import com.example.myapplication.model.SearchCentre;
 import com.example.myapplication.model.SpotDraft;
+import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.PhotoField;
 import com.example.myapplication.util.AccountInput;
+import com.example.myapplication.util.PermissionHelper;
+import com.example.myapplication.util.PermissionHelper.LocationAccess;
 import com.example.myapplication.util.SpotInput;
+import com.example.myapplication.viewmodel.MapViewModel;
 import com.google.android.material.textfield.TextInputLayout;
+
+import java.util.Locale;
 
 /** The form for a new community spot. */
 public class AddSpotFragment extends Fragment {
 
     private final PhotoField photoField = new PhotoField(this, () -> viewModel().photo);
 
+    private final PermissionHelper permissionHelper =
+            new PermissionHelper(this, this::onLocationAccess);
+
     private FragmentAddSpotBinding binding;
+    private LocationPreview locationPreview;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getParentFragmentManager().setFragmentResultListener(LocationPickerFragment.RESULT_KEY,
+                this, (key, picked) -> viewModel().setLocation(
+                        LocationPickerFragment.latitude(picked),
+                        LocationPickerFragment.longitude(picked), null));
+    }
 
     @Nullable
     @Override
@@ -43,7 +63,19 @@ public class AddSpotFragment extends Fragment {
         binding.backButton.setOnClickListener(
                 v -> NavHostFragment.findNavController(this).popBackStack());
         photoField.bind(binding.photoField);
-        binding.saveButton.setOnClickListener(v -> readForm(null));
+        locationPreview = new LocationPreview(binding.locationMap);
+        CreditsDialog.showOnClick(binding.locationCredits);
+        binding.currentLocationButton.setOnClickListener(v -> {
+            if (PermissionHelper.currentAccess(requireContext()) == LocationAccess.DENIED) {
+                permissionHelper.requestLocation();
+            } else {
+                viewModel().useCurrentLocation();
+            }
+        });
+        binding.pickLocationButton.setOnClickListener(v -> pickOnMap());
+        viewModel().getLocation().observe(getViewLifecycleOwner(), this::showLocation);
+        binding.saveButton.setOnClickListener(
+                v -> readForm(viewModel().getLocation().getValue().position));
         binding.priceUnknown.setOnCheckedChangeListener((box, unknown) -> showPriceFields());
     }
 
@@ -67,6 +99,56 @@ public class AddSpotFragment extends Fragment {
             binding.priceMaxLayout.setError(null);
         }
     }
+
+    // ---------- Location ----------
+
+    private void onLocationAccess(@NonNull LocationAccess access) {
+        if (access == LocationAccess.DENIED || access == LocationAccess.DENIED_PERMANENTLY) {
+            viewModel().showLocationProblem(R.string.location_denied);
+        } else {
+            viewModel().useCurrentLocation();
+        }
+    }
+
+    /** Starts at the chosen location, or else where the Map tab is. */
+    private void pickOnMap() {
+        double[] position = viewModel().getLocation().getValue().position;
+        if (position == null) {
+            SearchCentre centre = new ViewModelProvider(requireActivity())
+                    .get(MapViewModel.class).getCentre().getValue();
+            SearchCentre start = centre == null ? SearchCentre.CAMPUS : centre;
+            position = new double[]{start.latitude, start.longitude};
+        }
+        NavHostFragment.findNavController(this).navigate(R.id.locationPickerFragment,
+                LocationPickerFragment.location(position[0], position[1]));
+    }
+
+    private void showLocation(@NonNull AddSpotViewModel.Location location) {
+        double[] position = location.position;
+        int visibility = position == null ? View.GONE : View.VISIBLE;
+        binding.locationPreview.setVisibility(visibility);
+        binding.locationCredits.setVisibility(visibility);
+        binding.currentLocationButton.setEnabled(!location.searching);
+        binding.locationText.setTextColor(
+                ContextCompat.getColor(requireContext(), R.color.cocoa));
+        String text = position == null ? getString(R.string.location_none)
+                : chosenText(position, location.accuracyMetres);
+        binding.locationText.setText(location.message == 0 ? text
+                : getString(location.message) + "\n" + text);
+        if (position != null) {
+            locationPreview.show(position[0], position[1]);
+        }
+    }
+
+    private String chosenText(double[] position, @Nullable Float accuracy) {
+        String latitude = String.format(Locale.ROOT, "%.5f", position[0]);
+        String longitude = String.format(Locale.ROOT, "%.5f", position[1]);
+        return accuracy == null ? getString(R.string.location_chosen, latitude, longitude)
+                : getString(R.string.location_chosen_accuracy, latitude, longitude,
+                        Math.round(accuracy));
+    }
+
+    // ---------- Saving ----------
 
     /** Returns null after marking what is wrong. */
     @Nullable
@@ -107,6 +189,7 @@ public class AddSpotFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        locationPreview.cancel();
         binding = null;
     }
 }

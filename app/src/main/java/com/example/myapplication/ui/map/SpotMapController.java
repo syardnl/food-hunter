@@ -15,6 +15,7 @@ import com.example.myapplication.R;
 import com.example.myapplication.model.SearchCentre;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
+import com.example.myapplication.ui.MapStyles;
 import com.example.myapplication.util.DistanceUtils;
 
 import org.maplibre.android.camera.CameraPosition;
@@ -44,7 +45,6 @@ import java.util.List;
 /** Draws Food Hunter's data on the map. Call everything on the main thread. */
 final class SpotMapController {
 
-    private static final String STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
     private static final double START_ZOOM = 13.5;
     private static final int CIRCLE_STEPS = 64;
 
@@ -84,11 +84,7 @@ final class SpotMapController {
             @Nullable CameraPosition lastCamera, @NonNull TapListener tapListener) {
         this.context = context;
         this.map = map;
-        // The app shows its own credits line, which also names Geoapify.
-        map.getUiSettings().setAttributionEnabled(false);
-        map.getUiSettings().setLogoEnabled(false);
-        map.getUiSettings().setRotateGesturesEnabled(false);
-        map.getUiSettings().setTiltGesturesEnabled(false);
+        MapStyles.setUp(map);
         map.setCameraPosition(lastCamera != null ? lastCamera : new CameraPosition.Builder()
                 .target(toLatLng(SearchCentre.CAMPUS))
                 .zoom(START_ZOOM)
@@ -102,7 +98,7 @@ final class SpotMapController {
     }
 
     void loadStyle() {
-        map.setStyle(new Style.Builder().fromUri(STYLE_URL), loaded -> {
+        map.setStyle(new Style.Builder().fromUri(MapStyles.STYLE_URL), loaded -> {
             style = loaded;
             addAreaLayers(loaded);
             addSpotLayers(loaded);
