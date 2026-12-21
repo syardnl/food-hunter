@@ -352,6 +352,20 @@
     <string name="check_in_too_early">You already checked in here. You can check in again in %1$s.</string>
     <string name="check_in_refused">The check-in was refused. The spot may be deleted, or your phone\'s date and time may be wrong.</string>
 
+    <!-- Profile -->
+    <string name="rank_hunter">Hunter</string>
+    <string name="rank_pro_hunter">Pro Hunter</string>
+    <string name="rank_legend">Legend</string>
+    <string name="profile_points">%1$d Hunter Points</string>
+    <string name="profile_rank">Rank: %1$s</string>
+    <string name="profile_streak">%1$d-day check-in streak</string>
+    <string name="profile_no_streak">No check-in streak right now</string>
+    <string name="profile_pet">%1$s feels %2$s</string>
+    <string name="profile_check_in_history">Check-in history</string>
+    <string name="mood_happy">happy</string>
+    <string name="mood_hungry">hungry</string>
+    <string name="mood_weak">weak</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

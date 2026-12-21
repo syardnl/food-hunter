@@ -4,15 +4,19 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.example.myapplication.model.HunterProfile;
 import com.example.myapplication.model.HunterRank;
 import com.example.myapplication.util.AccountInput;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** Creates the private and public profile of a new user. */
 public class ProfileRepository {
@@ -44,6 +48,24 @@ public class ProfileRepository {
             }
             return null;
         });
+    }
+
+    /** Reports the private profile now and after every change. */
+    @NonNull
+    public ListenerRegistration observeProfile(@NonNull String uid,
+            @NonNull Consumer<HunterProfile> onProfile, @NonNull Consumer<Exception> onProblem) {
+        return firestore.collection("users").document(uid)
+                .addSnapshotListener((document, problem) -> {
+                    HunterProfile profile =
+                            document == null ? null : document.toObject(HunterProfile.class);
+                    if (profile != null) {
+                        onProfile.accept(profile);
+                    } else {
+                        onProblem.accept(problem != null ? problem
+                                : new FirebaseFirestoreException("No profile",
+                                        FirebaseFirestoreException.Code.NOT_FOUND));
+                    }
+                });
     }
 
     /** Must match startingUser() in firestore.rules exactly. */

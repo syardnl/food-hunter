@@ -163,3 +163,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 15.4 two quick taps give one +10, two phones at the same moment give one +10 (T10) | | Phone | Pending | |
 | 15.5 independent cooldowns | 2026-12-21 | Firestore emulator, `rewards.test.js` | Pass | Same spot refused within 24 h, accepted after 24 h; other spots and other users accepted at once. No code needed |
 | 15.5 two real spots one after the other (T11) | | Phone | Pending | |
+| 16.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 120 unit tests |
+| 16.1 values update within seconds after a check-in; 99, 100 and 500 points show Hunter, Pro Hunter and Legend | | Phone | Pending | |
