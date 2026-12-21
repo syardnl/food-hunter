@@ -72,7 +72,7 @@ public class QrScannerFragment extends Fragment {
     private void onScanned(@Nullable String text) {
         NavController navigation = NavHostFragment.findNavController(this);
         NavDestination current = navigation.getCurrentDestination();
-        if (binding == null || current == null || current.getId() != R.id.qrScannerFragment) {
+        if (current == null || current.getId() != R.id.qrScannerFragment) {
             return; // Already opened.
         }
         String spotKey = QrPayloadCodec.decode(text);
@@ -152,6 +152,8 @@ public class QrScannerFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        // Pausing keeps the listener, so a code that is already waiting would still arrive.
+        binding.scanner.getBarcodeView().stopDecoding();
         binding = null;
     }
 }

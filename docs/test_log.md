@@ -206,3 +206,7 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 20.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 144 unit tests |
 | 20.4 half a form and its photo stay after turning the phone, and with Don't keep activities; no crash | | Phone | Pending | |
 | 18.1–20.4 final check | 2026-12-21 | `gradlew assembleDebug assembleRelease assembleDebugAndroidTest testDebugUnitTest lintDebug` + all rules tests | Pass | 144 unit tests, 64 rules tests, lint 0 errors. The release APK is unsigned. No sensor, vibration, notification, push message, rotation or TalkBack was tested on a phone |
+| Check-in timer crash fix, build + unit tests + lint | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest lintDebug` | Pass | 145 unit tests, lint 0 errors. `DelayedCallbackTest` fails on the old code. It checks the source, not the running app |
+| Check in, leave Spot detail, wait more than 15 s: no crash | | Phone | Pending | Not yet tested after the fix. Before it, the app crashed about 15 s after a check-in |
+| Open a spot during its cooldown, go back, wait more than 15 s: no crash | | Phone | Pending | Not yet tested |
+| Press Back while the QR scanner is reading a code: no crash | | Phone | Pending | Not yet tested |
