@@ -83,3 +83,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 8.2 typing nasi, clearing the field | | Phone | Pending | |
 | 8.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 90 unit tests |
 | 8.3 each filter and combinations (T05) | | Phone | Pending | |
+| 8.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 92 unit tests |
+| 8.4 nearest, cheapest, best rated | | Phone | Pending | |

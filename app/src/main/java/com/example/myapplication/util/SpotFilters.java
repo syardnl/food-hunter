@@ -8,6 +8,8 @@ import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -29,7 +31,26 @@ public final class SpotFilters {
                 matches.add(spot);
             }
         }
+        Collections.sort(matches, comparator(filter.sort));
         return matches;
+    }
+
+    /** Equal spots are ordered by name. */
+    private static Comparator<SpotItem> comparator(SpotFilter.Sort sort) {
+        Comparator<SpotItem> order;
+        switch (sort) {
+            case CHEAPEST:
+                order = Comparator.comparingInt(spot -> spot.getPriceMinSen() == null
+                        ? Integer.MAX_VALUE : spot.getPriceMinSen());
+                break;
+            case BEST_RATED:
+                // No rating counts as 0, which is below every real rating.
+                order = Comparator.comparingDouble(spot -> -spot.getAverageRating());
+                break;
+            default:
+                order = Comparator.comparingDouble(SpotItem::getDistanceMetres);
+        }
+        return order.thenComparing(SpotItem::getName, String.CASE_INSENSITIVE_ORDER);
     }
 
     /** Unknown and impossible prices only match "any price". */

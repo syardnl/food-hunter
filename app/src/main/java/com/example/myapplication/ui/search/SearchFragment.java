@@ -105,6 +105,8 @@ public class SearchFragment extends Fragment {
                 viewModel.setFilter(filter().withHalal(selectedHalal())));
         binding.distanceChips.setOnCheckedStateChangeListener((group, ids) ->
                 viewModel.setFilter(filter().withMaxDistance(selectedDistance())));
+        binding.sortChips.setOnCheckedStateChangeListener((group, ids) ->
+                viewModel.setFilter(filter().withSort(selectedSort())));
     }
 
     /** Does nothing for chips that are already selected, so this cannot loop. */
@@ -117,6 +119,9 @@ public class SearchFragment extends Fragment {
                 : filter.halal == HalalStatus.NON_HALAL ? R.id.halal_non : R.id.halal_all);
         binding.distanceChips.check(filter.maxDistanceMetres == 500 ? R.id.distance_500
                 : filter.maxDistanceMetres == 1000 ? R.id.distance_1000 : R.id.distance_3000);
+        binding.sortChips.check(filter.sort == SpotFilter.Sort.CHEAPEST ? R.id.sort_by_cheapest
+                : filter.sort == SpotFilter.Sort.BEST_RATED ? R.id.sort_by_rating
+                : R.id.sort_by_nearest);
     }
 
     @Nullable
@@ -138,6 +143,14 @@ public class SearchFragment extends Fragment {
         int id = binding.distanceChips.getCheckedChipId();
         return id == R.id.distance_500 ? 500 : id == R.id.distance_1000 ? 1000
                 : SpotFilter.DEFAULT.maxDistanceMetres;
+    }
+
+    @NonNull
+    private SpotFilter.Sort selectedSort() {
+        int id = binding.sortChips.getCheckedChipId();
+        return id == R.id.sort_by_cheapest ? SpotFilter.Sort.CHEAPEST
+                : id == R.id.sort_by_rating ? SpotFilter.Sort.BEST_RATED
+                : SpotFilter.Sort.NEAREST;
     }
 
     private void applyQuery() {

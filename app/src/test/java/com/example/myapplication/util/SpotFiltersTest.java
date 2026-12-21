@@ -58,6 +58,23 @@ public class SpotFiltersTest {
                 .withQuery("nasi")));
     }
 
+    @Test
+    public void sortingPutsUnknownValuesLast() {
+        assertEquals("CBAD", order(SpotFilter.DEFAULT));
+        assertEquals("ABDC", order(SpotFilter.DEFAULT.withSort(SpotFilter.Sort.CHEAPEST)));
+        assertEquals("BADC", order(SpotFilter.DEFAULT.withSort(SpotFilter.Sort.BEST_RATED)));
+    }
+
+    @Test
+    public void equalSpotsAreOrderedByName() {
+        SpotItem second = spot("2", "banana", null, 500, null, HalalStatus.UNKNOWN, 10, 0, 0);
+        SpotItem first = spot("1", "Apple", null, 500, null, HalalStatus.UNKNOWN, 10, 0, 0);
+        for (SpotFilter.Sort sort : SpotFilter.Sort.values()) {
+            assertEquals("Apple", SpotFilters.apply(Arrays.asList(second, first),
+                    SpotFilter.DEFAULT.withSort(sort)).get(0).getName());
+        }
+    }
+
     /** The matching spots as sorted letters, because these tests are not about the order. */
     private static String names(SpotFilter filter) {
         char[] letters = order(filter).toCharArray();
