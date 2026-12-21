@@ -2,12 +2,10 @@ package com.example.myapplication.ui.details;
 
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
-import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -34,6 +32,7 @@ import com.example.myapplication.model.Review;
 import com.example.myapplication.model.ReviewItem;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
+import com.example.myapplication.service.Haptics;
 import com.example.myapplication.service.LocationProvider;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
@@ -218,9 +217,7 @@ public class SpotDetailFragment extends Fragment {
                 .setView(views.getRoot())
                 .setPositiveButton(R.string.check_in_done_button, null)
                 .show();
-        // A short vibration that needs no permission and respects the phone's touch settings.
-        binding.getRoot().performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.LONG_PRESS);
+        Haptics.success(requireContext());
         viewModel.loadReviews(spotKey()); // An older review now has the badge.
     }
 

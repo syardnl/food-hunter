@@ -31,7 +31,7 @@ Where this file and the blueprint or the implementation plan disagree, this file
 | 10.5–10.7 | One Firestore transaction instead of an upload followed by a write, so there is nothing to clean up after a failure. |
 | 11.2, 14.5 | The app updates the rating totals in the same transaction as the review, and the rules check the result. |
 | 14.1–14.7 | Replaced by 14.8, which follows the same reward rules. Limits: README, section Limitations. |
-| 15.3 | The vibration uses Android's touch feedback, because the vibration helper belongs to step 18.1. |
+| 15.3 | The check-in vibration uses the helper from step 18.1. |
 | 16.2 | The history stores the spot's name, so old entries cost no Geoapify credit and still work after a spot is deleted. |
 | 16.3 | Ties are ordered by UID in descending order. That needs no extra Firestore index. |
 | 19.6 Automatic review push | Not possible as planned, because it needs a trusted server. |
