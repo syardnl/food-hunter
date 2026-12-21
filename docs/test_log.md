@@ -79,3 +79,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 7.4 airplane mode error and Retry, saved places message, empty state | | Phone | Pending | |
 | 8.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 87 unit tests |
 | 8.1 normal and largest font, TalkBack reads one sentence per spot | | Phone | Pending | |
+| 8.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 88 unit tests |
+| 8.2 typing nasi, clearing the field | | Phone | Pending | |

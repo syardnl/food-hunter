@@ -12,6 +12,7 @@ import com.example.myapplication.data.NearbyResult;
 import com.example.myapplication.data.SearchThrottle;
 import com.example.myapplication.data.SpotRepository;
 import com.example.myapplication.model.SearchCentre;
+import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.service.LocationFix;
 import com.example.myapplication.util.DistanceUtils;
@@ -45,6 +46,8 @@ public class MapViewModel extends AndroidViewModel {
     private final SpotRepository repository;
     private final SearchThrottle throttle = new SearchThrottle();
     private final MutableLiveData<Nearby> nearby = new MutableLiveData<>(new Nearby(false, null));
+    private final MutableLiveData<SpotFilter> filter =
+            new MutableLiveData<>(SpotFilter.DEFAULT);
     /** Counts searches, so that a slow old search cannot replace a newer one. */
     private int searchNumber;
 
@@ -69,6 +72,15 @@ public class MapViewModel extends AndroidViewModel {
     @NonNull
     public LiveData<Nearby> getNearby() {
         return nearby;
+    }
+
+    @NonNull
+    public LiveData<SpotFilter> getFilter() {
+        return filter;
+    }
+
+    public void setFilter(@NonNull SpotFilter newFilter) {
+        filter.setValue(newFilter);
     }
 
     /** Returns null if the spot is not among the nearby results. */

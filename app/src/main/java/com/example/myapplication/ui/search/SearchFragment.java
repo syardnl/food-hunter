@@ -1,6 +1,10 @@
 package com.example.myapplication.ui.search;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,12 +18,14 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.FragmentSearchBinding;
+import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.NearbyMessageView;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.details.SpotDetailFragment;
+import com.example.myapplication.util.SpotFilters;
 import com.example.myapplication.viewmodel.MapViewModel;
 
 import java.util.Collections;
@@ -27,6 +33,11 @@ import java.util.List;
 
 /** Lists the spots that the map has loaded. It never starts a search by itself. */
 public class SearchFragment extends Fragment {
+
+    private static final long TYPING_PAUSE_MILLIS = 300;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable applyQuery = this::applyQuery;
 
     private FragmentSearchBinding binding;
     private MapViewModel viewModel;
@@ -48,11 +59,50 @@ public class SearchFragment extends Fragment {
                 R.id.spotDetailFragment, SpotDetailFragment.arguments(spot.getSpotKey())));
         binding.results.setAdapter(adapter);
         binding.results.setItemAnimator(null);
+        setUpFilters();
         CreditsDialog.showOnClick(binding.credits);
         viewModel.getNearby().observe(getViewLifecycleOwner(), nearby -> {
             NearbyMessageView.render(binding.nearby, nearby, viewModel::refresh, this::addSpot);
             showResults();
         });
+        viewModel.getFilter().observe(getViewLifecycleOwner(), filter -> showResults());
+    }
+
+    private void setUpFilters() {
+        // The view model remembers the choices, also when they are changed on the map.
+        binding.filters.setSaveFromParentEnabled(false);
+        binding.query.setText(filter().query);
+        binding.query.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                // Only the final text matters.
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                // Only the final text matters.
+            }
+
+            @Override
+            public void afterTextChanged(Editable text) {
+                handler.removeCallbacks(applyQuery);
+                handler.postDelayed(applyQuery, TYPING_PAUSE_MILLIS);
+            }
+        });
+    }
+
+    private void applyQuery() {
+        viewModel.setFilter(filter().withQuery(String.valueOf(binding.query.getText())));
+    }
+
+    @NonNull
+    private SpotFilter filter() {
+        return viewModel.getFilter().getValue();
+    }
+
+    private void clearFilters() {
+        binding.query.setText("");
+        viewModel.setFilter(SpotFilter.DEFAULT);
     }
 
     private void addSpot() {
@@ -76,8 +126,13 @@ public class SearchFragment extends Fragment {
             return;
         }
         List<SpotItem> all = nearby.result.items;
-        List<SpotItem> shown = all;
+        List<SpotItem> shown = SpotFilters.apply(all, filter());
         adapter.submitList(shown);
+        if (shown.isEmpty() && !all.isEmpty()) {
+            binding.resultsCount.setText(R.string.search_no_match);
+            showButton(R.string.action_clear_filters, this::clearFilters);
+            return;
+        }
         binding.resultsCount.setText(
                 getString(R.string.search_count, shown.size(), all.size()));
     }
@@ -91,6 +146,7 @@ public class SearchFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        handler.removeCallbacks(applyQuery);
         binding = null;
     }
 }
