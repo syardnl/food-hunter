@@ -16,11 +16,15 @@ import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.service.LocationFix;
 import com.example.myapplication.util.DistanceUtils;
+import com.example.myapplication.util.RandomSpot;
+import com.example.myapplication.util.SpotFilters;
 
 import org.maplibre.android.camera.CameraPosition;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 /** Shared by Map and Search. Belongs to the activity, so it survives switching tabs. */
 public class MapViewModel extends AndroidViewModel {
@@ -43,6 +47,7 @@ public class MapViewModel extends AndroidViewModel {
         }
     }
 
+    private final Random random = new Random();
     private final SpotRepository repository;
     private final SearchThrottle throttle = new SearchThrottle();
     private final MutableLiveData<Nearby> nearby = new MutableLiveData<>(new Nearby(false, null));
@@ -81,6 +86,20 @@ public class MapViewModel extends AndroidViewModel {
 
     public void setFilter(@NonNull SpotFilter newFilter) {
         filter.setValue(newFilter);
+    }
+
+    /** The filter of Search, except the search words, which are not visible on the map. */
+    @NonNull
+    public List<SpotItem> spotsOnMap() {
+        NearbyResult result = nearby.getValue().result;
+        return result == null ? Collections.emptyList()
+                : SpotFilters.apply(result.items, filter.getValue().withQuery(""));
+    }
+
+    /** A random spot from the map, or null if the map shows none. */
+    @Nullable
+    public SpotItem surprise(@Nullable String lastKey) {
+        return RandomSpot.pick(spotsOnMap(), lastKey, random);
     }
 
     /** Returns null if the spot is not among the nearby results. */

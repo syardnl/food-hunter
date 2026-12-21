@@ -183,3 +183,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 18.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 123 unit tests |
 | 18.1 one pulse and two pulses are felt; no crash on API 24 | | Phone | Pending | |
 | 18.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 130 unit tests |
+| 18.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 133 unit tests |
+| 18.3 shake on Map opens one result with a vibration; nothing on other tabs; empty message; Surprise me works; threshold tuned with 3 people (T14) | | Phone | Pending | |

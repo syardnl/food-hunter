@@ -29,8 +29,10 @@ import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.SearchCentre;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
+import com.example.myapplication.service.Haptics;
 import com.example.myapplication.service.LocationFix;
 import com.example.myapplication.service.LocationProvider;
+import com.example.myapplication.service.ShakeDetector;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.NearbyMessageView;
 import com.example.myapplication.ui.SpotText;
@@ -39,7 +41,6 @@ import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.details.SpotDetailFragment;
 import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.PermissionHelper.LocationAccess;
-import com.example.myapplication.util.SpotFilters;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.MapViewModel.LocationStatus;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -60,6 +61,7 @@ public class MapFragment extends Fragment {
     private FragmentMapBinding binding;
     private MapViewModel viewModel;
     private LocationProvider locationProvider;
+    private ShakeDetector shakeDetector;
     /** Null until the map engine is ready. */
     @Nullable
     private SpotMapController map;
@@ -73,6 +75,7 @@ public class MapFragment extends Fragment {
         super.onCreate(savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(MapViewModel.class);
         locationProvider = new LocationProvider(requireContext());
+        shakeDetector = new ShakeDetector(requireContext(), this::onShake);
     }
 
     @Nullable
@@ -144,6 +147,9 @@ public class MapFragment extends Fragment {
             }
         });
         CreditsDialog.showOnClick(binding.credits);
+        binding.surpriseButton.setOnClickListener(v -> surprise());
+        binding.shakeHint.setText(shakeDetector.isAvailable()
+                ? R.string.map_shake_hint : R.string.map_no_shake_hint);
         setUpDebugMenu();
     }
 
@@ -164,14 +170,12 @@ public class MapFragment extends Fragment {
         showMarkers();
     }
 
-    /** Uses the same filter as Search, except the search words, which are not visible here. */
     private void showMarkers() {
         NearbyResult result = viewModel.getNearby().getValue().result;
         if (result == null) {
             return;
         }
-        List<SpotItem> spots = SpotFilters.apply(result.items,
-                filter().withQuery(""));
+        List<SpotItem> spots = viewModel.spotsOnMap();
         binding.noMatch.setVisibility(
                 spots.isEmpty() && !result.items.isEmpty() ? View.VISIBLE : View.GONE);
         if (map != null) {
@@ -230,12 +234,39 @@ public class MapFragment extends Fragment {
                 .navigate(R.id.spotDetailFragment, SpotDetailFragment.arguments(spotKey)));
     }
 
+    // ---------- Shake ----------
+
+    private void onShake() {
+        // Not while a dialog or the notification shade is in front of the map.
+        if (isResumed() && binding.getRoot().hasWindowFocus()) {
+            surprise();
+        }
+    }
+
+    private void surprise() {
+        Haptics.pulse(requireContext());
+        NearbyResult result = viewModel.getNearby().getValue().result;
+        SpotItem spot = viewModel.surprise(null);
+        if (spot != null) {
+            NavHostFragment.findNavController(this).navigate(R.id.shakeResultFragment,
+                    ShakeResultFragment.arguments(spot.getSpotKey()));
+        } else if (result == null || result.items.isEmpty()) {
+            Snackbar.make(binding.getRoot(), result == null ? R.string.surprise_wait
+                    : R.string.surprise_nothing, Snackbar.LENGTH_LONG).show();
+        } else {
+            Snackbar.make(binding.getRoot(), R.string.surprise_no_match, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.action_clear_filters,
+                            v -> viewModel.setFilter(SpotFilter.DEFAULT)).show();
+        }
+    }
+
     // ---------- Location ----------
 
     @Override
     public void onResume() {
         super.onResume();
         binding.mapView.onResume();
+        shakeDetector.start();
         if (PermissionHelper.currentAccess(requireContext()) != LocationAccess.DENIED) {
             useLocation(false);
         } else if (!viewModel.permissionAsked) {
@@ -442,6 +473,7 @@ public class MapFragment extends Fragment {
 
     @Override
     public void onPause() {
+        shakeDetector.stop();
         locationProvider.stopUpdates();
         binding.mapView.onPause();
         super.onPause();

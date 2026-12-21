@@ -11,7 +11,7 @@
     <string name="title_search">Search</string>
     <string name="title_spot_detail">Spot detail</string>
     <string name="title_qr_scanner">QR scanner</string>
-    <string name="title_shake_result">Shake result</string>
+    <string name="title_shake_result">How about this one?</string>
     <string name="title_add_spot">Add spot</string>
     <string name="title_location_picker">Location picker</string>
     <string name="title_review">Review</string>
@@ -400,6 +400,16 @@
     <string name="pet_snack_wait">Si Nasi had today\'s snack. The next one is in %1$s.</string>
     <string name="pet_tap_wait">Si Nasi is happy for now. Pet again in %1$s.</string>
     <string name="pet_refused">That was refused. Your phone\'s date and time may be wrong.</string>
+
+    <!-- Shake and surprise -->
+    <string name="action_surprise">Surprise me</string>
+    <string name="action_details">Details</string>
+    <string name="action_try_another">Try another</string>
+    <string name="map_no_shake_hint">Can\'t decide? Let Food Hunter choose a spot.</string>
+    <string name="surprise_wait">Food spots are not loaded yet. Try again in a moment.</string>
+    <string name="surprise_no_match">Nothing nearby matches your filters.</string>
+    <string name="surprise_nothing">No food spots were found nearby.</string>
+    <string name="surprise_gone">This pick is no longer on the map. Go back and try again.</string>
 
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
