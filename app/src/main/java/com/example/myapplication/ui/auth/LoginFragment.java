@@ -1,6 +1,7 @@
 package com.example.myapplication.ui.auth;
 
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,6 +25,9 @@ public class LoginFragment extends Fragment {
 
     private FragmentLoginBinding binding;
     private AuthViewModel viewModel;
+    /** Not null while the Google account picker is open. */
+    @Nullable
+    private CancellationSignal googleRequest;
 
     @Nullable
     @Override
@@ -51,6 +55,7 @@ public class LoginFragment extends Fragment {
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
         binding.signInButton.setOnClickListener(v -> signIn());
+        binding.googleButton.setOnClickListener(v -> signInWithGoogle());
         binding.password.setOnEditorActionListener((v, actionId, event) -> {
             signIn();
             return true;
@@ -69,6 +74,33 @@ public class LoginFragment extends Fragment {
         if (emailOk && passwordOk) {
             viewModel.signIn(email, password);
         }
+    }
+
+    private void signInWithGoogle() {
+        if (googleRequest != null) {
+            return;
+        }
+        googleRequest = new CancellationSignal();
+        GoogleSignIn.requestIdToken(requireActivity(), googleRequest, new GoogleSignIn.Callback() {
+            @Override
+            public void onIdToken(@NonNull String idToken) {
+                googleRequest = null;
+                viewModel.signInWithGoogle(idToken);
+            }
+
+            @Override
+            public void onCancelled() {
+                googleRequest = null;
+            }
+
+            @Override
+            public void onError(@NonNull AuthError error) {
+                googleRequest = null;
+                if (binding != null) {
+                    showError(error);
+                }
+            }
+        });
     }
 
     private void render(@NonNull AuthViewModel.State state) {
@@ -105,6 +137,9 @@ public class LoginFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (googleRequest != null) {
+            googleRequest.cancel();
+        }
         binding = null;
     }
 }

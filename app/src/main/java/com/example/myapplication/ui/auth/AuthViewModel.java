@@ -50,6 +50,12 @@ public class AuthViewModel extends AndroidViewModel {
         }
     }
 
+    public void signInWithGoogle(@NonNull String idToken) {
+        if (start()) {
+            repository.signInWithGoogle(idToken, finish());
+        }
+    }
+
     public void register(@NonNull String name, @NonNull String email, @NonNull String password) {
         if (start()) {
             repository.register(name, email, password, finish());

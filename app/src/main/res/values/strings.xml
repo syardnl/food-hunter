@@ -75,6 +75,10 @@
     <string name="action_send_reset_link">Send reset link</string>
     <string name="reset_neutral_message">If an account exists, a reset link has been sent. Check your inbox and spam folder.</string>
 
+    <!-- Google sign-in -->
+    <string name="error_google_not_configured">Google sign-in is not set up in this build yet. Use email instead.</string>
+    <string name="error_no_google_account">No Google account on this phone. Add one in Settings, or use email.</string>
+
     <!-- Temporary session buttons, debug builds only -->
     <string name="debug_clear_guest">Debug: clear guest flag and go to Login</string>
 

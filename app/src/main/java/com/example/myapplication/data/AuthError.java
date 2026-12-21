@@ -16,6 +16,8 @@ public enum AuthError {
     WEAK_PASSWORD(R.string.error_weak_password),
     NETWORK(R.string.error_network),
     TOO_MANY_REQUESTS(R.string.error_too_many_requests),
+    GOOGLE_NOT_CONFIGURED(R.string.error_google_not_configured),
+    NO_GOOGLE_ACCOUNT(R.string.error_no_google_account),
     PROFILE_FAILED(R.string.error_profile_failed),
     ACCOUNT_DISABLED(R.string.error_account_disabled),
     NOT_ENABLED(R.string.error_sign_in_not_enabled),
