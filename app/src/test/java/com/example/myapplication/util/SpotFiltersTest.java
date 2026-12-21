@@ -3,6 +3,7 @@ package com.example.myapplication.util;
 import static org.junit.Assert.assertEquals;
 
 import com.example.myapplication.model.HalalStatus;
+import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.Spot;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
@@ -34,6 +35,27 @@ public class SpotFiltersTest {
         assertEquals("AB", names(SpotFilter.DEFAULT.withQuery("  NaSi ")));
         assertEquals("A", names(SpotFilter.DEFAULT.withQuery("nasi   lemak")));
         assertEquals("", names(SpotFilter.DEFAULT.withQuery("pizza")));
+    }
+
+    @Test
+    public void priceAndHalalFiltersNeverGuessUnknownValues() {
+        SpotFilter any = SpotFilter.DEFAULT;
+        assertEquals("ABCD", names(any));
+        assertEquals("A", names(any.withPrice(PriceBand.UP_TO_RM7)
+                .withHalal(HalalStatus.HALAL)));
+        assertEquals("B", names(any.withPrice(PriceBand.RM7_01_TO_RM15)));
+        assertEquals("D", names(any.withPrice(PriceBand.ABOVE_RM15)));
+        assertEquals("AD", names(any.withHalal(HalalStatus.HALAL)));
+        assertEquals("B", names(any.withHalal(HalalStatus.NON_HALAL)));
+    }
+
+    @Test
+    public void distanceAndTextCombineWithTheOtherFilters() {
+        assertEquals("BC", names(SpotFilter.DEFAULT.withMaxDistance(500)));
+        assertEquals("ABC", names(SpotFilter.DEFAULT.withMaxDistance(1000)));
+        assertEquals("B", names(SpotFilter.DEFAULT.withMaxDistance(500).withQuery("nasi")));
+        assertEquals("A", names(SpotFilter.DEFAULT.withHalal(HalalStatus.HALAL)
+                .withQuery("nasi")));
     }
 
     /** The matching spots as sorted letters, because these tests are not about the order. */

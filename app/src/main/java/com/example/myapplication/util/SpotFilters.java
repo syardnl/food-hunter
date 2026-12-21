@@ -3,6 +3,7 @@ package com.example.myapplication.util;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 
@@ -22,11 +23,23 @@ public final class SpotFilters {
         String query = normalise(filter.query);
         List<SpotItem> matches = new ArrayList<>();
         for (SpotItem spot : spots) {
-            if (matchesText(spot, query)) {
+            if (matchesText(spot, query) && matchesPrice(spot, filter.price)
+                    && (filter.halal == null || filter.halal == spot.getHalalStatus())
+                    && spot.getDistanceMetres() <= filter.maxDistanceMetres) {
                 matches.add(spot);
             }
         }
         return matches;
+    }
+
+    /** Unknown and impossible prices only match "any price". */
+    private static boolean matchesPrice(SpotItem spot, @Nullable PriceBand wanted) {
+        if (wanted == null) {
+            return true;
+        }
+        Integer min = spot.getPriceMinSen();
+        Integer max = spot.getPriceMaxSen();
+        return PriceRules.isValidRange(min, max) && PriceRules.bandFor(min, max) == wanted;
     }
 
     private static boolean matchesText(SpotItem spot, String query) {

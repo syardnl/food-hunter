@@ -18,6 +18,8 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.FragmentSearchBinding;
+import com.example.myapplication.model.HalalStatus;
+import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.ui.CreditsDialog;
@@ -65,12 +67,16 @@ public class SearchFragment extends Fragment {
             NearbyMessageView.render(binding.nearby, nearby, viewModel::refresh, this::addSpot);
             showResults();
         });
-        viewModel.getFilter().observe(getViewLifecycleOwner(), filter -> showResults());
+        viewModel.getFilter().observe(getViewLifecycleOwner(), filter -> {
+            showSelectedChips(filter);
+            showResults();
+        });
     }
 
     private void setUpFilters() {
         // The view model remembers the choices, also when they are changed on the map.
         binding.filters.setSaveFromParentEnabled(false);
+        setUpChips();
         binding.query.setText(filter().query);
         binding.query.addTextChangedListener(new TextWatcher() {
             @Override
@@ -89,6 +95,49 @@ public class SearchFragment extends Fragment {
                 handler.postDelayed(applyQuery, TYPING_PAUSE_MILLIS);
             }
         });
+    }
+
+    private void setUpChips() {
+        showSelectedChips(filter());
+        binding.priceChips.setOnCheckedStateChangeListener((group, ids) ->
+                viewModel.setFilter(filter().withPrice(selectedPrice())));
+        binding.halalChips.setOnCheckedStateChangeListener((group, ids) ->
+                viewModel.setFilter(filter().withHalal(selectedHalal())));
+        binding.distanceChips.setOnCheckedStateChangeListener((group, ids) ->
+                viewModel.setFilter(filter().withMaxDistance(selectedDistance())));
+    }
+
+    /** Does nothing for chips that are already selected, so this cannot loop. */
+    private void showSelectedChips(@NonNull SpotFilter filter) {
+        binding.priceChips.check(filter.price == PriceBand.UP_TO_RM7 ? R.id.price_up_to_rm7
+                : filter.price == PriceBand.RM7_01_TO_RM15 ? R.id.price_middle
+                : filter.price == PriceBand.ABOVE_RM15 ? R.id.price_above_rm15
+                : R.id.price_any);
+        binding.halalChips.check(filter.halal == HalalStatus.HALAL ? R.id.halal_only
+                : filter.halal == HalalStatus.NON_HALAL ? R.id.halal_non : R.id.halal_all);
+        binding.distanceChips.check(filter.maxDistanceMetres == 500 ? R.id.distance_500
+                : filter.maxDistanceMetres == 1000 ? R.id.distance_1000 : R.id.distance_3000);
+    }
+
+    @Nullable
+    private PriceBand selectedPrice() {
+        int id = binding.priceChips.getCheckedChipId();
+        return id == R.id.price_up_to_rm7 ? PriceBand.UP_TO_RM7
+                : id == R.id.price_middle ? PriceBand.RM7_01_TO_RM15
+                : id == R.id.price_above_rm15 ? PriceBand.ABOVE_RM15 : null;
+    }
+
+    @Nullable
+    private HalalStatus selectedHalal() {
+        int id = binding.halalChips.getCheckedChipId();
+        return id == R.id.halal_only ? HalalStatus.HALAL
+                : id == R.id.halal_non ? HalalStatus.NON_HALAL : null;
+    }
+
+    private int selectedDistance() {
+        int id = binding.distanceChips.getCheckedChipId();
+        return id == R.id.distance_500 ? 500 : id == R.id.distance_1000 ? 1000
+                : SpotFilter.DEFAULT.maxDistanceMetres;
     }
 
     private void applyQuery() {
