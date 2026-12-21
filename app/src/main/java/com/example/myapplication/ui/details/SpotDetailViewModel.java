@@ -11,6 +11,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.example.myapplication.data.SpotRepository;
 import com.example.myapplication.data.SpotUnavailableException;
 import com.example.myapplication.model.SpotItem;
+import com.example.myapplication.util.SpotKeys;
 
 /** Loads one spot by its canonical key. */
 public class SpotDetailViewModel extends AndroidViewModel {
@@ -37,6 +38,7 @@ public class SpotDetailViewModel extends AndroidViewModel {
     }
 
     private final SpotRepository spots;
+    private final MutableLiveData<Outcome> deletion = new MutableLiveData<>();
     private final MutableLiveData<State> state =
             new MutableLiveData<>(new State(false, null, null));
 
@@ -48,6 +50,39 @@ public class SpotDetailViewModel extends AndroidViewModel {
     @NonNull
     public LiveData<State> getState() {
         return state;
+    }
+
+    /** One attempt to change something. Null while nothing has been tried. */
+    public static final class Outcome {
+
+        public final boolean working;
+        /** Null if it worked, or if it is still working. */
+        @Nullable
+        public final Exception problem;
+
+        private Outcome(boolean working, @Nullable Exception problem) {
+            this.working = working;
+            this.problem = problem;
+        }
+    }
+
+    @NonNull
+    public LiveData<Outcome> getDeletion() {
+        return deletion;
+    }
+
+    public void deletionProblemShown() {
+        deletion.setValue(null);
+    }
+
+    public void delete(@NonNull String spotKey, @NonNull String uid) {
+        if (deletion.getValue() != null) {
+            return;
+        }
+        deletion.setValue(new Outcome(true, null));
+        spots.deleteSpot(SpotKeys.parse(spotKey).getId(), uid)
+                .addOnSuccessListener(ignored -> deletion.setValue(new Outcome(false, null)))
+                .addOnFailureListener(e -> deletion.setValue(new Outcome(false, e)));
     }
 
     /** Also call this when the screen is shown again, because an edit may have changed it. */

@@ -152,6 +152,21 @@ public class SpotRepository {
         });
     }
 
+    /** Hides the spot for good and deletes its photo. Reviews, points and check-ins stay. */
+    @NonNull
+    public Task<Void> deleteSpot(@NonNull String spotId, @NonNull String uid) {
+        DocumentReference spot = firestore.collection("spots").document(spotId);
+        DocumentReference photoDocument = firestore.document(Photo.spotPath(spotId));
+        return firestore.runTransaction(transaction -> {
+            boolean hadPhoto =
+                    Boolean.TRUE.equals(transaction.get(spot).getBoolean("hasPhoto"));
+            transaction.update(spot, "status", SpotStatus.DELETED.name(), "hasPhoto", false,
+                    "updatedAt", FieldValue.serverTimestamp());
+            PhotoRepository.apply(transaction, photoDocument, uid, PhotoChange.REMOVE, hadPhoto);
+            return null;
+        });
+    }
+
     @VisibleForTesting
     static Map<String, Object> fields(@NonNull SpotDraft draft, boolean hasPhoto) {
         Map<String, Object> fields = new HashMap<>();

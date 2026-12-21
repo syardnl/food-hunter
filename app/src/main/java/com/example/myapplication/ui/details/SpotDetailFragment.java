@@ -31,6 +31,7 @@ import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.util.Directions;
 import com.example.myapplication.viewmodel.MapViewModel;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 /** Everything about one spot. Its only argument is the canonical spot key. */
@@ -62,6 +63,7 @@ public class SpotDetailFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         mapViewModel = new ViewModelProvider(requireActivity()).get(MapViewModel.class);
+        viewModel = new ViewModelProvider(this).get(SpotDetailViewModel.class);
         binding.backButton.setOnClickListener(
                 v -> NavHostFragment.findNavController(this).popBackStack());
         CreditsDialog.showOnClick(binding.credits);
@@ -72,8 +74,8 @@ public class SpotDetailFragment extends Fragment {
         onAccountClick(binding.writeReviewButton, PendingAction.WRITE_REVIEW);
         binding.editButton.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.editSpotFragment, AddSpotFragment.editArguments(spotKey())));
+        viewModel.getDeletion().observe(getViewLifecycleOwner(), this::renderDeletion);
         AccountGate.onReturn(this, R.id.spotDetailFragment, this::run);
-        viewModel = new ViewModelProvider(this).get(SpotDetailViewModel.class);
         binding.retryButton.setOnClickListener(v -> viewModel.load(spotKey()));
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
         viewModel.load(spotKey());
@@ -134,6 +136,7 @@ public class SpotDetailFragment extends Fragment {
         binding.ownerActions.setVisibility(
                 spot.isOwnedBy(new AuthRepository(context).getUid()) ? View.VISIBLE : View.GONE);
         Photo photo = Photo.ofSpot(spot);
+        binding.deleteButton.setOnClickListener(v -> confirmDelete(spot));
         binding.photo.setContentDescription(photo == null ? getString(R.string.spot_no_photo)
                 : getString(R.string.spot_photo, spot.getName()));
         PhotoViews.show(binding.photo, photo, photos,
@@ -144,6 +147,38 @@ public class SpotDetailFragment extends Fragment {
                 showMessage(R.string.no_maps_app);
             }
         });
+    }
+
+    private void confirmDelete(SpotItem spot) {
+        String uid = new AuthRepository(requireContext()).getUid();
+        if (uid == null) {
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.spot_delete_title, spot.getName()))
+                .setMessage(R.string.spot_delete_message)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_delete,
+                        (dialog, which) -> viewModel.delete(spot.getSpotKey(), uid))
+                .show();
+    }
+
+    private void renderDeletion(@Nullable SpotDetailViewModel.Outcome deletion) {
+        boolean working = deletion != null && deletion.working;
+        binding.deleteButton.setEnabled(!working);
+        binding.editButton.setEnabled(!working);
+        if (deletion == null || working) {
+            return;
+        }
+        if (deletion.problem != null) {
+            showMessage(ErrorText.of(deletion.problem));
+            viewModel.deletionProblemShown();
+            return;
+        }
+        mapViewModel.reloadCommunity();
+        Snackbar.make(requireActivity().findViewById(R.id.nav_host), R.string.spot_deleted,
+                Snackbar.LENGTH_LONG).show();
+        NavHostFragment.findNavController(this).popBackStack();
     }
 
     private static void showOptional(TextView view, @Nullable String text) {

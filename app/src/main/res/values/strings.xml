@@ -256,6 +256,11 @@
     <string name="points_awarded">%1$s. +%2$d points</string>
     <string name="photo_still_working">Wait until the photo is ready</string>
 
+    <!-- Deleting a spot -->
+    <string name="spot_delete_title">Delete %1$s?</string>
+    <string name="spot_delete_message">Other users will no longer see this spot or its photo. You cannot undo this. You keep the points you earned.</string>
+    <string name="spot_deleted">Spot deleted</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>
