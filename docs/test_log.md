@@ -32,3 +32,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 3.4, 3.5 | 2026-12-21 | | Skipped | No billing, see `docs/decisions.md` |
 | 4.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | |
 | 4.1 largest font, TalkBack | | Phone | Pending | |
+| 4.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest` | Pass | 57 unit tests |
+| 4.2 AuthRepositoryTest | | Android emulator + Auth emulator | Pending | Compiles; not run |
