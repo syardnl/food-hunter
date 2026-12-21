@@ -120,6 +120,23 @@ public class ReviewRepository {
         });
     }
 
+    /** Points that were earned with the review stay. */
+    @NonNull
+    public Task<Void> deleteReview(@NonNull String spotKey, @NonNull String uid) {
+        DocumentReference review = review(spotKey, uid);
+        return firestore.runTransaction(transaction -> {
+            DocumentSnapshot before = transaction.get(review);
+            DocumentSnapshot meta = transaction.get(meta(spotKey));
+            if (before.exists()) { // It may already be deleted on another phone.
+                PhotoRepository.apply(transaction, photo(review), uid, PhotoChange.REMOVE,
+                        Boolean.TRUE.equals(before.getBoolean("hasPhoto")));
+                transaction.delete(review);
+                writeTotals(transaction, spotKey, meta, ratingOf(before), null);
+            }
+            return null;
+        });
+    }
+
     private static void writeTotals(Transaction transaction, String spotKey, DocumentSnapshot meta,
             @Nullable Integer ratingBefore, @Nullable Integer ratingAfter) {
         RatingTotals totals = new RatingTotals(number(meta, "ratingSum"),

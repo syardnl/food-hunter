@@ -45,6 +45,7 @@ public class ReviewViewModel extends ViewModel {
     private final MutableLiveData<Loaded> loaded = new MutableLiveData<>();
     private final MutableLiveData<Outcome> outcome = new MutableLiveData<>();
     private boolean loading;
+    private boolean deleting;
     private int pointsAwarded;
 
     public ReviewViewModel(@NonNull SavedStateHandle saved) {
@@ -97,9 +98,23 @@ public class ReviewViewModel extends ViewModel {
     public void save(@NonNull String spotKey, @NonNull String uid, int rating,
             @Nullable String comment) {
         if (outcome.getValue() == null) {
+            deleting = false;
             run(reviews.saveReview(spotKey, uid, rating, comment, photo.getChange())
                     .onSuccessTask(ignored -> reward(spotKey)));
         }
+    }
+
+    /** Does nothing while another attempt is running. */
+    public void delete(@NonNull String spotKey, @NonNull String uid) {
+        if (outcome.getValue() == null) {
+            deleting = true;
+            run(reviews.deleteReview(spotKey, uid));
+        }
+    }
+
+    /** True if the last attempt was to delete the review. */
+    public boolean isDeleting() {
+        return deleting;
     }
 
     /** The review is saved by now, so a failed reward is not a failed submission. */

@@ -132,3 +132,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 11.2 security rules | 2026-12-21 | Firestore emulator, `npm test` | Pass | 40 rules tests |
 | 11.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 109 unit tests |
 | 11.3 newest first, average of 3 reviews, badge after a check-in (T12) | | Phone | Pending | |
+| 11.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 109 unit tests |
+| 11.4 average correct after delete and re-create | | Phone | Pending | |

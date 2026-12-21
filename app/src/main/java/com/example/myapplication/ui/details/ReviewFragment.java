@@ -19,6 +19,7 @@ import com.example.myapplication.ui.PhotoField;
 import com.example.myapplication.util.AccountInput;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.Outcome;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 /** The signed-in user's own review of one spot. Its only argument is the spot key. */
@@ -65,6 +66,7 @@ public class ReviewFragment extends Fragment {
         viewModel().getOutcome().observe(getViewLifecycleOwner(), outcome -> render(outcome, map));
         viewModel().load(spotKey, uid, getResources().getDisplayMetrics().widthPixels);
         binding.submitButton.setOnClickListener(v -> submit(spotKey, uid));
+        binding.deleteButton.setOnClickListener(v -> confirmDelete(spotKey, uid));
         binding.rating.setOnRatingBarChangeListener((bar, rating, fromUser) -> showButtons());
     }
 
@@ -86,6 +88,7 @@ public class ReviewFragment extends Fragment {
             return;
         }
         binding.title.setText(R.string.title_edit_review);
+        binding.deleteButton.setVisibility(View.VISIBLE);
         if (viewModel().mustFillForm()) {
             binding.rating.setRating(loaded.review.getRating());
             binding.comment.setText(loaded.review.getComment());
@@ -108,6 +111,16 @@ public class ReviewFragment extends Fragment {
                 comment.isEmpty() ? null : comment);
     }
 
+    private void confirmDelete(String spotKey, String uid) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.review_delete_title)
+                .setMessage(R.string.review_delete_message)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_delete,
+                        (dialog, which) -> viewModel().delete(spotKey, uid))
+                .show();
+    }
+
     private void render(@Nullable Outcome outcome, @NonNull MapViewModel map) {
         showButtons();
         if (outcome == null) {
@@ -125,6 +138,9 @@ public class ReviewFragment extends Fragment {
     }
 
     private String successText() {
+        if (viewModel().isDeleting()) {
+            return getString(R.string.review_deleted);
+        }
         String done = getString(R.string.review_saved);
         int points = viewModel().getPointsAwarded();
         return points > 0 ? getString(R.string.points_awarded, done, points) : done;
@@ -138,7 +154,9 @@ public class ReviewFragment extends Fragment {
 
     private void showButtons() {
         boolean rated = binding.rating.getRating() >= 1;
-        binding.submitButton.setEnabled(rated && viewModel().getOutcome().getValue() == null);
+        boolean idle = viewModel().getOutcome().getValue() == null;
+        binding.submitButton.setEnabled(rated && idle);
+        binding.deleteButton.setEnabled(idle);
         binding.ratingHint.setVisibility(rated ? View.INVISIBLE : View.VISIBLE);
     }
 
