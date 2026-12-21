@@ -62,12 +62,13 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 5.2 five fixes outdoors, updates stop in background, location off | | Phone | Pending | |
 | 5.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 64 unit tests |
 | 5.3 3 km circle | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
-| 5.3 recenter, denied banner and test area, pin, credits | | Phone | Pending | |
+| 5.3 map centres on user, recenter, denied banner and test area, pin, credits | | Phone | Pending | |
 | 5.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 65 unit tests |
 | 5.4 Directions | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
 | 5.4 browser fallback, Back returns | | Phone | Pending | |
 | 6.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 71 unit tests |
 | 6.1 real eateries appear | 2026-12-21 | Xiaomi 17, Android 17 (API 37) | Pass | Tested by the user |
+| 6.1 known eateries appear near campus | | Phone | Pending | |
 | 6.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 76 unit tests |
 | 6.2 one Geoapify log line after opening Map five times, one more after refresh | | Phone | Pending | |
 | 6.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 77 unit tests |
