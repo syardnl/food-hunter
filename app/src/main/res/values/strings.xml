@@ -200,7 +200,6 @@
     <string name="rating_not_loaded">Ratings not loaded</string>
     <string name="rating_label">Food Hunter rating: %1$s</string>
     <string name="reviews_heading">Reviews</string>
-    <string name="coming_later">This feature is not ready yet</string>
 
     <!-- Logout -->
     <string name="action_log_out">Log out</string>
@@ -341,8 +340,13 @@
     <string name="check_in_needs_precise">A check-in needs your precise location. Turn on precise location for Food Hunter.</string>
     <string name="check_in_no_location">A check-in needs your location, to see that you are near the food spot.</string>
 
+
     <!-- Check-in success -->
-    <string name="check_in_done">Checked in</string>
+    <string name="check_in_points">+%1$d Hunter Points</string>
+    <string name="check_in_total">New total: %1$d points</string>
+    <string name="check_in_fed">Si Nasi has been fed!</string>
+    <string name="check_in_streak">%1$d-day streak</string>
+    <string name="check_in_done_button">Great</string>
 
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>

@@ -2,10 +2,12 @@ package com.example.myapplication.ui.details;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +25,7 @@ import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.data.Photo;
 import com.example.myapplication.data.PhotoRepository;
 import com.example.myapplication.data.RewardRepository;
+import com.example.myapplication.databinding.DialogCheckInBinding;
 import com.example.myapplication.databinding.FragmentSpotDetailBinding;
 import com.example.myapplication.databinding.ItemReviewBinding;
 import com.example.myapplication.model.Review;
@@ -187,7 +190,21 @@ public class SpotDetailFragment extends Fragment {
     }
 
     private void showCheckedIn(@NonNull RewardRepository.Result result) {
-        showMessage(R.string.check_in_done);
+        if (result.pointsAwarded == 0) {
+            return; // The button now says how long to wait.
+        }
+        DialogCheckInBinding views = DialogCheckInBinding.inflate(getLayoutInflater());
+        views.points.setText(getString(R.string.check_in_points, result.pointsAwarded));
+        views.total.setText(getString(R.string.check_in_total, result.totalPoints));
+        views.streak.setText(getString(R.string.check_in_streak, result.streak));
+        new MaterialAlertDialogBuilder(requireContext())
+                .setView(views.getRoot())
+                .setPositiveButton(R.string.check_in_done_button, null)
+                .show();
+        // A short vibration that needs no permission and respects the phone's touch settings.
+        binding.getRoot().performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.LONG_PRESS);
+        viewModel.loadReviews(spotKey()); // An older review now has the badge.
     }
 
     private void explain(@NonNull CheckInViewModel.Problem problem) {
