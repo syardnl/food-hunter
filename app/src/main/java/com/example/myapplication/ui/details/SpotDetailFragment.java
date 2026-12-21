@@ -39,6 +39,7 @@ import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.PetText;
 import com.example.myapplication.ui.PhotoViews;
+import com.example.myapplication.ui.RewardText;
 import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.TimeLeft;
 import com.example.myapplication.ui.add.AddSpotFragment;
@@ -208,6 +209,11 @@ public class SpotDetailFragment extends Fragment {
         views.points.setText(getString(R.string.check_in_points, result.pointsAwarded));
         views.total.setText(getString(R.string.check_in_total, result.totalPoints));
         views.streak.setText(getString(R.string.check_in_streak, result.streak));
+        if (result.evolvedTo != null) {
+            views.evolved.setVisibility(View.VISIBLE);
+            views.evolved.setText(getString(R.string.pet_evolved,
+                    getString(RewardText.stage(result.evolvedTo))));
+        }
         new MaterialAlertDialogBuilder(requireContext())
                 .setView(views.getRoot())
                 .setPositiveButton(R.string.check_in_done_button, null)

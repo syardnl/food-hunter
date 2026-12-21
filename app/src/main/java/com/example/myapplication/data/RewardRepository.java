@@ -62,9 +62,14 @@ public class RewardRepository {
             this.streak = streak;
             this.refusal = refusal;
             this.availableAt = availableAt;
-            PetStage stage = RankRules.petStageFor(totalPoints);
-            evolvedTo = stage == RankRules.petStageFor(totalPoints - pointsAwarded)
-                    ? null : stage;
+            evolvedTo = evolution(totalPoints - pointsAwarded, totalPoints);
+        }
+
+        /** Points never fall, so each stage is reached only once. */
+        @Nullable
+        static PetStage evolution(int pointsBefore, int pointsAfter) {
+            PetStage stage = RankRules.petStageFor(pointsAfter);
+            return stage == RankRules.petStageFor(pointsBefore) ? null : stage;
         }
 
         private static Result given(Action action, RewardPlan plan) {

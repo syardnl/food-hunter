@@ -177,3 +177,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 17.2 stats fall over hours, hungry after 8 h, weak after 24 h, never below 0 | | Phone | Pending | |
 | 17.3 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 122 unit tests |
 | 17.3 snack +30 once a day, second shows time to midnight, second tap within an hour refused, points unchanged (T15) | | Phone | Pending | |
+| 17.4 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 123 unit tests |
+| 17.4 a reward from 95 to 105 points shows the message once and changes the picture | | Phone | Pending | |
