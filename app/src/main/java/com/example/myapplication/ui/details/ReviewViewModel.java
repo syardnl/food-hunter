@@ -37,7 +37,7 @@ public class ReviewViewModel extends ViewModel {
     private static final String KEY_FILLED = "filled";
 
     @NonNull
-    public final PhotoDraft photo = new PhotoDraft();
+    public final PhotoDraft photo;
 
     private final SavedStateHandle saved;
     private final ReviewRepository reviews = new ReviewRepository();
@@ -51,6 +51,7 @@ public class ReviewViewModel extends ViewModel {
 
     public ReviewViewModel(@NonNull SavedStateHandle saved) {
         this.saved = saved;
+        photo = new PhotoDraft(saved);
     }
 
     /** Null until the answer has arrived. */

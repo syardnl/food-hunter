@@ -115,14 +115,14 @@ public class MapFragment extends Fragment {
             if (binding == null) {
                 return;
             }
-            map = new SpotMapController(requireContext(), mapLibreMap, viewModel.camera,
+            map = new SpotMapController(requireContext(), mapLibreMap, viewModel.getCamera(),
                     this::showSpotCard);
             showNearby(viewModel.getNearby().getValue());
             SearchCentre centre = viewModel.getCentre().getValue();
             if (centre != null) {
                 map.setCentre(centre);
                 lastKind = centre.kind;
-                if (viewModel.camera == null) {
+                if (viewModel.getCamera() == null) {
                     map.moveTo(centre);
                 }
             }
@@ -469,7 +469,7 @@ public class MapFragment extends Fragment {
     @Override
     public void onStop() {
         if (map != null) {
-            viewModel.camera = map.getCamera();
+            viewModel.setCamera(map.getCamera());
         }
         binding.mapView.onStop();
         super.onStop();

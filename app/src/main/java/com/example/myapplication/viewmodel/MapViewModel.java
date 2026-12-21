@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.SavedStateHandle;
 
 import com.example.myapplication.data.NearbyResult;
 import com.example.myapplication.data.SearchThrottle;
@@ -47,12 +48,14 @@ public class MapViewModel extends AndroidViewModel {
         }
     }
 
+    private static final String KEY_FILTER = "filter";
+    private static final String KEY_CAMERA = "camera";
+
     private final Random random = new Random();
     private final SpotRepository repository;
     private final SearchThrottle throttle = new SearchThrottle();
     private final MutableLiveData<Nearby> nearby = new MutableLiveData<>(new Nearby(false, null));
-    private final MutableLiveData<SpotFilter> filter =
-            new MutableLiveData<>(SpotFilter.DEFAULT);
+    private final MutableLiveData<SpotFilter> filter;
     /** Counts searches, so that a slow old search cannot replace a newer one. */
     private int searchNumber;
 
@@ -61,12 +64,24 @@ public class MapViewModel extends AndroidViewModel {
 
     /** Ask for permission at most once per session unless the user presses the button. */
     public boolean permissionAsked;
-    /** Where the user left the map. Null until the map has been shown. */
-    public CameraPosition camera;
+    /** Survives Android closing the app in the background. */
+    private final SavedStateHandle saved;
 
-    public MapViewModel(@NonNull Application application) {
+    public MapViewModel(@NonNull Application application, @NonNull SavedStateHandle saved) {
         super(application);
+        this.saved = saved;
+        filter = new MutableLiveData<>(SpotFilter.fromSaved(saved.get(KEY_FILTER)));
         repository = new SpotRepository(application);
+    }
+
+    /** Where the user left the map. Null until the map has been shown. */
+    @Nullable
+    public CameraPosition getCamera() {
+        return saved.get(KEY_CAMERA);
+    }
+
+    public void setCamera(@NonNull CameraPosition camera) {
+        saved.set(KEY_CAMERA, camera);
     }
 
     @NonNull
@@ -86,6 +101,7 @@ public class MapViewModel extends AndroidViewModel {
 
     public void setFilter(@NonNull SpotFilter newFilter) {
         filter.setValue(newFilter);
+        saved.set(KEY_FILTER, newFilter.toSaved());
     }
 
     /** The filter of Search, except the search words, which are not visible on the map. */
