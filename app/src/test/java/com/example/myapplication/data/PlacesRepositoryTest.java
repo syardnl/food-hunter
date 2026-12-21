@@ -14,6 +14,8 @@ import org.junit.Test;
 
 import java.io.File;
 import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Queue;
 
 public class PlacesRepositoryTest {
@@ -93,6 +95,8 @@ public class PlacesRepositoryTest {
         Task<Place> unknown = repository.fetchDetails("b");
         runWaiting();
         assertEquals("B", unknown.getResult().name);
+        repository.fetchDetails("b");
+        runWaiting();
         assertEquals(1, client.detailRequests);
     }
 
@@ -141,9 +145,26 @@ public class PlacesRepositoryTest {
         @Nullable
         private String answer;
         private long fetchedAt;
+        private final Map<String, String> details = new HashMap<>();
 
         FakeCache() {
             super(new File("unused"));
+        }
+
+        @Override
+        void saveDetails(@NonNull String placeId, @NonNull String answer) {
+            details.put(placeId, answer);
+        }
+
+        @Nullable
+        @Override
+        Place loadDetails(@NonNull String placeId, long maxAgeMillis) {
+            try {
+                String saved = details.get(placeId);
+                return saved == null ? null : PlacesParser.parse(saved).get(0);
+            } catch (org.json.JSONException e) {
+                throw new AssertionError(e);
+            }
         }
 
         @Override

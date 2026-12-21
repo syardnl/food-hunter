@@ -21,11 +21,15 @@ Where this file and the blueprint or the implementation plan disagree, this file
 | Step | Change |
 |---|---|
 | 1.5, 6.1–6.3 | Geoapify instead of Google: restaurants, fast food, cafes and food courts, 3 km, closest 50 (3 of the 3,000 free daily credits per search). A search runs only when the map is first opened, on refresh, or after moving more than 500 m. If it fails, the app shows the last saved answer and says so. |
-| 3.4 Storage rules | Skipped: no Cloud Storage. Rules for photo documents are written with step 10.5. |
+| 3.4 Storage rules | Skipped: no Cloud Storage. Rules for photo documents were written with steps 10.5 and 11.2. |
 | 3.5 Functions project | Skipped: no Cloud Functions. |
 | 5.3, 7.3 | MapLibre with OpenFreeMap. Without a location the map shows a labelled test area, UiTM Shah Alam *(proposed; change `SearchCentre.CAMPUS`)*. |
 | 6.1 Halal | Geoapify sometimes passes on a Halal tag from OpenStreetMap. It is shown as "from OpenStreetMap". Without a tag the status stays unknown. |
 | 7.1 | The community spots query needs the index in `firestore.indexes.json`. Create it once in the Firebase Console. |
+| 6.3 | A saved place that is not in the last nearby search costs 1 Geoapify credit when it is opened. The answer is then kept on the phone for 7 days. |
+| 10.3 | Photos are at most 200,000 bytes instead of 500 KB. |
+| 10.5–10.7 | One Firestore transaction instead of an upload followed by a write, so there is nothing to clean up after a failure. |
+| 11.2, 14.5 | The app updates the rating totals in the same transaction as the review, and the rules check the result. |
 | 14.1–14.7 | Replaced by 14.8. |
 | 19.6 Automatic review push | Not possible as planned, because it needs a trusted server. |
 

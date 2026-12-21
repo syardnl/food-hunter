@@ -18,6 +18,7 @@ import org.json.JSONException;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Finds existing food places with Geoapify. There is one instance per app process, so its request
@@ -26,6 +27,7 @@ import java.util.concurrent.Executors;
 public class PlacesRepository {
 
     private static final String TAG = "PlacesRepository";
+    private static final long DETAILS_MAX_AGE_MILLIS = TimeUnit.DAYS.toMillis(7);
 
     @Nullable
     private static PlacesRepository instance;
@@ -80,7 +82,8 @@ public class PlacesRepository {
 
     /**
      * Full details of one place. Places from the last nearby search already have them, so only an
-     * unknown place, for example from a scanned QR code, costs a request.
+     * unknown place, for example an old favourite or a scanned QR code, costs a request. The answer
+     * is then reused for a week, and for longer if Geoapify cannot be reached.
      */
     @MainThread
     @NonNull
@@ -93,12 +96,30 @@ public class PlacesRepository {
             }
         }
         return Tasks.call(executor, () -> {
-            List<Place> places = parse(client.details(placeId));
-            if (places.isEmpty()) {
-                throw new PlacesException(PlacesException.Reason.BAD_ANSWER);
-            }
-            return places.get(0);
+            Place saved = cache.loadDetails(placeId, DETAILS_MAX_AGE_MILLIS);
+            return saved != null ? saved : requestDetails(placeId);
         });
+    }
+
+    @WorkerThread
+    private Place requestDetails(String placeId) throws PlacesException {
+        try {
+            String answer = client.details(placeId);
+            List<Place> places = parse(answer);
+            if (places.isEmpty()) {
+                throw new PlacesException(PlacesException.Reason.NOT_FOUND);
+            }
+            cache.saveDetails(placeId, answer);
+            Log.i(TAG, "Geoapify details request");
+            return places.get(0);
+        } catch (PlacesException e) {
+            Place old = e.reason == PlacesException.Reason.NOT_FOUND ? null
+                    : cache.loadDetails(placeId, Long.MAX_VALUE);
+            if (old != null) {
+                return old;
+            }
+            throw e;
+        }
     }
 
     @WorkerThread

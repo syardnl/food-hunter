@@ -1,6 +1,7 @@
 package com.example.myapplication.util;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.util.Locale;
 
@@ -15,6 +16,12 @@ public final class SpotFormat {
     public static String ringgit(int sen) {
         return sen % 100 == 0 ? String.valueOf(sen / 100)
                 : String.format(Locale.ROOT, "%d.%02d", sen / 100, sen % 100);
+    }
+
+    /** For an input field: 350 gives "3.50" and null gives an empty text. */
+    @NonNull
+    public static String input(@Nullable Integer sen) {
+        return sen == null ? "" : ringgit(sen);
     }
 
     /** Metres rounded to the nearest 10, because GPS is not more exact than that. */

@@ -14,6 +14,8 @@ public class SpotItem implements Cloneable {
     /** Stated by OpenStreetMap contributors. Every other source is a report by an app user. */
     public static final String HALAL_SOURCE_OPENSTREETMAP = "OPENSTREETMAP";
 
+    public static final int UNKNOWN_COUNT = -1;
+
     private String spotKey;
     private SpotSource source;
     private String name;
@@ -37,6 +39,7 @@ public class SpotItem implements Cloneable {
     @Nullable
     private String openingHours;
     private boolean hasPhoto;
+    private long photoVersion;
     private int ratingSum;
     private int ratingCount;
     private double distanceMetres;
@@ -62,6 +65,8 @@ public class SpotItem implements Cloneable {
         item.ownerId = spot.getOwnerId();
         item.geoapifyPlaceId = spot.getLinkedGeoapifyPlaceId();
         item.hasPhoto = spot.getHasPhoto();
+        item.photoVersion =
+                spot.getUpdatedAt() == null ? 0 : spot.getUpdatedAt().toDate().getTime();
         item.priceMinSen = spot.getPriceMinSen();
         item.priceMaxSen = spot.getPriceMaxSen();
         if (spot.getHalalStatus() != null) {
@@ -110,6 +115,21 @@ public class SpotItem implements Cloneable {
     public SpotItem withDistance(double newDistanceMetres) {
         SpotItem item = copy();
         item.distanceMetres = newDistanceMetres;
+        return item;
+    }
+
+    @NonNull
+    public SpotItem withMeta(@Nullable SpotMeta meta) {
+        SpotItem item = copy();
+        item.applyMeta(meta);
+        return item;
+    }
+
+    /** For when the ratings could not be loaded, which is not the same as having none. */
+    @NonNull
+    public SpotItem withUnknownRatings() {
+        SpotItem item = copy();
+        item.ratingCount = UNKNOWN_COUNT;
         return item;
     }
 
@@ -167,6 +187,11 @@ public class SpotItem implements Cloneable {
         return ownerId;
     }
 
+    /** Only for showing buttons. The security rules decide who may really change a spot. */
+    public boolean isOwnedBy(@Nullable String uid) {
+        return source == SpotSource.COMMUNITY && uid != null && uid.equals(ownerId);
+    }
+
     @Nullable
     public String getGeoapifyPlaceId() {
         return geoapifyPlaceId;
@@ -206,10 +231,16 @@ public class SpotItem implements Cloneable {
         return hasPhoto;
     }
 
+    /** Changes whenever the owner saves the spot. */
+    public long getPhotoVersion() {
+        return photoVersion;
+    }
+
     public int getRatingSum() {
         return ratingSum;
     }
 
+    /** UNKNOWN_COUNT if the ratings could not be loaded. */
     public int getRatingCount() {
         return ratingCount;
     }
@@ -219,6 +250,7 @@ public class SpotItem implements Cloneable {
         return ratingCount <= 0 ? 0 : (double) ratingSum / ratingCount;
     }
 
+    /** NaN if unknown. */
     public double getDistanceMetres() {
         return distanceMetres;
     }

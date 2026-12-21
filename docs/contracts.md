@@ -96,7 +96,10 @@ Model classes live in `model/` and use these field names exactly.
 
 - Prices are nullable integers in sen. `null` means unknown.
 - Enum values are stored as their names: `COMMUNITY`, `GEOAPIFY`; `HALAL`, `NON_HALAL`, `UNKNOWN`; `ACTIVE`, `DELETED`.
-- Photos are JPEG, resized and compressed by the app to at most 200 KB *(proposed)*, one per spot or review. They sit in their own document so that lists and maps do not download them. Their rules are written with step 10.5; until then every photo write is denied.
+- Photos are JPEG, resized and compressed by the app to at most 200,000 bytes, long side at most 1,280 px, one per spot or review. They sit in their own document so that maps do not download them. `PhotoRepository` is the only class that reads or writes them.
+- A spot or review and its photo are saved in one transaction. The rules refuse a photo without `hasPhoto: true` in its parent, and the other way round. Deleting a spot or review must delete its photo in the same transaction.
+- A review and the `ratingSum` and `ratingCount` of its spot also change in one transaction. The rules allow only the difference that the caller's own review makes, and always need a new `updatedAt` in `spotMeta`.
+- The app cannot write any other `spotMeta` field, so nobody can add a price or Halal status to a Geoapify place yet.
 - `rankKey` is the `HunterRank` name: `HUNTER`, `PRO_HUNTER` or `LEGEND`.
 - Starting profile (step 4.4): 0 points in all counters, streak 0, pet stats 100, `statsUpdatedAt` and `lastFedAt` set to the server time, all preferences off, and every other field `null`. The app creates `users/{uid}` and `publicProfiles/{uid}` together in one transaction. The rules accept only these values, accept them only once, and never allow the profile to be deleted.
 - Display names are 2–40 characters and must be the same in both profile documents.
@@ -146,6 +149,8 @@ There is no trusted backend. Rewards follow step 14.8: `RewardRepository` runs e
 | `dailySnack` | none | `pet`; when refused `nextAvailableAt` | 14.6 |
 | `petTap` | none | `pet`; when refused `nextAvailableAt` | 14.6 |
 
+- `RewardRepository.rewardNewSpot` and `processReview` exist and the forms call them after every successful save, but they award nothing until step 14.8. Screens show points only from their result. `processReview` does not need to update the rating totals: `ReviewRepository` already does.
+- The step 10.8 limits for +20 (at most 5 rewarded spots in 24 hours, no similar own spot within 50 m) belong to `rewardNewSpot`. The app already warns about similar names within 50 m.
 - Until step 14.8 is built, the rules deny every write to points, streak, pet stats, `checkins`, `checkinHistory`, `pointEvents` and `leaderboards`.
 - The owner may read `checkins/{uid}/spots/{spotKey}` to show the cooldown (step 14.3).
 - Profile creation is not a reward. `ProfileRepository.ensureProfile` does it (step 4.4).
@@ -167,9 +172,10 @@ Names are *(proposed)* unless the class already exists. Every asynchronous metho
 | `AuthRepository` | `isSignedIn`, `isGuest`, `setGuest`, `signInWithEmail`, `register`, `sendPasswordReset`, `signInWithGoogle`, `signOut`, `getCurrentUser` |
 | `ProfileRepository` | `ensureProfile` |
 | `PlacesRepository` | `searchNearby`, `fetchDetails` |
-| `SpotRepository` | `loadNearby`, `loadByKey`, `createSpot`, `updateSpot`, `deleteSpot` |
+| `SpotRepository` | `loadNearby`, `loadByKey`, `newSpotId`, `saveSpot` (create and edit), `findSimilarSpot`, `deleteSpot` |
+| `PhotoRepository` | `load` |
 | `ReviewRepository` | `loadReviews`, `loadOwnReview`, `saveReview`, `deleteReview` |
-| `FavouriteRepository` | `observeFavourites`, `isFavourite`, `addFavourite`, `removeFavourite` |
+| `FavouriteRepository` | `observeFavourites`, `observeIsFavourite`, `addFavourite`, `removeFavourite` |
 | `RewardRepository` | `checkIn`, `rewardNewSpot`, `processReview`, `dailySnack`, `petTap` |
 | `NotificationRepository` | `observeNotifications`, `markRead`, `savePreferences`, `registerDevice`, `unregisterDevice` |
 
