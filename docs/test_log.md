@@ -65,3 +65,5 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 5.4 opens a maps app, browser fallback, Back returns | | Phone | Pending | |
 | 6.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 71 unit tests |
 | 6.1 known eateries appear near campus | | Phone | Pending | |
+| 6.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 76 unit tests |
+| 6.2 one Geoapify log line after opening Map five times, one more after refresh | | Phone | Pending | |

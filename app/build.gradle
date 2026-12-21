@@ -49,6 +49,10 @@ android {
         test.java.srcDir 'src/sharedTest/java'
         androidTest.java.srcDir 'src/sharedTest/java'
     }
+    testOptions {
+        // Android classes such as Log do nothing in unit tests instead of failing.
+        unitTests.returnDefaultValues = true
+    }
     buildFeatures {
         viewBinding true
         buildConfig true
