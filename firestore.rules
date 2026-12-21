@@ -86,15 +86,84 @@ service cloud.firestore {
 
     // ---------- Spots and reviews ----------
 
+    function validPrice(price) {
+      return price == null || (price is int && price >= 0 && price <= 100000);
+    }
+
+    // Prices are in sen; null means unknown.
+    function validPriceRange(minimum, maximum) {
+      return validPrice(minimum) && validPrice(maximum)
+          && (minimum == null || maximum == null || minimum <= maximum);
+    }
+
+    function validOptionalText(value, maxLength) {
+      return value == null || (value is string && value.size() <= maxLength);
+    }
+
+    function validSpot(spot) {
+      return spot.keys().hasOnly(['ownerId', 'name', 'description', 'location', 'geohash',
+              'priceMinSen', 'priceMaxSen', 'halalStatus', 'halalSource', 'hasPhoto',
+              'createdAt', 'updatedAt', 'linkedGeoapifyPlaceId', 'status', 'demoOnly'])
+          && spot.name is string && spot.name.size() >= 1 && spot.name.size() <= 80
+          && spot.name.matches('.*\\S.*')
+          && validOptionalText(spot.get('description', null), 500)
+          && spot.location is latlng
+          && validOptionalText(spot.get('geohash', null), 12)
+          && validPriceRange(spot.get('priceMinSen', null), spot.get('priceMaxSen', null))
+          && spot.halalStatus in ['HALAL', 'NON_HALAL', 'UNKNOWN']
+          && spot.get('halalSource', null) in [null, 'USER_REPORTED']
+          && spot.get('hasPhoto', false) is bool
+          && spot.get('demoOnly', false) is bool
+          && validOptionalText(spot.get('linkedGeoapifyPlaceId', null), 500)
+          && spot.updatedAt == request.time;
+    }
+
+    // Reading a deleted or missing spot gives "permission denied": show it as unavailable.
     match /spots/{spotId} {
       allow read: if resource.data.status == 'ACTIVE';
+      allow create: if isOwner(request.resource.data.ownerId)
+          && spotId.matches('^[A-Za-z0-9_-]{1,128}$')
+          && validSpot(request.resource.data)
+          && request.resource.data.status == 'ACTIVE'
+          && request.resource.data.createdAt == request.time;
+      // Setting status to DELETED is how a spot is deleted. It cannot be undone.
+      allow update: if isOwner(resource.data.ownerId)
+          && resource.data.status == 'ACTIVE'
+          && !changedFields().hasAny(['ownerId', 'createdAt'])
+          && validSpot(request.resource.data)
+          && request.resource.data.status in ['ACTIVE', 'DELETED'];
+    }
+
+    function validSpotKey(spotKey) {
+      return spotKey.size() <= 500
+          && spotKey.matches('^(community_[A-Za-z0-9_-]+|geoapify_([A-Za-z0-9_-]|%[0-9A-F]{2})+)$');
+    }
+
+    function validReviewContent(review) {
+      return review.rating is int && review.rating >= 1 && review.rating <= 5
+          && validOptionalText(review.get('comment', null), 500)
+          && review.get('hasPhoto', false) is bool
+          && review.updatedAt == request.time;
     }
 
     match /spotMeta/{spotKey} {
       allow read: if true;
 
       match /reviews/{uid} {
-        allow read: if resource.data.status == 'PUBLISHED';
+        allow read: if isOwner(uid) || resource.data.status == 'PUBLISHED';
+        // checkinBadge is not in these lists, so the app cannot set it.
+        allow create: if isOwner(uid)
+            && validSpotKey(spotKey)
+            && request.resource.data.keys().hasOnly(['authorId', 'rating', 'comment', 'hasPhoto',
+                'createdAt', 'updatedAt', 'status'])
+            && request.resource.data.authorId == uid
+            && request.resource.data.status == 'PUBLISHED'
+            && request.resource.data.createdAt == request.time
+            && validReviewContent(request.resource.data);
+        allow update: if isOwner(uid)
+            && changedFields().hasOnly(['rating', 'comment', 'hasPhoto', 'updatedAt'])
+            && validReviewContent(request.resource.data);
+        allow delete: if isOwner(uid);
       }
     }
 
