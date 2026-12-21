@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -8,24 +9,27 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_16">
+        android:paddingTop="@dimen/spacing_8"
+        android:paddingBottom="@dimen/spacing_8">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/spacing_16"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <!-- The first letter of the name. -->
             <TextView
                 android:id="@+id/avatar"
+                android:includeFontPadding="false"
                 android:layout_width="@dimen/avatar_size"
                 android:layout_height="@dimen/avatar_size"
                 android:background="@drawable/bg_avatar"
                 android:gravity="center"
                 android:importantForAccessibility="no"
-                android:textColor="@color/white"
-                android:textSize="@dimen/text_heading_large"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="?attr/colorOnPrimary"
                 tools:text="H" />
 
             <LinearLayout
@@ -37,19 +41,17 @@
 
                 <TextView
                     android:id="@+id/name"
+                    android:includeFontPadding="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_4"
-                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
                     android:textColor="?attr/colorOnBackground"
-                    android:textSize="@dimen/text_heading"
                     tools:text="Hunter A" />
 
                 <TextView
                     android:id="@+id/email"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_4"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnBackground"
                     tools:text="hunter@example.com" />
@@ -60,6 +62,7 @@
             android:id="@+id/progress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/spacing_16"
             android:layout_marginTop="@dimen/spacing_16"
             android:contentDescription="@string/please_wait"
             android:indeterminate="true" />
@@ -69,75 +72,218 @@
             android:id="@+id/stats"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_16"
+            android:layout_marginHorizontal="@dimen/spacing_16"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
             android:visibility="gone"
             tools:visibility="visible">
 
-            <TextView
-                android:id="@+id/points"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
-                android:textColor="?attr/colorOnBackground"
-                tools:text="120 Hunter Points" />
-
-            <TextView
-                android:id="@+id/rank"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
-                tools:text="Rank: Pro Hunter" />
-
-            <TextView
-                android:id="@+id/streak"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
-                tools:text="3-day check-in streak" />
-
             <LinearLayout
                 android:id="@+id/pet_card"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_12"
-                android:background="?attr/colorSurface"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
+                android:foreground="@drawable/fg_card_ripple"
+                android:gravity="center_horizontal"
                 android:minHeight="@dimen/touch_target_min"
-                android:orientation="horizontal"
-                android:padding="@dimen/spacing_12"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/spacing_16"
+                android:paddingBottom="@dimen/spacing_4"
                 tools:ignore="UnusedAttribute">
 
                 <ImageView
                     android:id="@+id/pet_image"
-                    android:layout_width="@dimen/review_photo_size"
-                    android:layout_height="@dimen/review_photo_size"
+                    android:layout_width="@dimen/profile_pet_size"
+                    android:layout_height="@dimen/profile_pet_size"
                     android:importantForAccessibility="no"
                     android:src="@drawable/pet_baby_happy" />
 
                 <TextView
                     android:id="@+id/pet_mood"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_12"
-                    android:layout_weight="1"
+                    android:gravity="center"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="?attr/colorOnBackground"
                     tools:text="Baby Nasi feels happy" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/points"
+                android:includeFontPadding="false"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceHeadlineLarge"
+                android:textColor="?attr/colorOnBackground"
+                tools:text="120 Hunter Points" />
+
+            <TextView
+                android:id="@+id/rank"
+                android:includeFontPadding="false"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="?attr/colorPrimary"
+                tools:text="Rank: Pro Hunter" />
+
+            <!-- One bar per stage. TalkBack reads the sentence in next_stage instead. -->
+            <LinearLayout
+                android:id="@+id/stage_bars"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:importantForAccessibility="noHideDescendants"
+                android:orientation="horizontal"
+                android:weightSum="6">
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/hunter_bar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/spacing_4"
+                    android:layout_weight="2"
+                    app:indicatorTrackGapSize="0dp"
+                    app:trackStopIndicatorSize="0dp"
+                    app:trackThickness="@dimen/stat_bar_height"
+                    tools:progress="100" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/legend_bar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    app:indicatorTrackGapSize="0dp"
+                    app:trackStopIndicatorSize="0dp"
+                    app:trackThickness="@dimen/stat_bar_height"
+                    tools:progress="5" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <!-- Each label is centred under the point of the bar where its stage starts. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:baselineAligned="false"
+                android:importantForAccessibility="noHideDescendants"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/baby_points"
+                        android:includeFontPadding="false"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnBackground"
+                        tools:text="0" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/pet_stage_baby"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnBackground" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/hunter_points"
+                        android:includeFontPadding="false"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnBackground"
+                        tools:text="100" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/pet_stage_hunter"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnBackground" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/legend_points"
+                        android:includeFontPadding="false"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnBackground"
+                        tools:text="500" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/pet_stage_legend"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnBackground" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/next_stage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnBackground"
+                tools:text="380 points to Legend Nasi" />
+
+            <TextView
+                android:id="@+id/streak"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:drawablePadding="@dimen/spacing_8"
+                android:gravity="center_vertical"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnBackground"
+                app:drawableStartCompat="@drawable/ic_streak"
+                tools:text="3-day check-in streak" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/problem"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_4"
+            android:layout_marginHorizontal="@dimen/spacing_16"
+            android:layout_marginTop="@dimen/spacing_16"
             android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnBackground"
             android:accessibilityLiveRegion="polite"
@@ -147,52 +293,46 @@
             android:id="@+id/retry_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/spacing_16"
             android:minHeight="@dimen/touch_target_min"
             android:text="@string/action_retry"
             android:visibility="gone" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/pet_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_24"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/title_pet" />
+        <TextView
+            android:id="@+id/pet_row"
+            style="@style/Widget.FoodHunter.ListRow"
+            android:layout_marginTop="@dimen/spacing_4"
+            android:text="@string/title_pet"
+            app:drawableStartCompat="@drawable/ic_pet" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/leaderboard_button"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/title_leaderboard" />
+        <TextView
+            android:id="@+id/leaderboard_row"
+            style="@style/Widget.FoodHunter.ListRow"
+            android:text="@string/title_leaderboard"
+            app:drawableStartCompat="@drawable/ic_leaderboard" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/history_button"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/profile_check_in_history" />
+        <TextView
+            android:id="@+id/history_row"
+            style="@style/Widget.FoodHunter.ListRow"
+            android:text="@string/profile_check_in_history"
+            app:drawableStartCompat="@drawable/ic_history" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/notifications_button"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/title_notifications" />
+        <TextView
+            android:id="@+id/notifications_row"
+            style="@style/Widget.FoodHunter.ListRow"
+            android:text="@string/title_notifications"
+            app:drawableStartCompat="@drawable/ic_notifications" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/log_out_button"
-            style="?attr/materialButtonOutlinedStyle"
+        <com.google.android.material.divider.MaterialDivider
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_24"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/action_log_out" />
+            android:layout_marginHorizontal="@dimen/spacing_16"
+            android:layout_marginVertical="@dimen/spacing_4" />
+
+        <TextView
+            android:id="@+id/log_out_row"
+            style="@style/Widget.FoodHunter.ListRow.Quiet"
+            android:text="@string/action_log_out"
+            app:drawableStartCompat="@drawable/ic_log_out" />
     </LinearLayout>
 </ScrollView>

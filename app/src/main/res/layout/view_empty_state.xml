@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown when a list loaded correctly but has nothing in it. EmptyState fills it.
+     Loading, error and offline messages are separate views without a picture. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/spacing_16">
+
+    <ImageView
+        android:id="@+id/empty_picture"
+        android:layout_width="@dimen/empty_picture_size"
+        android:layout_height="@dimen/empty_picture_size"
+        android:importantForAccessibility="no"
+        android:src="@drawable/pet_baby_happy" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/empty_heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="?attr/colorOnBackground"
+            tools:ignore="UnusedAttribute"
+            tools:text="@string/favourites_empty" />
+
+        <TextView
+            android:id="@+id/empty_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnBackground"
+            tools:text="@string/favourites_empty_hint" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/empty_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_12"
+        android:minHeight="@dimen/touch_target_min"
+        android:visibility="gone"
+        tools:text="@string/action_open_map"
+        tools:visibility="visible" />
+</LinearLayout>

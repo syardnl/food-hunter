@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An empty divider: the gap between views that stand side by side or below each other. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <size
+        android:width="@dimen/spacing_12"
+        android:height="@dimen/spacing_12" />
+</shape>

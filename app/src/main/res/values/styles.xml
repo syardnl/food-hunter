@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Corners -->
+    <style name="ShapeAppearance.FoodHunter.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_small</item>
+    </style>
+
+    <style name="ShapeAppearance.FoodHunter.Control" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_control</item>
+    </style>
+
+    <style name="ShapeAppearance.FoodHunter.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_medium</item>
+    </style>
+
+    <style name="ShapeAppearance.FoodHunter.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_large</item>
+    </style>
+
+    <!-- The one main action of a screen. Every other button is outlined or text only. -->
+    <style name="Widget.FoodHunter.Button.Main" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/button_main_background</item>
+        <item name="android:textColor">@color/button_main_content</item>
+        <item name="iconTint">@color/button_main_content</item>
+        <item name="rippleColor">@color/button_main_ripple</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
+    </style>
+
+    <style name="Widget.FoodHunter.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
+    </style>
+
+    <style name="Widget.FoodHunter.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">?attr/colorSurface</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
+    </style>
+
+    <!-- White cards on the lavender screen need no outline. -->
+    <style name="Widget.FoodHunter.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+    </style>
+
+    <style name="Widget.FoodHunter.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@drawable/bg_bottom_nav</item>
+        <item name="elevation">0dp</item>
+        <item name="itemIconTint">@color/bottom_nav_item</item>
+        <item name="itemTextColor">@color/bottom_nav_item</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.FoodHunter.Label.Small</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.FoodHunter.Label.Small</item>
+    </style>
+
+    <!-- One row of a simple list: icon, text and an arrow to another screen. -->
+    <style name="Widget.FoodHunter.ListRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/list_row_height</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">@dimen/spacing_16</item>
+        <item name="android:paddingEnd">@dimen/spacing_16</item>
+        <item name="android:paddingTop">@dimen/spacing_4</item>
+        <item name="android:paddingBottom">@dimen/spacing_4</item>
+        <item name="android:drawablePadding">@dimen/spacing_16</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">@color/list_row_content</item>
+        <item name="drawableTint">@color/list_row_content</item>
+        <item name="drawableEndCompat">@drawable/ic_chevron</item>
+    </style>
+
+    <!-- A row that leads nowhere and should not draw attention. -->
+    <style name="Widget.FoodHunter.ListRow.Quiet">
+        <item name="android:textColor">@color/list_row_content_quiet</item>
+        <item name="drawableTint">@color/list_row_content_quiet</item>
+        <item name="drawableEndCompat">@null</item>
+    </style>
+</resources>

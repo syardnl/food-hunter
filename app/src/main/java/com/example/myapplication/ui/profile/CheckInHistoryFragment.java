@@ -16,6 +16,7 @@ import com.example.myapplication.data.CheckInHistoryRepository;
 import com.example.myapplication.databinding.FragmentCheckInHistoryBinding;
 import com.example.myapplication.databinding.ItemCheckInBinding;
 import com.example.myapplication.model.CheckIn;
+import com.example.myapplication.ui.EmptyState;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.util.MalaysiaTime;
 
@@ -69,8 +70,13 @@ public class CheckInHistoryFragment extends Fragment {
 
     private void show(List<CheckIn> checkIns) {
         binding.timeZone.setVisibility(checkIns.isEmpty() ? View.GONE : View.VISIBLE);
-        binding.message.setVisibility(checkIns.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.message.setText(R.string.history_empty);
+        if (checkIns.isEmpty()) {
+            EmptyState.show(binding.empty, R.string.history_empty, R.string.history_empty_hint,
+                    R.string.action_open_map, () -> NavHostFragment.findNavController(this)
+                            .popBackStack(R.id.mapFragment, false));
+        } else {
+            EmptyState.hide(binding.empty);
+        }
         binding.rows.removeAllViews();
         for (CheckIn checkIn : checkIns) {
             ItemCheckInBinding row =

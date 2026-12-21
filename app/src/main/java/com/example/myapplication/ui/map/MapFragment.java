@@ -2,12 +2,14 @@ package com.example.myapplication.ui.map;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
@@ -34,6 +36,7 @@ import com.example.myapplication.service.ShakeDetector;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.NearbyMessageView;
 import com.example.myapplication.ui.SpotText;
+import com.example.myapplication.ui.StackedRow;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.details.SpotDetailFragment;
@@ -54,6 +57,8 @@ import java.util.Locale;
 public class MapFragment extends Fragment {
 
     private static final int MAX_BADGE = 9;
+    private static final int SHORT_SCREEN_DP = 480;
+    private static final int WIDE_SCREEN_DP = 640;
 
     private final PermissionHelper permissionHelper =
             new PermissionHelper(this, this::onPermissionResult);
@@ -150,7 +155,30 @@ public class MapFragment extends Fragment {
         binding.surpriseButton.setOnClickListener(v -> surprise());
         binding.shakeHint.setText(shakeDetector.isAvailable()
                 ? R.string.map_shake_hint : R.string.map_no_shake_hint);
+        Configuration screen = getResources().getConfiguration();
+        if (screen.screenHeightDp < SHORT_SCREEN_DP
+                && screen.screenWidthDp / screen.fontScale > WIDE_SCREEN_DP) {
+            sideBySide(binding.topPair);
+            sideBySide(binding.filterPair);
+            sideBySide(binding.bottomPair);
+        }
+        if (StackedRow.needed(requireContext())) {
+            binding.shakePicture.setVisibility(View.GONE); // Leaves more room for the words.
+        }
         setUpUnreadBadge();
+    }
+
+    /** On its side, a phone would otherwise have no height left for the map. */
+    private static void sideBySide(LinearLayout pair) {
+        pair.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = 0; i < pair.getChildCount(); i++) {
+            ViewGroup.LayoutParams old = pair.getChildAt(i).getLayoutParams();
+            LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(
+                    (ViewGroup.MarginLayoutParams) old);
+            half.width = 0;
+            half.weight = 1;
+            pair.getChildAt(i).setLayoutParams(half);
+        }
     }
 
     private void setUpUnreadBadge() {
@@ -217,7 +245,7 @@ public class MapFragment extends Fragment {
                     filter.maxDistanceMetres == SpotFilter.DEFAULT.maxDistanceMetres);
             binding.chipPrice.setChecked(filter.price == PriceBand.UP_TO_RM7);
             binding.chipHalal.setChecked(filter.halal == HalalStatus.HALAL);
-            binding.spotCard.setVisibility(View.GONE); // Its marker may be gone.
+            showCardRoom(false); // Its marker may be gone.
             showMarkers();
         });
     }
@@ -240,7 +268,7 @@ public class MapFragment extends Fragment {
         if (binding == null) {
             return;
         }
-        binding.spotCard.setVisibility(spot == null ? View.GONE : View.VISIBLE);
+        showCardRoom(spot != null);
         if (spot == null) {
             return;
         }
@@ -251,6 +279,13 @@ public class MapFragment extends Fragment {
                 SpotText.halal(context, spot), SpotText.source(context, spot)}));
         binding.spotCard.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.spotDetailFragment, SpotDetailFragment.arguments(spotKey)));
+    }
+
+    /** With large text the card needs the height of the row below the map. */
+    private void showCardRoom(boolean cardShown) {
+        binding.spotCard.setVisibility(cardShown ? View.VISIBLE : View.GONE);
+        binding.shakeRow.setVisibility(
+                cardShown && StackedRow.needed(requireContext()) ? View.GONE : View.VISIBLE);
     }
 
     // ---------- Shake ----------

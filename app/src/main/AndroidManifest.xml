@@ -52,7 +52,7 @@
             android:resource="@drawable/ic_notifications" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/dark_green" />
+            android:resource="@color/purple" />
 
         <!-- Lets the camera app save a photo in this app's cache folder. -->
         <provider

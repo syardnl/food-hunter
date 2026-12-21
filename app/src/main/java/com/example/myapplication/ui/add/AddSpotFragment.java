@@ -25,6 +25,7 @@ import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.PhotoField;
 import com.example.myapplication.ui.RewardText;
+import com.example.myapplication.ui.StackedRow;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.details.SpotDetailFragment;
@@ -75,6 +76,7 @@ public class AddSpotFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         binding.backButton.setOnClickListener(
                 v -> NavHostFragment.findNavController(this).popBackStack());
+        StackedRow.apply(binding.priceRow);
         photoField.bind(binding.photoField);
         locationPreview = new LocationPreview(binding.locationMap);
         CreditsDialog.showOnClick(binding.locationCredits);
@@ -189,7 +191,7 @@ public class AddSpotFragment extends Fragment {
         binding.locationCredits.setVisibility(visibility);
         binding.currentLocationButton.setEnabled(!location.searching);
         binding.locationText.setTextColor(
-                ContextCompat.getColor(requireContext(), R.color.cocoa));
+                ContextCompat.getColor(requireContext(), R.color.ink));
         String text = position == null ? getString(R.string.location_none)
                 : chosenText(position, location.accuracyMetres);
         binding.locationText.setText(location.message == 0 ? text
@@ -297,7 +299,7 @@ public class AddSpotFragment extends Fragment {
 
     @NonNull
     private HalalStatus selectedHalal() {
-        int id = binding.halal.getCheckedRadioButtonId();
+        int id = binding.halal.getCheckedChipId();
         return id == R.id.halal_yes ? HalalStatus.HALAL
                 : id == R.id.halal_no ? HalalStatus.NON_HALAL : HalalStatus.UNKNOWN;
     }

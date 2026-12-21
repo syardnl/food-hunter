@@ -93,6 +93,7 @@
     <string name="map_search_hint">Search affordable food</string>
     <string name="map_notifications">Notifications</string>
     <string name="map_recenter">Go to my location</string>
+    <string name="action_scan_qr">Scan QR</string>
     <string name="map_scan_qr">Scan a food spot QR code</string>
     <string name="map_content_description">Map of food spots near you. The Search tab shows the same spots as a list.</string>
     <string name="map_shake_hint">Shake your phone to discover a food spot</string>
@@ -120,6 +121,7 @@
     <string name="action_close">Close</string>
 
     <!-- Food spots -->
+    <string name="action_refresh">Refresh</string>
     <string name="map_refresh">Refresh food spots</string>
     <string name="source_community">Shared by a user</string>
     <string name="source_geoapify">From Geoapify</string>
@@ -131,6 +133,14 @@
     <string name="price_from">From RM%1$s</string>
     <string name="price_up_to">Up to RM%1$s</string>
     <string name="halal_unknown">Halal status unknown</string>
+    <!-- One line on a spot card for everything that is missing -->
+    <string name="missing_price">Price not known yet</string>
+    <string name="missing_halal">Halal status not known yet</string>
+    <string name="missing_distance">Distance not known yet</string>
+    <string name="missing_price_halal">Price and halal status not known yet</string>
+    <string name="missing_price_distance">Price and distance not known yet</string>
+    <string name="missing_distance_halal">Distance and halal status not known yet</string>
+    <string name="missing_all">Price, distance and halal status not known yet</string>
     <string name="halal_yes">Halal</string>
     <string name="halal_no">Non-Halal</string>
     <string name="halal_reported">%1$s (user-reported)</string>
@@ -143,6 +153,7 @@
 
     <!-- Loading, empty and error states -->
     <string name="nearby_empty">No food spots found within 3 km</string>
+    <string name="nearby_empty_hint">If you know a place here, you can add it.</string>
     <string name="action_add_hidden_gem">Add a hidden gem</string>
     <string name="action_retry">Retry</string>
     <string name="nearby_old_places">%1$s Showing places saved on %2$s.</string>
@@ -155,6 +166,14 @@
 
     <!-- Search -->
     <string name="search_field_hint">Name or description</string>
+    <string name="filters">Filters</string>
+    <string name="filters_active">Filters (%1$d)</string>
+    <string name="filters_active_spoken">Filters, %1$d active</string>
+    <string name="filter_remove">Remove filter %1$s</string>
+    <string name="filter_within">Within %1$s</string>
+    <string name="sort_current">Sort: %1$s</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_show_results">Show results</string>
     <string name="filter_price">Price</string>
     <string name="filter_halal">Halal</string>
     <string name="filter_distance">Distance</string>
@@ -176,7 +195,8 @@
     <string name="rating_value">★ %1$s (%2$d)</string>
     <string name="rating_spoken">Rated %1$s out of 5 by %2$d users</string>
     <string name="search_count">Showing %1$d of %2$d nearby spots</string>
-    <string name="search_no_match">No spots match. Try other words or filters.</string>
+    <string name="search_no_match">No spots match</string>
+    <string name="search_no_match_hint">Try other words or filters.</string>
     <string name="action_clear_filters">Clear filters</string>
     <string name="search_open_map_first">Open the map to load food spots near you.</string>
     <string name="action_open_map">Open map</string>
@@ -188,6 +208,7 @@
     <string name="action_back">Back</string>
     <string name="action_share_qr">Share via QR</string>
     <string name="action_write_review">Write review</string>
+    <string name="action_more">More options</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
     <string name="favourite_add">Save to favourites</string>
@@ -213,10 +234,11 @@
 
     <!-- Add and edit spot -->
     <string name="title_edit_spot">Edit spot</string>
+    <string name="spot_details">Details</string>
     <string name="spot_name">Name of the food spot</string>
     <string name="spot_description">Description (optional)</string>
-    <string name="spot_price_min">Lowest price (RM)</string>
-    <string name="spot_price_max">Highest price (RM)</string>
+    <string name="spot_price_min">Lowest (RM)</string>
+    <string name="spot_price_max">Highest (RM)</string>
     <string name="spot_price_unknown">Price unknown</string>
     <string name="spot_halal_note">Your answer is shown as user-reported. Food Hunter does not check or certify it.</string>
     <string name="halal_dont_know">Don\'t know</string>
@@ -362,12 +384,15 @@
     <string name="profile_no_streak">No check-in streak right now</string>
     <string name="profile_pet">%1$s feels %2$s</string>
     <string name="profile_check_in_history">Check-in history</string>
+    <string name="profile_next_stage">%1$d points to %2$s</string>
+    <string name="profile_last_stage">Si Nasi has reached the last stage</string>
     <string name="mood_happy">happy</string>
     <string name="mood_hungry">hungry</string>
     <string name="mood_weak">weak</string>
 
     <!-- Check-in history -->
-    <string name="history_empty">No check-ins yet. Open a food spot nearby and check in there.</string>
+    <string name="history_empty">No check-ins yet</string>
+    <string name="history_empty_hint">Open a food spot nearby and check in there.</string>
     <string name="history_row">%1$s\n%2$s away · +%3$d points</string>
     <string name="history_time_zone">Times are Malaysia time.</string>
 
@@ -375,7 +400,8 @@
     <string name="leaderboard_week">Week</string>
     <string name="leaderboard_month">Month</string>
     <string name="leaderboard_all">All-time</string>
-    <string name="leaderboard_empty">Nobody has earned points in this period yet. Check in to be the first!</string>
+    <string name="leaderboard_empty">No points in this period yet</string>
+    <string name="leaderboard_empty_hint">Check in at a food spot to be the first on this list.</string>
     <string name="leaderboard_points">%1$d pts</string>
     <string name="leaderboard_you">%1$s (you)</string>
     <string name="leaderboard_rank">#%1$d</string>
@@ -433,7 +459,8 @@
 
     <!-- Notification history -->
     <string name="notify_history">History</string>
-    <string name="notify_history_empty">No notifications yet.</string>
+    <string name="notify_history_empty">No notifications yet</string>
+    <string name="notify_history_empty_hint">Reminders that you turn on above are also listed here.</string>
     <string name="notify_unread">%1$s · Unread</string>
     <string name="map_notifications_unread">Notifications, %1$d unread</string>
     <string name="unread_many">9+</string>

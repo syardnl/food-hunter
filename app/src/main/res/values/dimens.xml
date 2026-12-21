@@ -6,12 +6,17 @@
     <dimen name="spacing_16">16dp</dimen>
     <dimen name="spacing_24">24dp</dimen>
 
-    <dimen name="corner_radius_12">12dp</dimen>
+    <!-- Chips and fields, then buttons, then cards, then dialogs -->
+    <dimen name="corner_small">8dp</dimen>
+    <dimen name="corner_control">12dp</dimen>
+    <dimen name="corner_medium">16dp</dimen>
+    <dimen name="corner_large">24dp</dimen>
+    <dimen name="stroke_thin">1dp</dimen>
+    <dimen name="elevation_floating">3dp</dimen>
 
     <dimen name="touch_target_min">48dp</dimen>
-    <!-- Leaves room for the round map buttons beside the card. -->
-    <dimen name="map_card_end_margin">72dp</dimen>
-    <dimen name="spot_thumbnail_size">56dp</dimen>
+    <dimen name="spot_thumbnail_size">72dp</dimen>
+    <dimen name="source_marker_size">20dp</dimen>
     <dimen name="spot_photo_height">200dp</dimen>
     <dimen name="location_preview_height">160dp</dimen>
     <!-- Space below a centred marker, so that its tip marks the exact centre. -->
@@ -20,16 +25,15 @@
     <dimen name="scan_frame_size">260dp</dimen>
     <dimen name="pet_preview_size">120dp</dimen>
     <dimen name="badge_size">20dp</dimen>
-    <dimen name="avatar_size">64dp</dimen>
+    <dimen name="avatar_size">48dp</dimen>
+    <dimen name="profile_pet_size">128dp</dimen>
+    <dimen name="empty_picture_size">112dp</dimen>
+    <dimen name="list_row_height">48dp</dimen>
     <dimen name="podium_first">104dp</dimen>
     <dimen name="podium_second">76dp</dimen>
     <dimen name="podium_third">52dp</dimen>
     <dimen name="pet_size">220dp</dimen>
     <dimen name="stat_bar_height">12dp</dimen>
     <dimen name="qr_size">280dp</dimen>
-    <dimen name="login_logo_size">96dp</dimen>
-
-    <dimen name="text_heading_large">28sp</dimen>
-    <dimen name="text_heading">24sp</dimen>
-    <dimen name="text_body">16sp</dimen>
+    <dimen name="login_logo_height">72dp</dimen>
 </resources>

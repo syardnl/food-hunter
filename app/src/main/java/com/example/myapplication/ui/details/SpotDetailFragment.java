@@ -17,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -43,6 +44,7 @@ import com.example.myapplication.ui.PetText;
 import com.example.myapplication.ui.PhotoViews;
 import com.example.myapplication.ui.RewardText;
 import com.example.myapplication.ui.SpotText;
+import com.example.myapplication.ui.StackedRow;
 import com.example.myapplication.ui.TimeLeft;
 import com.example.myapplication.ui.add.AddSpotFragment;
 import com.example.myapplication.ui.auth.AccountGate;
@@ -119,8 +121,7 @@ public class SpotDetailFragment extends Fragment {
         onAccountClick(binding.favouriteButton, PendingAction.FAVOURITE);
         onAccountClick(binding.checkInButton, PendingAction.CHECK_IN);
         onAccountClick(binding.writeReviewButton, PendingAction.WRITE_REVIEW);
-        binding.editButton.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.editSpotFragment, AddSpotFragment.editArguments(spotKey())));
+        StackedRow.apply(binding.reviewsRow);
         binding.reviewsRetryButton.setOnClickListener(v -> viewModel.loadReviews(spotKey()));
         binding.moreReviewsButton.setOnClickListener(v -> {
             reviewsShown += REVIEWS_STEP;
@@ -369,18 +370,16 @@ public class SpotDetailFragment extends Fragment {
         binding.source.setText(SpotText.source(context, spot));
         binding.credits.setVisibility(
                 spot.getSource() == SpotSource.GEOAPIFY ? View.VISIBLE : View.GONE);
-        binding.ownerActions.setVisibility(
+        binding.moreButton.setVisibility(
                 spot.isOwnedBy(new AuthRepository(context).getUid()) ? View.VISIBLE : View.GONE);
         Photo photo = Photo.ofSpot(spot);
-        binding.deleteButton.setOnClickListener(v -> confirmDelete(spot));
-        binding.photo.setContentDescription(photo == null ? getString(R.string.spot_no_photo)
-                : getString(R.string.spot_photo, spot.getName()));
+        binding.moreButton.setOnClickListener(v -> showOwnerMenu(spot));
+        binding.photo.setVisibility(photo == null ? View.GONE : View.VISIBLE);
+        binding.photo.setContentDescription(getString(R.string.spot_photo, spot.getName()));
         PhotoViews.show(binding.photo, photo, photos,
                 getResources().getDisplayMetrics().widthPixels);
-        View.OnClickListener share = v -> QrShareDialog.show(getChildFragmentManager(),
-                spot.getSpotKey(), spot.getName());
-        binding.shareButton.setOnClickListener(share);
-        binding.shareQrButton.setOnClickListener(share);
+        binding.shareButton.setOnClickListener(v -> QrShareDialog.show(
+                getChildFragmentManager(), spot.getSpotKey(), spot.getName()));
         binding.directionsButton.setOnClickListener(v -> {
             if (!Directions.open(context, spot.getLatitude(), spot.getLongitude(),
                     spot.getName())) {
@@ -438,6 +437,21 @@ public class SpotDetailFragment extends Fragment {
         }
     }
 
+    private void showOwnerMenu(SpotItem spot) {
+        PopupMenu menu = new PopupMenu(requireContext(), binding.moreButton);
+        menu.inflate(R.menu.spot_owner);
+        menu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.edit_spot) {
+                NavHostFragment.findNavController(this).navigate(R.id.editSpotFragment,
+                        AddSpotFragment.editArguments(spot.getSpotKey()));
+            } else {
+                confirmDelete(spot);
+            }
+            return true;
+        });
+        menu.show();
+    }
+
     private void confirmDelete(SpotItem spot) {
         String uid = new AuthRepository(requireContext()).getUid();
         if (uid == null) {
@@ -454,8 +468,7 @@ public class SpotDetailFragment extends Fragment {
 
     private void renderDeletion(@Nullable Outcome deletion) {
         boolean working = deletion != null && deletion.working;
-        binding.deleteButton.setEnabled(!working);
-        binding.editButton.setEnabled(!working);
+        binding.moreButton.setEnabled(!working);
         if (deletion == null || working) {
             return;
         }

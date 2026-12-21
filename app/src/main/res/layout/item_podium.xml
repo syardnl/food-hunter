@@ -35,10 +35,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_4"
-        android:background="@color/golden"
+        android:background="?attr/colorPrimary"
         android:gravity="center"
         android:importantForAccessibility="no"
         android:textAppearance="?attr/textAppearanceTitleLarge"
-        android:textColor="@color/cocoa"
+        android:textColor="?attr/colorOnPrimary"
         tools:text="#1" />
 </LinearLayout>

@@ -71,7 +71,7 @@
             android:paddingHorizontal="@dimen/spacing_8"
             android:text="@string/map_credits"
             android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/cocoa" />
+            android:textColor="@color/ink" />
     </FrameLayout>
 
     <com.google.android.material.button.MaterialButton

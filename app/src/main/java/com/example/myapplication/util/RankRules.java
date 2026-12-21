@@ -1,6 +1,7 @@
 package com.example.myapplication.util;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.example.myapplication.model.HunterRank;
 import com.example.myapplication.model.PetStage;
@@ -31,6 +32,31 @@ public final class RankRules {
                 return PetStage.HUNTER_NASI;
             default:
                 return PetStage.BABY_NASI;
+        }
+    }
+
+    /** The stage after this one, or null after the last one. */
+    @Nullable
+    public static PetStage nextStage(@NonNull PetStage stage) {
+        switch (stage) {
+            case BABY_NASI:
+                return PetStage.HUNTER_NASI;
+            case HUNTER_NASI:
+                return PetStage.LEGEND_NASI;
+            default:
+                return null;
+        }
+    }
+
+    /** Points still missing for the next rank and pet stage, or 0 at the last one. */
+    public static int pointsToNextStage(int totalPoints) {
+        switch (rankFor(totalPoints)) {
+            case LEGEND:
+                return 0;
+            case PRO_HUNTER:
+                return LEGEND_POINTS - totalPoints;
+            default:
+                return PRO_HUNTER_POINTS - totalPoints;
         }
     }
 }
