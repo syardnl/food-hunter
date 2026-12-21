@@ -10,18 +10,22 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.FragmentAddSpotBinding;
 import com.example.myapplication.model.HalalStatus;
 import com.example.myapplication.model.SpotDraft;
+import com.example.myapplication.ui.PhotoField;
 import com.example.myapplication.util.AccountInput;
 import com.example.myapplication.util.SpotInput;
 import com.google.android.material.textfield.TextInputLayout;
 
 /** The form for a new community spot. */
 public class AddSpotFragment extends Fragment {
+
+    private final PhotoField photoField = new PhotoField(this, () -> viewModel().photo);
 
     private FragmentAddSpotBinding binding;
 
@@ -38,8 +42,14 @@ public class AddSpotFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         binding.backButton.setOnClickListener(
                 v -> NavHostFragment.findNavController(this).popBackStack());
+        photoField.bind(binding.photoField);
         binding.saveButton.setOnClickListener(v -> readForm(null));
         binding.priceUnknown.setOnCheckedChangeListener((box, unknown) -> showPriceFields());
+    }
+
+    @NonNull
+    private AddSpotViewModel viewModel() {
+        return new ViewModelProvider(this).get(AddSpotViewModel.class);
     }
 
     @Override

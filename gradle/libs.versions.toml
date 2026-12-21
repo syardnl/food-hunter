@@ -16,6 +16,7 @@ playServicesLocation = "21.3.0"
 maplibre = "13.8.0"
 maplibreTurf = "6.0.1"
 recyclerview = "1.4.0"
+exifinterface = "1.4.1"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -35,6 +36,7 @@ play-services-location = { group = "com.google.android.gms", name = "play-servic
 maplibre = { group = "org.maplibre.gl", name = "android-sdk-opengl", version.ref = "maplibre" }
 maplibre-turf = { group = "org.maplibre.gl", name = "android-sdk-turf", version.ref = "maplibreTurf" }
 recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
+exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
