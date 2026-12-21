@@ -12,6 +12,7 @@ import com.example.myapplication.data.SpotRepository;
 import com.example.myapplication.data.SpotUnavailableException;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.util.SpotKeys;
+import com.example.myapplication.viewmodel.Outcome;
 
 /** Loads one spot by its canonical key. */
 public class SpotDetailViewModel extends AndroidViewModel {
@@ -52,20 +53,7 @@ public class SpotDetailViewModel extends AndroidViewModel {
         return state;
     }
 
-    /** One attempt to change something. Null while nothing has been tried. */
-    public static final class Outcome {
-
-        public final boolean working;
-        /** Null if it worked, or if it is still working. */
-        @Nullable
-        public final Exception problem;
-
-        private Outcome(boolean working, @Nullable Exception problem) {
-            this.working = working;
-            this.problem = problem;
-        }
-    }
-
+    /** Null while nothing has been tried. */
     @NonNull
     public LiveData<Outcome> getDeletion() {
         return deletion;
@@ -79,10 +67,10 @@ public class SpotDetailViewModel extends AndroidViewModel {
         if (deletion.getValue() != null) {
             return;
         }
-        deletion.setValue(new Outcome(true, null));
+        deletion.setValue(Outcome.WORKING);
         spots.deleteSpot(SpotKeys.parse(spotKey).getId(), uid)
-                .addOnSuccessListener(ignored -> deletion.setValue(new Outcome(false, null)))
-                .addOnFailureListener(e -> deletion.setValue(new Outcome(false, e)));
+                .addOnSuccessListener(ignored -> deletion.setValue(Outcome.SUCCESS))
+                .addOnFailureListener(e -> deletion.setValue(Outcome.failed(e)));
     }
 
     /** Also call this when the screen is shown again, because an edit may have changed it. */

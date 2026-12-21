@@ -20,6 +20,15 @@ export function seed(env, documents) {
   });
 }
 
+/** Writes several documents at once, like the app's transactions do. */
+export function save(db, { set = {}, update = {}, remove = [] }) {
+  const batch = db.batch();
+  for (const [path, data] of Object.entries(set)) batch.set(db.doc(path), data);
+  for (const [path, data] of Object.entries(update)) batch.update(db.doc(path), data);
+  for (const path of remove) batch.delete(db.doc(path));
+  return batch.commit();
+}
+
 /** The two documents a new user starts with (docs/contracts.md section 2). */
 export function startingProfile(time, displayName = 'Hunter A') {
   return {

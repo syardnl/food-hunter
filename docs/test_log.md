@@ -127,3 +127,6 @@ Only tests that were actually run are marked Pass. "Pending" means not run yet.
 | 10.8 same name 20 m away shows the warning; cancel and publish anyway | | Phone | Pending | |
 | 11.1 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 107 unit tests |
 | 11.1 all controls labelled, Submit disabled until a rating is chosen | | Phone | Pending | |
+| 11.2 build + unit tests | 2026-12-21 | `gradlew assembleDebug testDebugUnitTest` | Pass | 108 unit tests |
+| 11.2 second phone sees the review, Write review opens the existing one | | Phone | Pending | |
+| 11.2 security rules | 2026-12-21 | Firestore emulator, `npm test` | Pass | 40 rules tests |

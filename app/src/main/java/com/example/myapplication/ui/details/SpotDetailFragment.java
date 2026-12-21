@@ -31,6 +31,7 @@ import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.util.Directions;
 import com.example.myapplication.viewmodel.MapViewModel;
+import com.example.myapplication.viewmodel.Outcome;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -96,7 +97,12 @@ public class SpotDetailFragment extends Fragment {
 
     /** Runs right after the tap, or after a guest has signed in to do it. */
     private void run(@NonNull PendingAction action) {
-        showMessage(R.string.coming_later);
+        if (action == PendingAction.WRITE_REVIEW) {
+            NavHostFragment.findNavController(this).navigate(R.id.reviewFragment,
+                    ReviewFragment.arguments(spotKey()));
+        } else {
+            showMessage(R.string.coming_later);
+        }
     }
 
     private void render(@NonNull SpotDetailViewModel.State state) {
@@ -163,7 +169,7 @@ public class SpotDetailFragment extends Fragment {
                 .show();
     }
 
-    private void renderDeletion(@Nullable SpotDetailViewModel.Outcome deletion) {
+    private void renderDeletion(@Nullable Outcome deletion) {
         boolean working = deletion != null && deletion.working;
         binding.deleteButton.setEnabled(!working);
         binding.editButton.setEnabled(!working);

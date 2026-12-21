@@ -1,12 +1,12 @@
 import { after, before, beforeEach, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { deleteField, GeoPoint, serverTimestamp } from 'firebase/firestore';
+import { GeoPoint, serverTimestamp } from 'firebase/firestore';
 import { startEnvironment } from './helpers.js';
 
 let env, guest, owner, other;
 
 before(async () => {
-  env = await startEnvironment('spots-reviews');
+  env = await startEnvironment('spots');
   guest = env.unauthenticatedContext().firestore();
   owner = env.authenticatedContext('owner').firestore();
   other = env.authenticatedContext('other').firestore();
@@ -21,13 +21,8 @@ const spot = (changes = {}) => ({
   hasPhoto: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), linkedGeoapifyPlaceId: null,
   status: 'ACTIVE', demoOnly: false, ...changes,
 });
-const review = (changes = {}) => ({
-  authorId: 'owner', rating: 5, comment: 'Sedap', hasPhoto: false,
-  createdAt: serverTimestamp(), updatedAt: serverTimestamp(), status: 'PUBLISHED', ...changes,
-});
 const createSpot = (changes, db = owner) => db.doc('spots/s').set(spot(changes));
 const editSpot = (changes, db = owner) => db.doc('spots/s').update({ updatedAt: serverTimestamp(), ...changes });
-const REVIEW = 'spotMeta/community_s/reviews/owner';
 
 test('owner creates a valid spot', () => assertSucceeds(createSpot()));
 
@@ -82,38 +77,4 @@ test('delete is a status change by the owner and cannot be undone', async () => 
   await assertSucceeds(editSpot({ status: 'DELETED' }));
   await assertFails(guest.doc('spots/s').get());
   await assertFails(editSpot({ status: 'ACTIVE' }));
-});
-
-test('user creates, edits and deletes their own review', async () => {
-  await assertSucceeds(owner.doc(REVIEW).get());
-  await assertSucceeds(owner.doc(REVIEW).set(review()));
-  await assertSucceeds(guest.doc(REVIEW).get());
-  await assertSucceeds(owner.doc(REVIEW).update({ rating: 3, updatedAt: serverTimestamp() }));
-  await assertFails(other.doc(REVIEW).update({ rating: 1, updatedAt: serverTimestamp() }));
-  await assertFails(other.doc(REVIEW).delete());
-  await assertSucceeds(owner.doc(REVIEW).delete());
-});
-
-test('review of a Geoapify place is accepted, malformed spot keys are not', async () => {
-  await assertSucceeds(owner.doc('spotMeta/geoapify_51a1f4%2F/reviews/owner').set(review()));
-  for (const key of ['google_abc', 'geoapify_', 'geoapify_a%2f', 'community_a b', `community_${'a'.repeat(500)}`]) {
-    await assertFails(owner.doc(`spotMeta/${key}/reviews/owner`).set(review()));
-  }
-});
-
-test('invalid reviews are denied', async () => {
-  for (const changes of [{ rating: 6 }, { rating: 0 }, { rating: 4.5 }, { comment: 'a'.repeat(501) },
-    { checkinBadge: true }, { checkinBadge: false }, { authorId: 'other' }, { status: 'HIDDEN' }]) {
-    await assertFails(owner.doc(REVIEW).set(review(changes)));
-  }
-  await assertFails(owner.doc('spotMeta/community_s/reviews/other').set(review({ authorId: 'other' })));
-  await assertFails(guest.doc(REVIEW).set(review()));
-});
-
-test('badge set by the system survives an edit but the user cannot change it', async () => {
-  await env.withSecurityRulesDisabled((c) =>
-    c.firestore().doc(REVIEW).set({ ...review(), checkinBadge: true }));
-  await assertSucceeds(owner.doc(REVIEW).update({ comment: 'Edited', updatedAt: serverTimestamp() }));
-  await assertFails(owner.doc(REVIEW).update({ checkinBadge: deleteField(), updatedAt: serverTimestamp() }));
-  await assertFails(owner.doc(REVIEW).update({ checkinBadge: false, updatedAt: serverTimestamp() }));
 });

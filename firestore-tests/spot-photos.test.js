@@ -1,7 +1,7 @@
 import { after, before, beforeEach, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { Bytes, GeoPoint, serverTimestamp } from 'firebase/firestore';
-import { startEnvironment } from './helpers.js';
+import { save, startEnvironment } from './helpers.js';
 
 let env, guest, owner, other;
 
@@ -24,14 +24,6 @@ const spot = (changes = {}) => ({
 });
 const edit = (changes) => ({ updatedAt: serverTimestamp(), ...changes });
 
-/** Writes several documents at once. A value of null deletes the document. */
-function save(db, { set = {}, update = {}, remove = [] }) {
-  const batch = db.batch();
-  for (const [path, data] of Object.entries(set)) batch.set(db.doc(path), data);
-  for (const [path, data] of Object.entries(update)) batch.update(db.doc(path), data);
-  for (const path of remove) batch.delete(db.doc(path));
-  return batch.commit();
-}
 const publish = (db = owner, spotChanges, photoChanges) =>
   save(db, { set: { [SPOT]: spot(spotChanges), [PHOTO]: photo(photoChanges) } });
 

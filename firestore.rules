@@ -211,24 +211,106 @@ service cloud.firestore {
           && review.updatedAt == request.time;
     }
 
+    // Reviews of a community spot need a spot that still exists.
+    function canBeReviewed(spotKey) {
+      return validSpotKey(spotKey) && (spotKey.matches('^geoapify_.*')
+          || get(/databases/$(database)/documents/spots/$(spotKey.replace('^community_', '')))
+              .data.status == 'ACTIVE');
+    }
+
+    // The caller's own review, before and after the whole write. 0 means no review.
+    function ownRatingBefore(spotKey) {
+      let review = /databases/$(database)/documents/spotMeta/$(spotKey)/reviews/$(request.auth.uid);
+      return exists(review) ? get(review).data.rating : 0;
+    }
+
+    function ownRatingAfter(spotKey) {
+      let review = /databases/$(database)/documents/spotMeta/$(spotKey)/reviews/$(request.auth.uid);
+      return existsAfter(review) ? getAfter(review).data.rating : 0;
+    }
+
+    // The totals may change only by the difference that the caller's own review makes.
+    function totalsFollowOwnReview(spotKey, oldSum, oldCount) {
+      let before = ownRatingBefore(spotKey);
+      let after = ownRatingAfter(spotKey);
+      return (before > 0 || after > 0)
+          && request.resource.data.ratingSum == oldSum - before + after
+          && request.resource.data.ratingCount
+              == oldCount - (before > 0 ? 1 : 0) + (after > 0 ? 1 : 0)
+          && request.resource.data.updatedAt == request.time;
+    }
+
+    // Place IDs with unusual characters are percent-encoded in the key, which rules cannot undo.
+    function sourceMatchesKey(meta, spotKey) {
+      return (meta.source == 'COMMUNITY'
+              && meta.keys().hasOnly(['source', 'communityId', 'ratingSum', 'ratingCount', 'updatedAt'])
+              && spotKey == 'community_' + meta.communityId)
+          || (meta.source == 'GEOAPIFY'
+              && meta.keys().hasOnly(['source', 'geoapifyPlaceId', 'ratingSum', 'ratingCount', 'updatedAt'])
+              && meta.geoapifyPlaceId is string && meta.geoapifyPlaceId.size() <= 500
+              && (spotKey == 'geoapify_' + meta.geoapifyPlaceId || spotKey.matches('^geoapify_.*%.*')));
+    }
+
+    function totalsAreUpdated(spotKey) {
+      return getAfter(/databases/$(database)/documents/spotMeta/$(spotKey)).data.updatedAt
+          == request.time;
+    }
+
+    function reviewAfter(spotKey, uid) {
+      return getAfter(/databases/$(database)/documents/spotMeta/$(spotKey)/reviews/$(uid)).data;
+    }
+
+    function reviewPhotoAfter(spotKey, uid) {
+      return existsAfter(
+          /databases/$(database)/documents/spotMeta/$(spotKey)/reviews/$(uid)/photos/main);
+    }
+
+    // A review, its photo and the rating totals always change in one transaction.
     match /spotMeta/{spotKey} {
       allow read: if true;
+      allow create: if request.auth != null
+          && validSpotKey(spotKey)
+          && sourceMatchesKey(request.resource.data, spotKey)
+          && totalsFollowOwnReview(spotKey, 0, 0);
+      allow update: if request.auth != null
+          && changedFields().hasOnly(['ratingSum', 'ratingCount', 'updatedAt'])
+          && totalsFollowOwnReview(spotKey, resource.data.get('ratingSum', 0),
+              resource.data.get('ratingCount', 0));
 
       match /reviews/{uid} {
         allow read: if isOwner(uid) || resource.data.status == 'PUBLISHED';
         // checkinBadge is not in these lists, so the app cannot set it.
         allow create: if isOwner(uid)
-            && validSpotKey(spotKey)
+            && canBeReviewed(spotKey)
             && request.resource.data.keys().hasOnly(['authorId', 'rating', 'comment', 'hasPhoto',
                 'createdAt', 'updatedAt', 'status'])
             && request.resource.data.authorId == uid
             && request.resource.data.status == 'PUBLISHED'
             && request.resource.data.createdAt == request.time
-            && validReviewContent(request.resource.data);
+            && validReviewContent(request.resource.data)
+            && request.resource.data.get('hasPhoto', false) == reviewPhotoAfter(spotKey, uid)
+            && totalsAreUpdated(spotKey);
         allow update: if isOwner(uid)
             && changedFields().hasOnly(['rating', 'comment', 'hasPhoto', 'updatedAt'])
-            && validReviewContent(request.resource.data);
-        allow delete: if isOwner(uid);
+            && validReviewContent(request.resource.data)
+            && request.resource.data.get('hasPhoto', false) == reviewPhotoAfter(spotKey, uid)
+            && totalsAreUpdated(spotKey);
+        allow delete: if isOwner(uid)
+            && !reviewPhotoAfter(spotKey, uid)
+            && totalsAreUpdated(spotKey);
+
+        match /photos/main {
+          allow get: if isOwner(uid)
+              || get(/databases/$(database)/documents/spotMeta/$(spotKey)/reviews/$(uid))
+                  .data.status == 'PUBLISHED';
+          allow create, update: if isOwner(uid)
+              && reviewAfter(spotKey, uid).hasPhoto == true
+              && reviewAfter(spotKey, uid).updatedAt == request.time
+              && validPhoto(request.resource.data);
+          allow delete: if isOwner(uid)
+              && (!existsAfter(/databases/$(database)/documents/spotMeta/$(spotKey)/reviews/$(uid))
+                  || reviewAfter(spotKey, uid).hasPhoto == false);
+        }
       }
     }
 
