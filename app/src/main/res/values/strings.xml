@@ -250,6 +250,12 @@
     <string name="error_price_order">The highest price is below the lowest price</string>
     <string name="error_location_missing">Choose where the food spot is</string>
 
+    <!-- Saving a spot -->
+    <string name="spot_published">Spot published</string>
+    <string name="spot_saved">Changes saved</string>
+    <string name="points_awarded">%1$s. +%2$d points</string>
+    <string name="photo_still_working">Wait until the photo is ready</string>
+
     <!-- Temporary theme preview screen (step 1.6) -->
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_filled_button">Filled button</string>

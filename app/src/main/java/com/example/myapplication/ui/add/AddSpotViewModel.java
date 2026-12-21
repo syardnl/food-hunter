@@ -11,9 +11,15 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.SavedStateHandle;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.RewardRepository;
+import com.example.myapplication.data.SpotRepository;
+import com.example.myapplication.model.SpotDraft;
+import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.service.LocationFix;
 import com.example.myapplication.service.LocationProvider;
+import com.example.myapplication.util.SpotKeys;
 import com.example.myapplication.viewmodel.PhotoDraft;
+import com.google.android.gms.tasks.Task;
 
 /** What the spot form knows besides its text fields. */
 public class AddSpotViewModel extends AndroidViewModel {
@@ -40,12 +46,38 @@ public class AddSpotViewModel extends AndroidViewModel {
         }
     }
 
+    public static final class Submission {
+
+        static final Submission IDLE = new Submission(false, null, 0, null);
+
+        public final boolean working;
+        /** Set once the spot is saved. */
+        @Nullable
+        public final String savedKey;
+        public final int pointsAwarded;
+        @Nullable
+        public final Exception problem;
+
+        private Submission(boolean working, @Nullable String savedKey, int pointsAwarded,
+                @Nullable Exception problem) {
+            this.working = working;
+            this.savedKey = savedKey;
+            this.pointsAwarded = pointsAwarded;
+            this.problem = problem;
+        }
+    }
+
+    private static final String KEY_SPOT_ID = "spotId";
     /** Survives Android closing the app while the camera is open. */
     private static final String KEY_POSITION = "position";
 
     @NonNull
     public final PhotoDraft photo = new PhotoDraft();
 
+    private final SpotRepository spots;
+    private final RewardRepository rewards = new RewardRepository();
+    private final MutableLiveData<Submission> submission =
+            new MutableLiveData<>(Submission.IDLE);
     private final SavedStateHandle saved;
     private final LocationProvider locationProvider;
     private final MutableLiveData<Location> location = new MutableLiveData<>();
@@ -53,8 +85,48 @@ public class AddSpotViewModel extends AndroidViewModel {
     public AddSpotViewModel(@NonNull Application application, @NonNull SavedStateHandle saved) {
         super(application);
         this.saved = saved;
+        spots = new SpotRepository(application);
         locationProvider = new LocationProvider(application);
         location.setValue(new Location(saved.get(KEY_POSITION), null, 0, false));
+    }
+
+    @NonNull
+    public LiveData<Submission> getSubmission() {
+        return submission;
+    }
+
+    public void problemShown() {
+        submission.setValue(Submission.IDLE);
+    }
+
+    /** Does nothing while a submission is running, so quick taps save only once. */
+    public void save(@NonNull SpotDraft draft, @NonNull String uid) {
+        if (submission.getValue().working) {
+            return;
+        }
+        submission.setValue(new Submission(true, null, 0, null));
+        String id = spotId();
+        spots.saveSpot(id, uid, draft, photo.getChange())
+                .onSuccessTask(ignored -> reward(id))
+                .addOnSuccessListener(points -> submission.setValue(new Submission(false,
+                        SpotKeys.build(SpotSource.COMMUNITY, id), points, null)))
+                .addOnFailureListener(e ->
+                        submission.setValue(new Submission(false, null, 0, e)));
+    }
+
+    /** The spot is saved by now, so a failed reward is not a failed submission. */
+    private Task<Integer> reward(String id) {
+        return rewards.rewardNewSpot(id).continueWith(
+                task -> task.isSuccessful() ? task.getResult().pointsAwarded : 0);
+    }
+
+    private String spotId() {
+        String id = saved.get(KEY_SPOT_ID);
+        if (id == null) {
+            id = spots.newSpotId();
+            saved.set(KEY_SPOT_ID, id);
+        }
+        return id;
     }
 
     @NonNull

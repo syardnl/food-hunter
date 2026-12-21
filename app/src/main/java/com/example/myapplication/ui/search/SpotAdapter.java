@@ -10,8 +10,12 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.myapplication.R;
+import com.example.myapplication.data.Photo;
+import com.example.myapplication.data.PhotoRepository;
 import com.example.myapplication.databinding.ItemSpotBinding;
 import com.example.myapplication.model.SpotItem;
+import com.example.myapplication.ui.PhotoViews;
 import com.example.myapplication.ui.SpotText;
 
 import java.util.function.Consumer;
@@ -29,6 +33,7 @@ public class SpotAdapter extends ListAdapter<SpotItem, SpotAdapter.Holder> {
         }
     }
 
+    private final PhotoRepository photos = new PhotoRepository();
     private final Consumer<SpotItem> onClick;
 
     public SpotAdapter(@NonNull Consumer<SpotItem> onClick) {
@@ -62,6 +67,8 @@ public class SpotAdapter extends ListAdapter<SpotItem, SpotAdapter.Holder> {
         String distance = SpotText.distance(context, spot);
         String halal = SpotText.halal(context, spot);
         String source = SpotText.source(context, spot);
+        PhotoViews.show(binding.thumbnail, Photo.ofSpot(spot), photos,
+                context.getResources().getDimensionPixelSize(R.dimen.spot_thumbnail_size));
         binding.name.setText(spot.getName());
         binding.priceDistance.setText(TextUtils.join(" · ", new String[]{price, distance}));
         binding.halal.setText(halal);

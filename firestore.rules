@@ -149,20 +149,54 @@ service cloud.firestore {
           && spot.updatedAt == request.time;
     }
 
-    // Reading a deleted or missing spot gives "permission denied": show it as unavailable.
+    // ---------- Photos ----------
+
+    // The app compresses photos below 200 KB. Firestore's own limit is 1 MB per document.
+    function validPhoto(photo) {
+      return photo.keys().hasOnly(['ownerId', 'data', 'updatedAt'])
+          && photo.ownerId == request.auth.uid
+          && photo.data is bytes && photo.data.size() > 0 && photo.data.size() <= 200000
+          && photo.updatedAt == request.time;
+    }
+
+    function spotAfter(spotId) {
+      return getAfter(/databases/$(database)/documents/spots/$(spotId)).data;
+    }
+
+    function spotPhotoAfter(spotId) {
+      return existsAfter(/databases/$(database)/documents/spots/$(spotId)/photos/main);
+    }
+
+    // Reading a deleted spot gives "permission denied": show it as unavailable.
     match /spots/{spotId} {
-      allow read: if resource.data.status == 'ACTIVE';
+      // Missing spots may be read, so the app can check whether a new ID is still free.
+      allow get: if resource == null || resource.data.status == 'ACTIVE';
+      allow list: if resource.data.status == 'ACTIVE';
       allow create: if isOwner(request.resource.data.ownerId)
           && spotId.matches('^[A-Za-z0-9_-]{1,128}$')
           && validSpot(request.resource.data)
           && request.resource.data.status == 'ACTIVE'
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.get('hasPhoto', false) == spotPhotoAfter(spotId);
       // Setting status to DELETED is how a spot is deleted. It cannot be undone.
       allow update: if isOwner(resource.data.ownerId)
           && resource.data.status == 'ACTIVE'
           && !changedFields().hasAny(['ownerId', 'createdAt'])
           && validSpot(request.resource.data)
-          && request.resource.data.status in ['ACTIVE', 'DELETED'];
+          && request.resource.data.status in ['ACTIVE', 'DELETED']
+          && request.resource.data.get('hasPhoto', false) == spotPhotoAfter(spotId)
+          && (request.resource.data.status == 'ACTIVE' || !spotPhotoAfter(spotId));
+
+      // A photo changes only together with its spot, so neither is ever saved alone.
+      match /photos/main {
+        allow get: if get(/databases/$(database)/documents/spots/$(spotId)).data.status == 'ACTIVE';
+        allow create, update: if isOwner(spotAfter(spotId).ownerId)
+            && spotAfter(spotId).hasPhoto == true
+            && spotAfter(spotId).updatedAt == request.time
+            && validPhoto(request.resource.data);
+        allow delete: if isOwner(spotAfter(spotId).ownerId)
+            && spotAfter(spotId).hasPhoto == false;
+      }
     }
 
     function validSpotKey(spotKey) {

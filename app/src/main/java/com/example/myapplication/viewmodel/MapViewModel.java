@@ -153,8 +153,19 @@ public class MapViewModel extends AndroidViewModel {
         }
     }
 
+    /** Shows a saved or deleted spot without asking Geoapify again. */
+    public void reloadCommunity() {
+        if (centre.getValue() != null) {
+            load(centre.getValue(), false);
+        }
+    }
+
     private void search(SearchCentre around, boolean refresh) {
         throttle.onSearch(around.latitude, around.longitude);
+        load(around, refresh);
+    }
+
+    private void load(SearchCentre around, boolean refresh) {
         int number = ++searchNumber;
         nearby.setValue(new Nearby(true, nearby.getValue().result));
         repository.loadNearby(around.latitude, around.longitude, refresh)

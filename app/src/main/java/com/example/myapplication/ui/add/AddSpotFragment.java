@@ -11,20 +11,27 @@ import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.databinding.FragmentAddSpotBinding;
 import com.example.myapplication.model.HalalStatus;
 import com.example.myapplication.model.SearchCentre;
 import com.example.myapplication.model.SpotDraft;
 import com.example.myapplication.ui.CreditsDialog;
+import com.example.myapplication.ui.ErrorText;
 import com.example.myapplication.ui.PhotoField;
+import com.example.myapplication.ui.auth.AccountGate;
+import com.example.myapplication.ui.auth.PendingAction;
+import com.example.myapplication.ui.details.SpotDetailFragment;
 import com.example.myapplication.util.AccountInput;
 import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.PermissionHelper.LocationAccess;
 import com.example.myapplication.util.SpotInput;
 import com.example.myapplication.viewmodel.MapViewModel;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.Locale;
@@ -74,8 +81,8 @@ public class AddSpotFragment extends Fragment {
         });
         binding.pickLocationButton.setOnClickListener(v -> pickOnMap());
         viewModel().getLocation().observe(getViewLifecycleOwner(), this::showLocation);
-        binding.saveButton.setOnClickListener(
-                v -> readForm(viewModel().getLocation().getValue().position));
+        viewModel().getSubmission().observe(getViewLifecycleOwner(), this::render);
+        binding.saveButton.setOnClickListener(v -> save());
         binding.priceUnknown.setOnCheckedChangeListener((box, unknown) -> showPriceFields());
     }
 
@@ -149,6 +156,45 @@ public class AddSpotFragment extends Fragment {
     }
 
     // ---------- Saving ----------
+
+    private void save() {
+        SpotDraft draft = readForm(viewModel().getLocation().getValue().position);
+        if (draft == null) {
+            return;
+        }
+        if (viewModel().photo.isWorking()) {
+            showMessage(getString(R.string.photo_still_working));
+        } else if (AccountGate.check(requireActivity(), PendingAction.OPEN_ADD)) {
+            viewModel().save(draft, new AuthRepository(requireContext()).getUid());
+        }
+    }
+
+    private void render(@NonNull AddSpotViewModel.Submission submission) {
+        binding.progress.setVisibility(submission.working ? View.VISIBLE : View.GONE);
+        binding.saveButton.setEnabled(!submission.working);
+        if (submission.problem != null) {
+            showMessage(getString(ErrorText.of(submission.problem)));
+            viewModel().problemShown();
+        } else if (submission.savedKey != null) {
+            onSaved(submission);
+        }
+    }
+
+    private void onSaved(AddSpotViewModel.Submission submission) {
+        new ViewModelProvider(requireActivity()).get(MapViewModel.class).reloadCommunity();
+        String done = getString(R.string.spot_published);
+        showMessage(submission.pointsAwarded > 0
+                ? getString(R.string.points_awarded, done, submission.pointsAwarded) : done);
+        NavHostFragment.findNavController(this).navigate(R.id.spotDetailFragment,
+                SpotDetailFragment.arguments(submission.savedKey),
+                new NavOptions.Builder().setPopUpTo(R.id.mapFragment, false).build());
+    }
+
+    /** Uses the activity's view, so the message stays when this screen closes. */
+    private void showMessage(String message) {
+        Snackbar.make(requireActivity().findViewById(R.id.nav_host), message,
+                Snackbar.LENGTH_LONG).show();
+    }
 
     /** Returns null after marking what is wrong. */
     @Nullable

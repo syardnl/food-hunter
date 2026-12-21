@@ -39,6 +39,7 @@ public class SpotItem implements Cloneable {
     @Nullable
     private String openingHours;
     private boolean hasPhoto;
+    private long photoVersion;
     private int ratingSum;
     private int ratingCount;
     private double distanceMetres;
@@ -64,6 +65,8 @@ public class SpotItem implements Cloneable {
         item.ownerId = spot.getOwnerId();
         item.geoapifyPlaceId = spot.getLinkedGeoapifyPlaceId();
         item.hasPhoto = spot.getHasPhoto();
+        item.photoVersion =
+                spot.getUpdatedAt() == null ? 0 : spot.getUpdatedAt().toDate().getTime();
         item.priceMinSen = spot.getPriceMinSen();
         item.priceMaxSen = spot.getPriceMaxSen();
         if (spot.getHalalStatus() != null) {
@@ -226,6 +229,11 @@ public class SpotItem implements Cloneable {
     /** The image itself is a separate document, see docs/contracts.md section 2. */
     public boolean getHasPhoto() {
         return hasPhoto;
+    }
+
+    /** Changes whenever the owner saves the spot. */
+    public long getPhotoVersion() {
+        return photoVersion;
     }
 
     public int getRatingSum() {

@@ -7,8 +7,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.example.myapplication.model.HalalStatus;
 import com.example.myapplication.model.Place;
 import com.example.myapplication.model.Spot;
+import com.example.myapplication.model.SpotDraft;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotMeta;
 import com.example.myapplication.model.SpotSource;
@@ -17,8 +19,10 @@ import com.example.myapplication.util.DistanceUtils;
 import com.example.myapplication.util.SpotKeys;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldPath;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.GeoPoint;
@@ -30,10 +34,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Loads food spots. */
+/** Loads food spots and saves community spots. */
 public class SpotRepository {
 
     private static final String TAG = "SpotRepository";
+    private static final String HALAL_SOURCE_USER_REPORTED = "USER_REPORTED";
     /** Firestore accepts at most 30 values in one "in" query. */
     private static final int META_BATCH = 30;
 
@@ -112,6 +117,55 @@ public class SpotRepository {
                     ? item.withMeta(metaTask.getResult().toObject(SpotMeta.class))
                     : item.withUnknownRatings());
         });
+    }
+
+    /** For a spot that does not exist yet. Reuse it when trying again, to avoid duplicates. */
+    @NonNull
+    public String newSpotId() {
+        return firestore.collection("spots").document().getId();
+    }
+
+    /**
+     * Creates the spot, or updates it if this ID already exists. The spot and its photo are saved
+     * in one transaction: both or neither. A transaction also fails without internet instead of
+     * publishing later.
+     */
+    @NonNull
+    public Task<Void> saveSpot(@NonNull String spotId, @NonNull String uid,
+            @NonNull SpotDraft draft, @NonNull PhotoChange photo) {
+        DocumentReference spot = firestore.collection("spots").document(spotId);
+        DocumentReference photoDocument = firestore.document(Photo.spotPath(spotId));
+        return firestore.runTransaction(transaction -> {
+            DocumentSnapshot before = transaction.get(spot);
+            boolean hadPhoto = Boolean.TRUE.equals(before.getBoolean("hasPhoto"));
+            Map<String, Object> fields = fields(draft, photo.hasPhotoAfter(hadPhoto));
+            if (before.exists()) {
+                transaction.update(spot, fields);
+            } else {
+                fields.put("ownerId", uid);
+                fields.put("status", SpotStatus.ACTIVE.name());
+                fields.put("createdAt", FieldValue.serverTimestamp());
+                transaction.set(spot, fields);
+            }
+            PhotoRepository.apply(transaction, photoDocument, uid, photo, hadPhoto);
+            return null;
+        });
+    }
+
+    @VisibleForTesting
+    static Map<String, Object> fields(@NonNull SpotDraft draft, boolean hasPhoto) {
+        Map<String, Object> fields = new HashMap<>();
+        fields.put("name", draft.name);
+        fields.put("description", draft.description);
+        fields.put("location", new GeoPoint(draft.latitude, draft.longitude));
+        fields.put("priceMinSen", draft.priceMinSen);
+        fields.put("priceMaxSen", draft.priceMaxSen);
+        fields.put("halalStatus", draft.halalStatus.name());
+        fields.put("halalSource",
+                draft.halalStatus == HalalStatus.UNKNOWN ? null : HALAL_SOURCE_USER_REPORTED);
+        fields.put("hasPhoto", hasPhoto);
+        fields.put("updatedAt", FieldValue.serverTimestamp());
+        return fields;
     }
 
     private static SpotItem communityItem(String spotKey, Task<DocumentSnapshot> task)

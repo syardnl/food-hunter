@@ -17,11 +17,14 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.R;
 import com.example.myapplication.data.AuthRepository;
+import com.example.myapplication.data.Photo;
+import com.example.myapplication.data.PhotoRepository;
 import com.example.myapplication.databinding.FragmentSpotDetailBinding;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.ErrorText;
+import com.example.myapplication.ui.PhotoViews;
 import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
@@ -35,6 +38,7 @@ public class SpotDetailFragment extends Fragment {
     private static final String ARG_SPOT_KEY = "spotKey";
 
     private FragmentSpotDetailBinding binding;
+    private final PhotoRepository photos = new PhotoRepository();
     private MapViewModel mapViewModel;
     private SpotDetailViewModel viewModel;
 
@@ -126,7 +130,11 @@ public class SpotDetailFragment extends Fragment {
                 spot.getSource() == SpotSource.GEOAPIFY ? View.VISIBLE : View.GONE);
         binding.ownerActions.setVisibility(
                 spot.isOwnedBy(new AuthRepository(context).getUid()) ? View.VISIBLE : View.GONE);
-        binding.photo.setContentDescription(getString(R.string.spot_no_photo));
+        Photo photo = Photo.ofSpot(spot);
+        binding.photo.setContentDescription(photo == null ? getString(R.string.spot_no_photo)
+                : getString(R.string.spot_photo, spot.getName()));
+        PhotoViews.show(binding.photo, photo, photos,
+                getResources().getDisplayMetrics().widthPixels);
         binding.directionsButton.setOnClickListener(v -> {
             if (!Directions.open(context, spot.getLatitude(), spot.getLongitude(),
                     spot.getName())) {
