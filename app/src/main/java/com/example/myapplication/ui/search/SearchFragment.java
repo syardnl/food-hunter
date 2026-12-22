@@ -22,10 +22,10 @@ import com.example.myapplication.R;
 import com.example.myapplication.databinding.FragmentSearchBinding;
 import com.example.myapplication.databinding.ItemFilterChipBinding;
 import com.example.myapplication.model.HalalStatus;
-import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.ui.CreditsDialog;
+import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.EmptyState;
 import com.example.myapplication.ui.NearbyMessage;
 import com.example.myapplication.ui.NearbyMessageView;
@@ -120,20 +120,17 @@ public class SearchFragment extends Fragment {
                         : R.string.sort_nearest)));
         binding.activeFilters.removeAllViews();
         binding.activeFilters.setVisibility(active == 0 ? View.GONE : View.VISIBLE);
-        if (filter.price != null) {
-            addChip(getString(filter.price == PriceBand.UP_TO_RM7
-                    ? R.string.price_band_up_to_rm7
-                    : filter.price == PriceBand.RM7_01_TO_RM15 ? R.string.price_band_middle
-                    : R.string.price_band_above_rm15), () -> filter().withPrice(null));
+        if (filter.maxPriceSen != null) {
+            addChip(SpotText.maxPrice(requireContext(), filter.maxPriceSen),
+                    () -> filter().withMaxPrice(null));
         }
         if (filter.halal != null) {
             addChip(getString(filter.halal == HalalStatus.HALAL ? R.string.halal_filter_halal
                     : R.string.halal_filter_non_halal), () -> filter().withHalal(null));
         }
         if (filter.maxDistanceMetres != SpotFilter.DEFAULT.maxDistanceMetres) {
-            addChip(getString(R.string.filter_within, getString(
-                            filter.maxDistanceMetres == 500 ? R.string.distance_500m
-                                    : R.string.distance_1km)),
+            addChip(getString(R.string.filter_within,
+                            SpotText.radius(requireContext(), filter.maxDistanceMetres)),
                     () -> filter().withMaxDistance(SpotFilter.DEFAULT.maxDistanceMetres));
         }
     }

@@ -8,6 +8,8 @@ import org.junit.Test;
 public class ShakePatternTest {
 
     private static final int STEP = 20;
+    /** In m/s²: a strong shake of the hand. */
+    private static final double HARD = 30;
 
     private final ShakePattern pattern = new ShakePattern();
     private long time = 1_000_000;
@@ -65,19 +67,32 @@ public class ShakePatternTest {
     }
 
     @Test
-    public void realShakeCountsOnce() {
+    public void gentleShakeIsNoShake() {
         rest(1000);
-        assertEquals(1, shake(1000, 25));
+        assertEquals(0, shake(3000, 14));
+    }
+
+    @Test
+    public void hardShakeCountsOnce() {
+        rest(1000);
+        assertEquals(1, shake(1000, HARD));
+    }
+
+    /** Two strong swings are a flick of the wrist, not a shake. */
+    @Test
+    public void twoStrongSwingsAreNoShake() {
+        rest(1000);
+        assertEquals(0, shake(290, HARD) + rest(2000));
     }
 
     @Test
     public void secondShakeWithinTheDebounceIsIgnored() {
         rest(1000);
-        assertEquals(1, shake(600, 25));
+        assertEquals(1, shake(600, HARD));
         rest(200);
-        assertEquals(0, shake(500, 25));
+        assertEquals(0, shake(500, HARD));
         rest(1500);
-        assertEquals(1, shake(600, 25));
+        assertEquals(1, shake(600, HARD));
     }
 
     @Test

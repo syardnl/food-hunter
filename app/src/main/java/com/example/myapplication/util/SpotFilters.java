@@ -3,7 +3,6 @@ package com.example.myapplication.util;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 
@@ -25,7 +24,7 @@ public final class SpotFilters {
         String query = normalise(filter.query);
         List<SpotItem> matches = new ArrayList<>();
         for (SpotItem spot : spots) {
-            if (matchesText(spot, query) && matchesPrice(spot, filter.price)
+            if (matchesText(spot, query) && matchesPrice(spot, filter.maxPriceSen)
                     && (filter.halal == null || filter.halal == spot.getHalalStatus())
                     && spot.getDistanceMetres() <= filter.maxDistanceMetres) {
                 matches.add(spot);
@@ -53,14 +52,17 @@ public final class SpotFilters {
         return order.thenComparing(SpotItem::getName, String.CASE_INSENSITIVE_ORDER);
     }
 
-    /** Unknown and impossible prices only match "any price". */
-    private static boolean matchesPrice(SpotItem spot, @Nullable PriceBand wanted) {
-        if (wanted == null) {
+    /**
+     * A spot matches if its cheapest food costs at most the chosen price.
+     * Unknown and impossible prices only match "any price".
+     */
+    private static boolean matchesPrice(SpotItem spot, @Nullable Integer maxSen) {
+        if (maxSen == null) {
             return true;
         }
         Integer min = spot.getPriceMinSen();
         Integer max = spot.getPriceMaxSen();
-        return PriceRules.isValidRange(min, max) && PriceRules.bandFor(min, max) == wanted;
+        return min != null && PriceRules.isValidRange(min, max) && min <= maxSen;
     }
 
     private static boolean matchesText(SpotItem spot, String query) {

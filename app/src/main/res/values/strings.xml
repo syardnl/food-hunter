@@ -86,7 +86,7 @@
 
     <!-- Location permission -->
     <string name="location_reason_title">Find food near you</string>
-    <string name="location_reason_message">Food Hunter uses your location to show food spots within 3 km and to measure how far away they are. You can also use the map without it.</string>
+    <string name="location_reason_message">Food Hunter uses your location to show food spots near you and to measure how far away they are. You can also use the map without it.</string>
     <string name="action_continue">Continue</string>
 
     <!-- Map -->
@@ -96,9 +96,8 @@
     <string name="action_scan_qr">Scan QR</string>
     <string name="map_scan_qr">Scan a food spot QR code</string>
     <string name="map_content_description">Map of food spots near you. The Search tab shows the same spots as a list.</string>
-    <string name="map_shake_hint">Shake your phone to discover a food spot</string>
-    <string name="chip_within_3km">Within 3 km</string>
-    <string name="chip_up_to_rm7">≤ RM7</string>
+    <string name="map_shake_hint">Can\'t decide? Tap Shake, then shake your phone.</string>
+    <string name="chip_within">Within 3 km</string>
     <string name="chip_halal">Halal</string>
     <string name="location_locating">Finding your location…</string>
     <string name="location_approximate">Your location is approximate, so distances may be wrong by a few kilometres.</string>
@@ -149,10 +148,9 @@
     <string name="distance_kilometres">%1$s km</string>
     <string name="action_view_spot">View spot</string>
     <string name="action_directions">Directions</string>
-    <string name="no_maps_app">No maps app or browser was found on this phone.</string>
 
     <!-- Loading, empty and error states -->
-    <string name="nearby_empty">No food spots found within 3 km</string>
+    <string name="nearby_empty">No food spots found nearby</string>
     <string name="nearby_empty_hint">If you know a place here, you can add it.</string>
     <string name="action_add_hidden_gem">Add a hidden gem</string>
     <string name="action_retry">Retry</string>
@@ -178,16 +176,9 @@
     <string name="filter_halal">Halal</string>
     <string name="filter_distance">Distance</string>
     <string name="filter_sort">Sort by</string>
-    <string name="price_band_any">Any</string>
-    <string name="price_band_up_to_rm7">≤ RM7</string>
-    <string name="price_band_middle">RM7.01–RM15</string>
-    <string name="price_band_above_rm15">&gt; RM15</string>
     <string name="halal_filter_all">All</string>
     <string name="halal_filter_halal">Halal</string>
     <string name="halal_filter_non_halal">Non-Halal</string>
-    <string name="distance_500m">500 m</string>
-    <string name="distance_1km">1 km</string>
-    <string name="distance_3km">3 km</string>
     <string name="sort_nearest">Nearest</string>
     <string name="sort_cheapest">Cheapest</string>
     <string name="sort_best_rated">Best rated</string>
@@ -203,6 +194,9 @@
 
     <!-- Map filters -->
     <string name="map_no_match">No spots match your filters.</string>
+    <string name="map_no_match_query">No spots match “%1$s” here. Try other words or a wider distance.</string>
+    <string name="price_any">Any price</string>
+    <string name="filter_max_price">Highest price</string>
 
     <!-- Spot detail -->
     <string name="action_back">Back</string>
@@ -432,6 +426,11 @@
     <string name="action_details">Details</string>
     <string name="action_try_another">Try another</string>
     <string name="map_no_shake_hint">Can\'t decide? Let Food Hunter choose a spot.</string>
+    <string name="action_shake">Shake</string>
+    <string name="shake_prompt_title">Shake your phone hard!</string>
+    <string name="shake_prompt_text">Give it a few strong shakes and Food Hunter picks a spot near you.</string>
+    <string name="shake_prompt_timeout">No shake noticed. Tap Shake to try again.</string>
+    <string name="shake_rolling">Picking a spot…</string>
     <string name="surprise_wait">Food spots are not loaded yet. Try again in a moment.</string>
     <string name="surprise_no_match">Nothing nearby matches your filters.</string>
     <string name="surprise_nothing">No food spots were found nearby.</string>
@@ -471,4 +470,31 @@
     <!-- Review alerts -->
     <string name="review_alert_title">New review on %1$s</string>
     <string name="review_alert_message">%1$s rated it %2$d out of 5.</string>
+
+    <!-- In-app directions -->
+    <string name="action_done">Done</string>
+    <string name="title_navigate">Directions</string>
+    <string name="nav_map_description">Map with the path to the food spot</string>
+    <string name="nav_waiting_gps">Waiting for your GPS position…</string>
+    <string name="nav_finding">Finding the way…</string>
+    <string name="nav_rerouting">You left the path. Finding a new way…</string>
+    <string name="nav_in">In %1$s</string>
+    <string name="nav_follow_line">Follow the purple line</string>
+    <string name="nav_summary">%1$s · %2$s · Arrive %3$s</string>
+    <string name="nav_minutes">%1$d min</string>
+    <string name="nav_hours">%1$d h %2$d min</string>
+    <string name="nav_mode_label">Travel by</string>
+    <string name="nav_mode_walk">Walk</string>
+    <string name="nav_mode_motorcycle">Motorbike</string>
+    <string name="nav_mode_drive">Car</string>
+    <string name="nav_end">End directions</string>
+    <string name="nav_follow">Follow my position</string>
+    <string name="nav_arrived_title">You have arrived!</string>
+    <string name="nav_arrived_text">Enjoy your food at %1$s. Don\'t forget to check in.</string>
+    <string name="nav_no_location">Directions need your location</string>
+    <string name="nav_no_location_hint">Allow location and turn it on, so Food Hunter can show where you are.</string>
+    <string name="route_problem_network">The way could not be found. Check your internet.</string>
+    <string name="route_problem_limit">The daily limit for directions has been reached. Try again tomorrow.</string>
+    <string name="route_problem_none">No path to this spot was found for this way of travelling.</string>
+    <string name="route_problem_other">The directions service did not answer correctly.</string>
 </resources>

@@ -4,7 +4,6 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
 import com.example.myapplication.model.HalalStatus;
-import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.Spot;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
@@ -42,10 +41,12 @@ public class SpotFiltersTest {
     public void priceAndHalalFiltersNeverGuessUnknownValues() {
         SpotFilter any = SpotFilter.DEFAULT;
         assertEquals("ABCD", names(any));
-        assertEquals("A", names(any.withPrice(PriceBand.UP_TO_RM7)
-                .withHalal(HalalStatus.HALAL)));
-        assertEquals("B", names(any.withPrice(PriceBand.RM7_01_TO_RM15)));
-        assertEquals("D", names(any.withPrice(PriceBand.ABOVE_RM15)));
+        assertEquals("A", names(any.withMaxPrice(700).withHalal(HalalStatus.HALAL)));
+        assertEquals("A", names(any.withMaxPrice(700)));
+        assertEquals("AB", names(any.withMaxPrice(800)));
+        assertEquals("AB", names(any.withMaxPrice(1000)));
+        assertEquals("ABD", names(any.withMaxPrice(2500)));
+        assertEquals("", names(any.withMaxPrice(200)));
         assertEquals("AD", names(any.withHalal(HalalStatus.HALAL)));
         assertEquals("B", names(any.withHalal(HalalStatus.NON_HALAL)));
     }
@@ -97,19 +98,27 @@ public class SpotFiltersTest {
         assertEquals(0, SpotFilter.DEFAULT.withQuery("nasi")
                 .withSort(SpotFilter.Sort.CHEAPEST).activeCount());
         assertEquals(1, SpotFilter.DEFAULT.withMaxDistance(500).activeCount());
-        assertEquals(3, SpotFilter.DEFAULT.withPrice(PriceBand.ABOVE_RM15)
+        assertEquals(3, SpotFilter.DEFAULT.withMaxPrice(1500)
                 .withHalal(HalalStatus.NON_HALAL).withMaxDistance(1000).activeCount());
     }
 
     @Test
     public void savedFilterComesBackUnchanged() {
         SpotFilter filter = SpotFilter.DEFAULT.withQuery("nasi")
-                .withPrice(PriceBand.UP_TO_RM7).withHalal(HalalStatus.HALAL)
+                .withMaxPrice(700).withHalal(HalalStatus.HALAL)
                 .withMaxDistance(500).withSort(SpotFilter.Sort.CHEAPEST);
         assertArrayEquals(filter.toSaved(), SpotFilter.fromSaved(filter.toSaved()).toSaved());
         assertArrayEquals(SpotFilter.DEFAULT.toSaved(),
                 SpotFilter.fromSaved(SpotFilter.DEFAULT.toSaved()).toSaved());
         assertEquals(SpotFilter.DEFAULT, SpotFilter.fromSaved(null));
+    }
+
+    @Test
+    public void priceBandSavedByAnOlderVersionStillLoads() {
+        String[] old = {"", "UP_TO_RM7", "", "3000", "NEAREST"};
+        assertEquals(Integer.valueOf(700), SpotFilter.fromSaved(old).maxPriceSen);
+        old[1] = "ABOVE_RM15";
+        assertEquals(null, SpotFilter.fromSaved(old).maxPriceSen);
     }
 
     private static SpotItem spot(String id, String name, String description, Integer minSen,

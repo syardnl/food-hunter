@@ -30,8 +30,12 @@
         <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
     </style>
 
+    <!-- Secondary actions: a light wash of the brand colour, so they read as buttons but stay
+         quieter than the main one. -->
     <style name="Widget.FoodHunter.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
+        <item name="backgroundTint">@color/button_secondary_background</item>
+        <item name="strokeColor">@color/button_secondary_stroke</item>
     </style>
 
     <style name="Widget.FoodHunter.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">

@@ -121,7 +121,8 @@ public class PlacesRepositoryTest {
 
         @NonNull
         @Override
-        String nearby(double latitude, double longitude) throws PlacesException {
+        String nearby(double latitude, double longitude, double radiusMetres)
+                throws PlacesException {
             requests++;
             if (problem != null) {
                 throw new PlacesException(problem);

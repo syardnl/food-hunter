@@ -70,9 +70,16 @@ public class SpotRepository {
      */
     @NonNull
     public Task<NearbyResult> loadNearby(double latitude, double longitude, boolean refresh) {
-        Task<PlacesResult> placesTask = places.searchNearby(latitude, longitude, refresh);
-        Task<QuerySnapshot> communityTask = queryCommunity(latitude,
-                DistanceUtils.NEARBY_RADIUS_METRES);
+        return loadNearby(latitude, longitude, DistanceUtils.NEARBY_RADIUS_METRES, refresh);
+    }
+
+    /** Like loadNearby(), but within the given radius. */
+    @NonNull
+    public Task<NearbyResult> loadNearby(double latitude, double longitude, double radiusMetres,
+            boolean refresh) {
+        Task<PlacesResult> placesTask =
+                places.searchNearby(latitude, longitude, radiusMetres, refresh);
+        Task<QuerySnapshot> communityTask = queryCommunity(latitude, radiusMetres);
         return Tasks.whenAllComplete(placesTask, communityTask).continueWithTask(ignored -> {
             List<Place> foundPlaces = Collections.emptyList();
             PlacesException.Reason placesProblem = PlacesException.Reason.BAD_ANSWER;
@@ -92,11 +99,12 @@ public class SpotRepository {
                 // If the index is missing, this message contains a link that creates it.
                 Log.w(TAG, "Community spots not loaded", communityTask.getException());
             } else {
-                community = nearby(communityTask.getResult(), latitude, longitude);
+                community = nearby(communityTask.getResult(), latitude, longitude,
+                        radiusMetres);
                 communityProblem = communityTask.getResult().getMetadata().isFromCache();
             }
-            return addMeta(community, foundPlaces, latitude, longitude, placesProblem, fetchedAt,
-                    communityProblem);
+            return addMeta(community, foundPlaces, latitude, longitude, radiusMetres,
+                    placesProblem, fetchedAt, communityProblem);
         });
     }
 
@@ -272,7 +280,8 @@ public class SpotRepository {
     }
 
     private Task<NearbyResult> addMeta(List<CommunitySpot> community, List<Place> foundPlaces,
-            double latitude, double longitude, @Nullable PlacesException.Reason placesProblem,
+            double latitude, double longitude, double radiusMetres,
+            @Nullable PlacesException.Reason placesProblem,
             long fetchedAt, boolean communityProblem) {
         List<String> keys = SpotMerger.keys(community, foundPlaces);
         List<Task<QuerySnapshot>> batches = new ArrayList<>();
@@ -294,7 +303,7 @@ public class SpotRepository {
                 }
             }
             return new NearbyResult(SpotMerger.merge(community, foundPlaces, metaByKey, latitude,
-                    longitude), placesProblem, fetchedAt, problem);
+                    longitude, radiusMetres), placesProblem, fetchedAt, problem);
         });
     }
 
@@ -319,11 +328,17 @@ public class SpotRepository {
     @NonNull
     static List<CommunitySpot> nearby(@NonNull Iterable<? extends DocumentSnapshot> documents,
             double latitude, double longitude) {
+        return nearby(documents, latitude, longitude, DistanceUtils.NEARBY_RADIUS_METRES);
+    }
+
+    @NonNull
+    static List<CommunitySpot> nearby(@NonNull Iterable<? extends DocumentSnapshot> documents,
+            double latitude, double longitude, double radiusMetres) {
         List<CommunitySpot> spots = new ArrayList<>();
         for (DocumentSnapshot document : documents) {
             Spot spot = document.toObject(Spot.class);
             if (spot != null && spot.getLocation() != null) {
-                addIfNearby(spots, document.getId(), spot, latitude, longitude);
+                addIfNearby(spots, document.getId(), spot, latitude, longitude, radiusMetres);
             }
         }
         Collections.sort(spots, (a, b) -> Double.compare(a.distanceMetres, b.distanceMetres));
@@ -333,9 +348,14 @@ public class SpotRepository {
     @VisibleForTesting
     static void addIfNearby(@NonNull List<CommunitySpot> spots, @NonNull String id,
             @NonNull Spot spot, double latitude, double longitude) {
+        addIfNearby(spots, id, spot, latitude, longitude, DistanceUtils.NEARBY_RADIUS_METRES);
+    }
+
+    static void addIfNearby(@NonNull List<CommunitySpot> spots, @NonNull String id,
+            @NonNull Spot spot, double latitude, double longitude, double radiusMetres) {
         double distance = DistanceUtils.distanceMetres(latitude, longitude,
                 spot.getLocation().getLatitude(), spot.getLocation().getLongitude());
-        if (distance <= DistanceUtils.NEARBY_RADIUS_METRES) {
+        if (distance <= radiusMetres) {
             spots.add(new CommunitySpot(id, spot, distance));
         }
     }

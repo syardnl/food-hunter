@@ -23,20 +23,23 @@
             android:paddingStart="@dimen/spacing_16"
             android:paddingEnd="@dimen/spacing_4">
 
-            <TextView
-                android:id="@+id/title"
+            <!-- The logo with the name. TalkBack reads it as the screen heading. -->
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:accessibilityHeading="true"
-                android:maxLines="1"
-                android:text="@string/app_name"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:textColor="?attr/colorOnBackground"
-                app:autoSizeMaxTextSize="24sp"
-                app:autoSizeMinTextSize="12sp"
-                app:autoSizeTextType="uniform"
-                tools:ignore="UnusedAttribute" />
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/title"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/header_logo_height"
+                    android:layout_gravity="center_vertical"
+                    android:accessibilityHeading="true"
+                    android:contentDescription="@string/app_name"
+                    android:scaleType="fitStart"
+                    android:src="@drawable/logo_wordmark"
+                    tools:ignore="UnusedAttribute" />
+            </FrameLayout>
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/qr_button"
                 style="@style/Widget.Material3.Button.TextButton.Icon"
@@ -77,16 +80,27 @@
             </FrameLayout>
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
+        <!-- Typing filters the markers on this map; it does not open Search. -->
+        <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/search_bar"
-            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/spacing_16"
-            android:gravity="start|center_vertical"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/map_search_hint"
-            app:icon="@drawable/ic_tab_search" />
+            app:endIconMode="clear_text"
+            app:hintEnabled="false"
+            app:startIconDrawable="@drawable/ic_tab_search">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/map_query"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/map_search_hint"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:minHeight="@dimen/touch_target_min" />
+        </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 
     <LinearLayout
@@ -115,13 +129,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="@string/chip_within_3km" />
+                    android:text="@string/chip_within" />
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_price"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/chip_up_to_rm7" />
+                    android:text="@string/price_any" />
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_halal"
                     style="@style/Widget.Material3.Chip.Filter"
@@ -380,13 +394,15 @@
                 android:text="@string/map_shake_hint"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurface" />
+            <!-- "Shake" when the phone can notice shakes, otherwise "Surprise me". -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/surprise_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/spacing_8"
                 android:minHeight="@dimen/touch_target_min"
-                android:text="@string/action_surprise" />
+                android:text="@string/action_shake"
+                app:icon="@drawable/ic_shake" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

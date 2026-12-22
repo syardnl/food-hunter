@@ -1,31 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- All text uses Nunito (licence: assets/licenses/Nunito-OFL.txt). -->
+    <!--
+        All text uses Nunito (licence: assets/licenses/Nunito-OFL.txt).
+        Four sizes: 28, 20, 16 and 14 sp. Two weights: medium for reading, extra bold for
+        headings, values and labels. Hierarchy also comes from colour (ink, ink_soft).
+        The unread badge alone is smaller, because it sits inside a 20 dp dot.
+    -->
+
+    <!-- The one big value of a screen, such as the points on Profile. Even-width digits. -->
     <style name="TextAppearance.FoodHunter.Display" parent="TextAppearance.Material3.HeadlineLarge">
         <item name="fontFamily">@font/nunito_extrabold</item>
         <item name="android:fontFamily">@font/nunito_extrabold</item>
-        <item name="android:textSize">32sp</item>
+        <item name="android:textSize">28sp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:fontFeatureSettings">tnum</item>
     </style>
 
+    <!-- Spot names and other page headings. -->
     <style name="TextAppearance.FoodHunter.Heading" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="fontFamily">@font/nunito_extrabold</item>
         <item name="android:fontFamily">@font/nunito_extrabold</item>
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">20sp</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
+    <!-- Screen titles in the top bar. -->
     <style name="TextAppearance.FoodHunter.Title" parent="TextAppearance.Material3.TitleLarge">
         <item name="fontFamily">@font/nunito_extrabold</item>
         <item name="android:fontFamily">@font/nunito_extrabold</item>
-        <item name="android:textSize">22sp</item>
+        <item name="android:textSize">20sp</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
+    <!-- Section headings and values inside a screen: body size, set apart by weight. -->
     <style name="TextAppearance.FoodHunter.Subtitle" parent="TextAppearance.Material3.TitleMedium">
         <item name="fontFamily">@font/nunito_extrabold</item>
         <item name="android:fontFamily">@font/nunito_extrabold</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
@@ -36,6 +47,7 @@
         <item name="android:letterSpacing">0</item>
     </style>
 
+    <!-- Secondary text. -->
     <style name="TextAppearance.FoodHunter.Body.Small" parent="TextAppearance.Material3.BodyMedium">
         <item name="fontFamily">@font/nunito</item>
         <item name="android:fontFamily">@font/nunito</item>
@@ -43,31 +55,34 @@
         <item name="android:letterSpacing">0</item>
     </style>
 
+    <!-- Credits and small notes: the smallest reading size. -->
     <style name="TextAppearance.FoodHunter.Caption" parent="TextAppearance.Material3.BodySmall">
         <item name="fontFamily">@font/nunito</item>
         <item name="android:fontFamily">@font/nunito</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
-    <!-- Buttons, chips, tabs and the bottom bar -->
+    <!-- Buttons, chips and tabs -->
     <style name="TextAppearance.FoodHunter.Label" parent="TextAppearance.Material3.LabelLarge">
-        <item name="fontFamily">@font/nunito_bold</item>
-        <item name="android:fontFamily">@font/nunito_bold</item>
-        <item name="android:textSize">15sp</item>
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
+    <!-- The bottom bar and small tags -->
     <style name="TextAppearance.FoodHunter.Label.Small" parent="TextAppearance.Material3.LabelMedium">
-        <item name="fontFamily">@font/nunito_bold</item>
-        <item name="android:fontFamily">@font/nunito_bold</item>
-        <item name="android:textSize">12sp</item>
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
+    <!-- Only the unread badge. -->
     <style name="TextAppearance.FoodHunter.Label.Tiny" parent="TextAppearance.Material3.LabelSmall">
-        <item name="fontFamily">@font/nunito_bold</item>
-        <item name="android:fontFamily">@font/nunito_bold</item>
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
         <item name="android:textSize">11sp</item>
         <item name="android:letterSpacing">0</item>
     </style>

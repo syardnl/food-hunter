@@ -3,7 +3,11 @@ package com.example.myapplication.util;
 /** Straight-line distances between coordinates given in degrees. */
 public final class DistanceUtils {
 
+    /** The radius that is always loaded, and the default filter. */
     public static final double NEARBY_RADIUS_METRES = 3_000;
+    /** The range the user can choose from. */
+    public static final double MIN_RADIUS_METRES = 500;
+    public static final double MAX_RADIUS_METRES = 20_000;
 
     private static final double EARTH_RADIUS_METRES = 6_371_000;
 

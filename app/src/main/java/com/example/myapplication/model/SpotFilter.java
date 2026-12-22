@@ -22,9 +22,9 @@ public final class SpotFilter {
 
     @NonNull
     public final String query;
-    /** Null means any price, including unknown. */
+    /** Highest starting price in sen the user will pay. Null means any price, including unknown. */
     @Nullable
-    public final PriceBand price;
+    public final Integer maxPriceSen;
     /** Null means all spots, including those with unknown status. */
     @Nullable
     public final HalalStatus halal;
@@ -32,10 +32,10 @@ public final class SpotFilter {
     @NonNull
     public final Sort sort;
 
-    private SpotFilter(@NonNull String query, @Nullable PriceBand price,
+    private SpotFilter(@NonNull String query, @Nullable Integer maxPriceSen,
             @Nullable HalalStatus halal, int maxDistanceMetres, @NonNull Sort sort) {
         this.query = query;
-        this.price = price;
+        this.maxPriceSen = maxPriceSen;
         this.halal = halal;
         this.maxDistanceMetres = maxDistanceMetres;
         this.sort = sort;
@@ -43,14 +43,14 @@ public final class SpotFilter {
 
     /** How many of price, halal and distance differ from the default. */
     public int activeCount() {
-        return (price == null ? 0 : 1) + (halal == null ? 0 : 1)
+        return (maxPriceSen == null ? 0 : 1) + (halal == null ? 0 : 1)
                 + (maxDistanceMetres == DEFAULT.maxDistanceMetres ? 0 : 1);
     }
 
     /** For saving the choices when Android closes the app in the background. */
     @NonNull
     public String[] toSaved() {
-        return new String[]{query, price == null ? "" : price.name(),
+        return new String[]{query, maxPriceSen == null ? "" : String.valueOf(maxPriceSen),
                 halal == null ? "" : halal.name(), String.valueOf(maxDistanceMetres),
                 sort.name()};
     }
@@ -58,33 +58,49 @@ public final class SpotFilter {
     @NonNull
     public static SpotFilter fromSaved(@Nullable String[] saved) {
         return saved == null ? DEFAULT : new SpotFilter(saved[0],
-                saved[1].isEmpty() ? null : PriceBand.valueOf(saved[1]),
+                priceFromSaved(saved[1]),
                 saved[2].isEmpty() ? null : HalalStatus.valueOf(saved[2]),
                 Integer.parseInt(saved[3]), Sort.valueOf(saved[4]));
     }
 
-    @NonNull
-    public SpotFilter withQuery(@NonNull String newQuery) {
-        return new SpotFilter(newQuery, price, halal, maxDistanceMetres, sort);
+    /** Also reads the price bands that older versions saved. */
+    @Nullable
+    private static Integer priceFromSaved(@NonNull String saved) {
+        if (saved.isEmpty()) {
+            return null;
+        }
+        if (saved.equals("UP_TO_RM7")) {
+            return 700;
+        }
+        try {
+            return Integer.parseInt(saved);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     @NonNull
-    public SpotFilter withPrice(@Nullable PriceBand newPrice) {
-        return new SpotFilter(query, newPrice, halal, maxDistanceMetres, sort);
+    public SpotFilter withQuery(@NonNull String newQuery) {
+        return new SpotFilter(newQuery, maxPriceSen, halal, maxDistanceMetres, sort);
+    }
+
+    @NonNull
+    public SpotFilter withMaxPrice(@Nullable Integer sen) {
+        return new SpotFilter(query, sen, halal, maxDistanceMetres, sort);
     }
 
     @NonNull
     public SpotFilter withHalal(@Nullable HalalStatus newHalal) {
-        return new SpotFilter(query, price, newHalal, maxDistanceMetres, sort);
+        return new SpotFilter(query, maxPriceSen, newHalal, maxDistanceMetres, sort);
     }
 
     @NonNull
     public SpotFilter withMaxDistance(int metres) {
-        return new SpotFilter(query, price, halal, metres, sort);
+        return new SpotFilter(query, maxPriceSen, halal, metres, sort);
     }
 
     @NonNull
     public SpotFilter withSort(@NonNull Sort newSort) {
-        return new SpotFilter(query, price, halal, maxDistanceMetres, newSort);
+        return new SpotFilter(query, maxPriceSen, halal, maxDistanceMetres, newSort);
     }
 }

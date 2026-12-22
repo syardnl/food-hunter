@@ -58,6 +58,8 @@ public class MapViewModel extends AndroidViewModel {
     private final MutableLiveData<SpotFilter> filter;
     /** Counts searches, so that a slow old search cannot replace a newer one. */
     private int searchNumber;
+    /** How far around the centre the last search looked. */
+    private double loadedRadius;
 
     private final MutableLiveData<LocationStatus> locationStatus = new MutableLiveData<>();
     private final MutableLiveData<SearchCentre> centre = new MutableLiveData<>();
@@ -102,14 +104,25 @@ public class MapViewModel extends AndroidViewModel {
     public void setFilter(@NonNull SpotFilter newFilter) {
         filter.setValue(newFilter);
         saved.set(KEY_FILTER, newFilter.toSaved());
+        // A wider distance needs spots that the last search did not ask for.
+        SearchCentre around = centre.getValue();
+        if (around != null && loadedRadius > 0 && fetchRadius() > loadedRadius) {
+            load(around, false);
+        }
     }
 
-    /** The filter of Search, except the search words, which are not visible on the map. */
+    /** Never less than the usual 3 km, so that a smaller choice needs no new search. */
+    private double fetchRadius() {
+        return Math.max(DistanceUtils.NEARBY_RADIUS_METRES,
+                filter.getValue().maxDistanceMetres);
+    }
+
+    /** The same filter and search words as Search, so typing on the map shows the matches. */
     @NonNull
     public List<SpotItem> spotsOnMap() {
         NearbyResult result = nearby.getValue().result;
         return result == null ? Collections.emptyList()
-                : SpotFilters.apply(result.items, filter.getValue().withQuery(""));
+                : SpotFilters.apply(result.items, filter.getValue());
     }
 
     /** A random spot from the map, or null if the map shows none. */
@@ -202,8 +215,10 @@ public class MapViewModel extends AndroidViewModel {
 
     private void load(SearchCentre around, boolean refresh) {
         int number = ++searchNumber;
+        double radius = fetchRadius();
+        loadedRadius = radius;
         nearby.setValue(new Nearby(true, nearby.getValue().result));
-        repository.loadNearby(around.latitude, around.longitude, refresh)
+        repository.loadNearby(around.latitude, around.longitude, radius, refresh)
                 .addOnSuccessListener(result -> {
                     if (number == searchNumber) {
                         nearby.setValue(new Nearby(false, measuredFrom(result)));

@@ -39,6 +39,20 @@ public final class SpotText {
     }
 
     @NonNull
+    public static String radius(@NonNull Context context, int metres) {
+        return metres < 1000 ? context.getString(R.string.distance_metres, metres)
+                : context.getString(R.string.distance_kilometres,
+                        metres % 1000 == 0 ? String.valueOf(metres / 1000)
+                                : SpotFormat.kilometres(metres));
+    }
+
+    /** "Up to RM7" for a chosen highest price. */
+    @NonNull
+    public static String maxPrice(@NonNull Context context, int sen) {
+        return context.getString(R.string.price_up_to, SpotFormat.ringgit(sen));
+    }
+
+    @NonNull
     public static String distance(@NonNull Context context, @NonNull SpotItem spot) {
         if (!hasDistance(spot)) {
             return context.getString(R.string.distance_unknown);

@@ -44,6 +44,12 @@
         android:name="com.example.myapplication.ui.qr.QrScannerFragment"
         android:label="@string/title_qr_scanner" />
 
+    <!-- In-app directions to a spot. Arguments: see NavigateFragment.arguments. -->
+    <fragment
+        android:id="@+id/navigateFragment"
+        android:name="com.example.myapplication.ui.navigate.NavigateFragment"
+        android:label="@string/title_navigate" />
+
     <fragment
         android:id="@+id/shakeResultFragment"
         android:name="com.example.myapplication.ui.map.ShakeResultFragment"

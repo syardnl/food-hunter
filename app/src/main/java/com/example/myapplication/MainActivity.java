@@ -39,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
                     R.id.signUpFragment,
                     R.id.resetPasswordFragment,
                     R.id.qrScannerFragment,
+                    R.id.navigateFragment,
                     R.id.locationPickerFragment,
                     R.id.editSpotFragment,
                     R.id.reviewFragment));

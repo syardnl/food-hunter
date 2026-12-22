@@ -21,6 +21,7 @@ import com.example.myapplication.util.DistanceUtils;
 import org.maplibre.android.camera.CameraPosition;
 import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
+import org.maplibre.android.geometry.LatLngBounds;
 import org.maplibre.android.maps.MapLibreMap;
 import org.maplibre.android.maps.Style;
 import org.maplibre.android.style.expressions.Expression;
@@ -47,6 +48,8 @@ final class SpotMapController {
 
     private static final double START_ZOOM = 13.5;
     private static final int CIRCLE_STEPS = 64;
+    private static final double SPOT_ZOOM = 16;
+    private static final float FIT_PADDING_DP = 64;
 
     private static final String SOURCE_AREA = "fh-area";
     private static final String SOURCE_CENTRE = "fh-centre";
@@ -79,6 +82,7 @@ final class SpotMapController {
     @Nullable
     private SearchCentre centre;
     private FeatureCollection spots = FeatureCollection.fromFeatures(new Feature[0]);
+    private double radiusMetres = DistanceUtils.NEARBY_RADIUS_METRES;
 
     SpotMapController(@NonNull Context context, @NonNull MapLibreMap map,
             @Nullable CameraPosition lastCamera, @NonNull TapListener tapListener) {
@@ -111,6 +115,42 @@ final class SpotMapController {
     void setCentre(@NonNull SearchCentre newCentre) {
         centre = newCentre;
         drawCentre(newCentre);
+    }
+
+    /** The circle around the centre that shows how far the user wants to go. */
+    void setRadius(double metres) {
+        if (metres != radiusMetres) {
+            radiusMetres = metres;
+            if (centre != null) {
+                drawCentre(centre);
+            }
+        }
+    }
+
+    /** Moves the camera so that all given spots can be seen. */
+    void fitTo(@NonNull List<SpotItem> items) {
+        if (items.isEmpty()) {
+            return;
+        }
+        if (items.size() == 1) {
+            SpotItem only = items.get(0);
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(
+                    new LatLng(only.getLatitude(), only.getLongitude()), SPOT_ZOOM));
+            return;
+        }
+        LatLngBounds.Builder bounds = new LatLngBounds.Builder();
+        for (SpotItem item : items) {
+            bounds.include(new LatLng(item.getLatitude(), item.getLongitude()));
+        }
+        int padding = (int) (FIT_PADDING_DP * context.getResources().getDisplayMetrics().density);
+        try {
+            map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), padding));
+        } catch (RuntimeException sameSpot) {
+            // All spots share one position, so there is no area to fit.
+            SpotItem first = items.get(0);
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(
+                    new LatLng(first.getLatitude(), first.getLongitude()), SPOT_ZOOM));
+        }
     }
 
     void setSpots(@NonNull List<SpotItem> items) {
@@ -232,7 +272,7 @@ final class SpotMapController {
         Point point = Point.fromLngLat(centre.longitude, centre.latitude);
         ((GeoJsonSource) style.getSource(SOURCE_CENTRE)).setGeoJson(point);
         ((GeoJsonSource) style.getSource(SOURCE_AREA)).setGeoJson(TurfTransformation.circle(point,
-                DistanceUtils.NEARBY_RADIUS_METRES, CIRCLE_STEPS, TurfConstants.UNIT_METERS));
+                radiusMetres, CIRCLE_STEPS, TurfConstants.UNIT_METERS));
     }
 
     private static LatLng toLatLng(SearchCentre centre) {

@@ -43,6 +43,9 @@ public class LocationProvider {
     private static final long TIMEOUT_MILLIS = 15_000;
     private static final long UPDATE_INTERVAL_MILLIS = 10_000;
     private static final float UPDATE_DISTANCE_METRES = 10;
+    /** While navigating, the arrow must keep up with a walking or riding user. */
+    private static final long NAVIGATION_INTERVAL_MILLIS = 2_000;
+    private static final float NAVIGATION_DISTANCE_METRES = 3;
 
     private final Context context;
     private final FusedLocationProviderClient client;
@@ -79,6 +82,11 @@ public class LocationProvider {
 
     /** Call from onResume. Does nothing if location is not available. */
     public void startUpdates(@NonNull Consumer<LocationFix> onFix) {
+        startUpdates(onFix, false);
+    }
+
+    /** @param navigation frequent GPS updates, which use more battery */
+    public void startUpdates(@NonNull Consumer<LocationFix> onFix, boolean navigation) {
         stopUpdates();
         if (problem() != null) {
             return;
@@ -92,10 +100,15 @@ public class LocationProvider {
                 }
             }
         };
-        LocationRequest request = new LocationRequest.Builder(
-                Priority.PRIORITY_BALANCED_POWER_ACCURACY, UPDATE_INTERVAL_MILLIS)
-                .setMinUpdateDistanceMeters(UPDATE_DISTANCE_METRES)
-                .build();
+        LocationRequest request = navigation
+                ? new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY,
+                        NAVIGATION_INTERVAL_MILLIS)
+                        .setMinUpdateDistanceMeters(NAVIGATION_DISTANCE_METRES)
+                        .build()
+                : new LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                        UPDATE_INTERVAL_MILLIS)
+                        .setMinUpdateDistanceMeters(UPDATE_DISTANCE_METRES)
+                        .build();
         client.requestLocationUpdates(request, updates, Looper.getMainLooper());
     }
 

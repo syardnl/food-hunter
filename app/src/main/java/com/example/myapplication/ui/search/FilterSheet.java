@@ -14,9 +14,10 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.SheetFiltersBinding;
 import com.example.myapplication.model.HalalStatus;
-import com.example.myapplication.model.PriceBand;
 import com.example.myapplication.model.SpotFilter;
+import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.StackedRow;
+import com.example.myapplication.util.DistanceUtils;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -27,6 +28,9 @@ public class FilterSheet extends BottomSheetDialogFragment {
 
     private static final String TAG = "filters";
     private static final String KEY_CHOICES = "choices";
+    private static final int MIN_PRICE_RM = 1;
+    private static final int MAX_PRICE_RM = 50;
+    private static final int SUGGESTED_PRICE_RM = 7;
 
     private SheetFiltersBinding binding;
     private MapViewModel viewModel;
@@ -60,6 +64,15 @@ public class FilterSheet extends BottomSheetDialogFragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(MapViewModel.class);
         StackedRow.apply(binding.buttons);
+        binding.priceSlider.setValueFrom(MIN_PRICE_RM);
+        binding.priceSlider.setValueTo(MAX_PRICE_RM);
+        binding.priceSlider.setLabelFormatter(value -> priceText(Math.round(value)));
+        binding.priceSlider.addOnChangeListener((slider, value, fromUser) -> showChoices());
+        binding.priceAny.setOnCheckedChangeListener((button, any) -> showChoices());
+        binding.distanceSlider.setValueFrom((float) (DistanceUtils.MIN_RADIUS_METRES / 1000));
+        binding.distanceSlider.setValueTo((float) (DistanceUtils.MAX_RADIUS_METRES / 1000));
+        binding.distanceSlider.setLabelFormatter(value -> distanceText(metres(value)));
+        binding.distanceSlider.addOnChangeListener((slider, value, fromUser) -> showChoices());
         binding.resetButton.setOnClickListener(v -> select(SpotFilter.DEFAULT));
         binding.showResultsButton.setOnClickListener(v -> {
             viewModel.setFilter(selected());
@@ -85,33 +98,58 @@ public class FilterSheet extends BottomSheetDialogFragment {
     }
 
     private void select(@NonNull SpotFilter filter) {
-        binding.priceChips.check(filter.price == PriceBand.UP_TO_RM7 ? R.id.price_up_to_rm7
-                : filter.price == PriceBand.RM7_01_TO_RM15 ? R.id.price_middle
-                : filter.price == PriceBand.ABOVE_RM15 ? R.id.price_above_rm15
-                : R.id.price_any);
+        binding.priceAny.setChecked(filter.maxPriceSen == null);
+        int ringgit = filter.maxPriceSen == null ? SUGGESTED_PRICE_RM
+                : Math.round(filter.maxPriceSen / 100f);
+        binding.priceSlider.setValue(Math.max(MIN_PRICE_RM, Math.min(MAX_PRICE_RM, ringgit)));
         binding.halalChips.check(filter.halal == HalalStatus.HALAL ? R.id.halal_only
                 : filter.halal == HalalStatus.NON_HALAL ? R.id.halal_non : R.id.halal_all);
-        binding.distanceChips.check(filter.maxDistanceMetres == 500 ? R.id.distance_500
-                : filter.maxDistanceMetres == 1000 ? R.id.distance_1000 : R.id.distance_3000);
+        float km = filter.maxDistanceMetres / 1000f;
+        float step = binding.distanceSlider.getStepSize();
+        km = Math.round(km / step) * step; // The slider only accepts whole steps.
+        binding.distanceSlider.setValue(Math.max(binding.distanceSlider.getValueFrom(),
+                Math.min(binding.distanceSlider.getValueTo(), km)));
         binding.sortChips.check(filter.sort == SpotFilter.Sort.CHEAPEST ? R.id.sort_by_cheapest
                 : filter.sort == SpotFilter.Sort.BEST_RATED ? R.id.sort_by_rating
                 : R.id.sort_by_nearest);
+        showChoices();
+    }
+
+    /** The values next to the headings, also for TalkBack. */
+    private void showChoices() {
+        boolean any = binding.priceAny.isChecked();
+        binding.priceSlider.setEnabled(!any);
+        binding.priceValue.setText(any ? getString(R.string.price_any)
+                : priceText(Math.round(binding.priceSlider.getValue())));
+        binding.distanceValue.setText(distanceText(metres(binding.distanceSlider.getValue())));
+    }
+
+    @NonNull
+    private String priceText(int ringgit) {
+        return SpotText.maxPrice(requireContext(), ringgit * 100);
+    }
+
+    @NonNull
+    private String distanceText(int metres) {
+        return getString(R.string.filter_within, SpotText.radius(requireContext(), metres));
+    }
+
+    private static int metres(float km) {
+        return Math.round(km * 1000);
     }
 
     /** The choices in the sheet, with the search text as it is on the screen behind it. */
     @NonNull
     private SpotFilter selected() {
-        return viewModel.getFilter().getValue().withPrice(selectedPrice())
+        return viewModel.getFilter().getValue().withMaxPrice(selectedPrice())
                 .withHalal(selectedHalal()).withMaxDistance(selectedDistance())
                 .withSort(selectedSort());
     }
 
     @Nullable
-    private PriceBand selectedPrice() {
-        int id = binding.priceChips.getCheckedChipId();
-        return id == R.id.price_up_to_rm7 ? PriceBand.UP_TO_RM7
-                : id == R.id.price_middle ? PriceBand.RM7_01_TO_RM15
-                : id == R.id.price_above_rm15 ? PriceBand.ABOVE_RM15 : null;
+    private Integer selectedPrice() {
+        return binding.priceAny.isChecked() ? null
+                : Math.round(binding.priceSlider.getValue()) * 100;
     }
 
     @Nullable
@@ -122,9 +160,7 @@ public class FilterSheet extends BottomSheetDialogFragment {
     }
 
     private int selectedDistance() {
-        int id = binding.distanceChips.getCheckedChipId();
-        return id == R.id.distance_500 ? 500 : id == R.id.distance_1000 ? 1000
-                : SpotFilter.DEFAULT.maxDistanceMetres;
+        return metres(binding.distanceSlider.getValue());
     }
 
     @NonNull

@@ -44,9 +44,10 @@ final class SpotMerger {
                 DistanceUtils.NEARBY_RADIUS_METRES);
     }
 
-    private static List<SpotItem> merge(List<CommunitySpot> community, List<Place> places,
-            Map<String, SpotMeta> metaByKey, double latitude, double longitude,
-            double maxDistance) {
+    @NonNull
+    static List<SpotItem> merge(@NonNull List<CommunitySpot> community,
+            @NonNull List<Place> places, @NonNull Map<String, SpotMeta> metaByKey,
+            double latitude, double longitude, double maxDistance) {
         Map<String, Place> placesById = new LinkedHashMap<>();
         for (Place place : places) {
             placesById.put(place.id, place);

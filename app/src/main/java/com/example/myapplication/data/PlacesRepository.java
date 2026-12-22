@@ -10,6 +10,7 @@ import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
 import com.example.myapplication.model.Place;
+import com.example.myapplication.util.DistanceUtils;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 
@@ -36,6 +37,8 @@ public class PlacesRepository {
     private final PlacesCache cache;
     private final Executor executor;
     private final SearchThrottle throttle = new SearchThrottle();
+    /** The radius of the last nearby search. */
+    private double lastRadiusMetres;
     @Nullable
     private Task<PlacesResult> lastSearch;
 
@@ -69,13 +72,23 @@ public class PlacesRepository {
     @MainThread
     @NonNull
     public Task<PlacesResult> searchNearby(double latitude, double longitude, boolean refresh) {
+        return searchNearby(latitude, longitude, DistanceUtils.NEARBY_RADIUS_METRES, refresh);
+    }
+
+    /** Also asks again when the radius is wider than in the last search. */
+    @MainThread
+    @NonNull
+    public Task<PlacesResult> searchNearby(double latitude, double longitude,
+            double radiusMetres, boolean refresh) {
+        boolean wider = radiusMetres > lastRadiusMetres;
         // Refreshing during a search for the same area waits for that search.
         boolean running = lastSearch != null && !lastSearch.isComplete()
-                && !throttle.hasMoved(latitude, longitude);
-        if (lastSearch == null
-                || (!running && throttle.maySearch(latitude, longitude, refresh))) {
+                && !throttle.hasMoved(latitude, longitude) && !wider;
+        if (lastSearch == null || (!running
+                && (wider || throttle.maySearch(latitude, longitude, refresh)))) {
             throttle.onSearch(latitude, longitude);
-            lastSearch = Tasks.call(executor, () -> search(latitude, longitude));
+            lastRadiusMetres = radiusMetres;
+            lastSearch = Tasks.call(executor, () -> search(latitude, longitude, radiusMetres));
         }
         return lastSearch;
     }
@@ -123,9 +136,10 @@ public class PlacesRepository {
     }
 
     @WorkerThread
-    private PlacesResult search(double latitude, double longitude) throws PlacesException {
+    private PlacesResult search(double latitude, double longitude, double radiusMetres)
+            throws PlacesException {
         try {
-            String answer = client.nearby(latitude, longitude);
+            String answer = client.nearby(latitude, longitude, radiusMetres);
             List<Place> places = parse(answer);
             long now = System.currentTimeMillis();
             cache.save(answer, now);
