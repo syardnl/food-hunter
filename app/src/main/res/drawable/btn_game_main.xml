@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A game button: a face on a darker edge. Pressing pushes the face down onto the edge. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/white_translucent">
+    <item>
+        <selector>
+            <item android:state_enabled="false">
+                <layer-list>
+                    <item>
+                        <shape>
+                            <solid android:color="@color/disabled_edge" />
+                            <corners android:radius="@dimen/corner_control" />
+                        </shape>
+                    </item>
+                    <item android:bottom="@dimen/button_edge">
+                        <shape>
+                            <solid android:color="@color/disabled_face" />
+                            <corners android:radius="@dimen/corner_control" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+            <item android:state_pressed="true">
+                <layer-list>
+                    <item android:top="@dimen/button_edge">
+                        <shape>
+                            <solid android:color="@color/purple_edge" />
+                            <corners android:radius="@dimen/corner_control" />
+                        </shape>
+                    </item>
+                    <item android:top="@dimen/button_edge">
+                        <shape>
+                            <solid android:color="@color/purple" />
+                            
+                            <corners android:radius="@dimen/corner_control" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+            <item>
+                <layer-list>
+                    <item>
+                        <shape>
+                            <solid android:color="@color/purple_edge" />
+                            <corners android:radius="@dimen/corner_control" />
+                        </shape>
+                    </item>
+                    <item android:bottom="@dimen/button_edge">
+                        <shape>
+                            <solid android:color="@color/purple" />
+                            
+                            <corners android:radius="@dimen/corner_control" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+        </selector>
+    </item>
+</ripple>

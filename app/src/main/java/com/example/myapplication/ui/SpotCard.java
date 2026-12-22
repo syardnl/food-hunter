@@ -29,7 +29,7 @@ public final class SpotCard {
         Context context = binding.getRoot().getContext();
         String price = SpotText.hasPrice(spot) ? SpotText.price(context, spot) : null;
         String distance = SpotText.hasDistance(spot) ? SpotText.distance(context, spot) : null;
-        String halal = SpotText.hasHalal(spot) ? SpotText.halal(context, spot) : null;
+        String kind = SpotText.kind(context, spot);
         int missingText = SpotText.missing(spot);
         String missing = missingText == 0 ? null : context.getString(missingText);
         String source = SpotText.source(context, spot);
@@ -37,7 +37,7 @@ public final class SpotCard {
         showPhoto(binding, Photo.ofSpot(spot), photos);
         binding.name.setText(spot.getName());
         showLine(binding.priceDistance, join(" · ", price, distance));
-        showLine(binding.halal, halal);
+        showLine(binding.kind, kind);
         showLine(binding.missing, missing);
         binding.sourceRow.setVisibility(View.VISIBLE);
         binding.sourceMarker.setImageResource(spot.getSource() == SpotSource.COMMUNITY
@@ -45,8 +45,8 @@ public final class SpotCard {
         binding.sourceRating.setText(
                 join(" · ", source, SpotText.rating(context, spot, false)));
         // The whole card is one sentence for TalkBack.
-        binding.content.setContentDescription(join(", ", spot.getName(), price, distance,
-                halal, missing, SpotText.rating(context, spot, true), source));
+        binding.content.setContentDescription(join(", ", spot.getName(), kind, price, distance,
+                missing, SpotText.rating(context, spot, true), source));
     }
 
     /** For a favourite that has no spot to show. */
@@ -55,7 +55,7 @@ public final class SpotCard {
         showPhoto(binding, null, photos);
         binding.name.setText(title);
         showLine(binding.priceDistance, details);
-        showLine(binding.halal, null);
+        showLine(binding.kind, null);
         showLine(binding.missing, null);
         binding.sourceRow.setVisibility(View.GONE);
         binding.content.setContentDescription(

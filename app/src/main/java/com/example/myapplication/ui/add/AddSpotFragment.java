@@ -52,6 +52,11 @@ public class AddSpotFragment extends Fragment {
             new PermissionHelper(this, this::onLocationAccess);
 
     private FragmentAddSpotBinding binding;
+    /**
+     * The form no longer asks about halal, because most places have no such information. An
+     * edited spot keeps what was saved before; a new spot is unknown.
+     */
+    private HalalStatus keptHalal = HalalStatus.UNKNOWN;
     private LocationPreview locationPreview;
 
     @Override
@@ -156,9 +161,7 @@ public class AddSpotFragment extends Fragment {
         binding.priceMax.setText(SpotFormat.input(spot.getPriceMaxSen()));
         binding.priceUnknown.setChecked(
                 spot.getPriceMinSen() == null && spot.getPriceMaxSen() == null);
-        binding.halal.check(spot.getHalalStatus() == HalalStatus.HALAL ? R.id.halal_yes
-                : spot.getHalalStatus() == HalalStatus.NON_HALAL ? R.id.halal_no
-                : R.id.halal_dont_know);
+        keptHalal = spot.getHalalStatus();
     }
 
     // ---------- Location ----------
@@ -191,7 +194,7 @@ public class AddSpotFragment extends Fragment {
         binding.locationCredits.setVisibility(visibility);
         binding.currentLocationButton.setEnabled(!location.searching);
         binding.locationText.setTextColor(
-                ContextCompat.getColor(requireContext(), R.color.ink));
+                ContextCompat.getColor(requireContext(), R.color.on_screen));
         String text = position == null ? getString(R.string.location_none)
                 : chosenText(position, location.accuracyMetres);
         binding.locationText.setText(location.message == 0 ? text
@@ -283,25 +286,18 @@ public class AddSpotFragment extends Fragment {
         if (result.locationError != 0) {
             binding.locationText.setText(result.locationError);
             binding.locationText.setTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.error));
+                    ContextCompat.getColor(requireContext(), R.color.on_screen_error));
         }
         if (!result.isValid()) {
             return null;
         }
         return new SpotDraft(name, description.isEmpty() ? null : description,
-                result.priceMinSen, result.priceMaxSen, selectedHalal(), location[0],
+                result.priceMinSen, result.priceMaxSen, keptHalal, location[0],
                 location[1]);
     }
 
     private void showError(TextInputLayout field, @StringRes int message) {
         field.setError(message == 0 ? null : getString(message));
-    }
-
-    @NonNull
-    private HalalStatus selectedHalal() {
-        int id = binding.halal.getCheckedChipId();
-        return id == R.id.halal_yes ? HalalStatus.HALAL
-                : id == R.id.halal_no ? HalalStatus.NON_HALAL : HalalStatus.UNKNOWN;
     }
 
     @Override

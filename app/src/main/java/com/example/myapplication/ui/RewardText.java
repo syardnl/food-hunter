@@ -9,6 +9,7 @@ import androidx.annotation.StringRes;
 import com.example.myapplication.R;
 import com.example.myapplication.data.RewardRepository.Result;
 import com.example.myapplication.model.PetStage;
+import com.example.myapplication.util.GameRules;
 
 /** Says what a reward gave, after something else was saved. */
 public final class RewardText {
@@ -28,6 +29,11 @@ public final class RewardText {
         }
         if (reward.pointsAwarded > 0) {
             String text = context.getString(R.string.points_awarded, done, reward.pointsAwarded);
+            if (GameRules.levelledUp(reward.totalPoints - reward.pointsAwarded,
+                    reward.totalPoints)) {
+                text = context.getString(R.string.reward_level_up, text,
+                        GameRules.levelFor(reward.totalPoints));
+            }
             return reward.evolvedTo == null ? text : text + ". "
                     + context.getString(R.string.pet_evolved,
                             context.getString(stage(reward.evolvedTo)));

@@ -39,10 +39,19 @@ public class SpotItem implements Cloneable {
     @Nullable
     private String openingHours;
     private boolean hasPhoto;
+    /** Google's photo of the place, never stored. */
+    @Nullable
+    private String googlePhotoName;
+    @Nullable
+    private String photoAuthor;
+    @Nullable
+    private String photoAuthorUri;
     private long photoVersion;
     private int ratingSum;
     private int ratingCount;
     private double distanceMetres;
+    /** Users' own spots do not say, so they count as restaurants and stalls. */
+    private FoodKind kind = FoodKind.RESTAURANT;
 
     private SpotItem(String spotKey, SpotSource source, String name, double latitude,
             double longitude, double distanceMetres) {
@@ -89,6 +98,10 @@ public class SpotItem implements Cloneable {
         item.geoapifyPlaceId = place.id;
         item.address = place.address;
         item.openingHours = place.openingHours;
+        item.googlePhotoName = place.photoName;
+        item.photoAuthor = place.photoAuthor;
+        item.photoAuthorUri = place.photoAuthorUri;
+        item.kind = place.kind;
         if (place.halalStatus != HalalStatus.UNKNOWN) {
             item.halalStatus = place.halalStatus;
             item.halalSource = HALAL_SOURCE_OPENSTREETMAP;
@@ -106,6 +119,7 @@ public class SpotItem implements Cloneable {
         item.longitude = place.longitude;
         item.address = place.address;
         item.openingHours = place.openingHours;
+        item.kind = place.kind;
         item.distanceMetres = newDistanceMetres;
         return item;
     }
@@ -198,6 +212,22 @@ public class SpotItem implements Cloneable {
     }
 
     @Nullable
+    public String getGooglePhotoName() {
+        return googlePhotoName;
+    }
+
+    /** Who took Google's photo; must be shown with it. Null for the users' own photos. */
+    @Nullable
+    public String getPhotoAuthor() {
+        return googlePhotoName == null || hasPhoto ? null : photoAuthor;
+    }
+
+    @Nullable
+    public String getPhotoAuthorUri() {
+        return getPhotoAuthor() == null ? null : photoAuthorUri;
+    }
+
+    @Nullable
     public String getAddress() {
         return address;
     }
@@ -224,6 +254,11 @@ public class SpotItem implements Cloneable {
     @Nullable
     public String getHalalSource() {
         return halalSource;
+    }
+
+    @NonNull
+    public FoodKind getKind() {
+        return kind;
     }
 
     /** The image itself is a separate document, see docs/contracts.md section 2. */

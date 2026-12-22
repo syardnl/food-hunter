@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A podium step. Its colour is set per place: gold, silver or bronze. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/white" />
+    <corners
+        android:topLeftRadius="@dimen/corner_medium"
+        android:topRightRadius="@dimen/corner_medium" />
+</shape>

@@ -1,0 +1,15 @@
+[
+  {"featureType": "poi.business", "stylers": [{"visibility": "off"}]},
+  {"featureType": "poi.attraction", "elementType": "labels.icon", "stylers": [{"visibility": "off"}]},
+  {"featureType": "transit", "elementType": "labels.icon", "stylers": [{"visibility": "off"}]},
+  {"featureType": "landscape", "elementType": "geometry", "stylers": [{"color": "#f4f1fb"}]},
+  {"featureType": "poi", "elementType": "geometry", "stylers": [{"color": "#ece6f7"}]},
+  {"featureType": "poi.park", "elementType": "geometry", "stylers": [{"color": "#dcefdc"}]},
+  {"featureType": "water", "elementType": "geometry", "stylers": [{"color": "#cddcf6"}]},
+  {"featureType": "road", "elementType": "geometry", "stylers": [{"color": "#ffffff"}]},
+  {"featureType": "road.arterial", "elementType": "geometry", "stylers": [{"color": "#fbf9ff"}]},
+  {"featureType": "road.highway", "elementType": "geometry.fill", "stylers": [{"color": "#e8def8"}]},
+  {"featureType": "road.highway", "elementType": "geometry.stroke", "stylers": [{"color": "#d6c8ef"}]},
+  {"featureType": "road", "elementType": "labels.text.fill", "stylers": [{"color": "#5b5670"}]},
+  {"featureType": "administrative", "elementType": "labels.text.fill", "stylers": [{"color": "#4a4560"}]}
+]

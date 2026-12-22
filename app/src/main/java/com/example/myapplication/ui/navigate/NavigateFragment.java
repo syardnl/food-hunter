@@ -9,7 +9,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -32,22 +31,20 @@ import com.example.myapplication.util.PermissionHelper.LocationAccess;
 import com.example.myapplication.util.RouteProgress;
 import com.example.myapplication.util.SpotFormat;
 
-import org.maplibre.android.MapLibre;
-import org.maplibre.android.camera.CameraPosition;
-import org.maplibre.android.camera.CameraUpdateFactory;
-import org.maplibre.android.geometry.LatLng;
-import org.maplibre.android.geometry.LatLngBounds;
-import org.maplibre.android.maps.MapLibreMap;
-import org.maplibre.android.maps.Style;
-import org.maplibre.android.style.layers.CircleLayer;
-import org.maplibre.android.style.layers.LineLayer;
-import org.maplibre.android.style.layers.Property;
-import org.maplibre.android.style.layers.PropertyFactory;
-import org.maplibre.android.style.layers.SymbolLayer;
-import org.maplibre.android.style.sources.GeoJsonSource;
-import org.maplibre.android.utils.BitmapUtils;
-import org.maplibre.geojson.LineString;
-import org.maplibre.geojson.Point;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.CameraPosition;
+import com.google.android.gms.maps.model.Circle;
+import com.google.android.gms.maps.model.CircleOptions;
+import com.google.android.gms.maps.model.JointType;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
+import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.gms.maps.model.Polyline;
+import com.google.android.gms.maps.model.PolylineOptions;
+import com.google.android.gms.maps.model.RoundCap;
 
 import java.text.DateFormat;
 import java.util.ArrayList;
@@ -64,14 +61,11 @@ public class NavigateFragment extends Fragment {
     private static final String ARG_LATITUDE = "latitude";
     private static final String ARG_LONGITUDE = "longitude";
 
-    private static final String SOURCE_ROUTE = "nav-route";
-    private static final String SOURCE_USER = "nav-user";
-    private static final String SOURCE_SPOT = "nav-spot";
-    private static final String ICON_SPOT = "nav-spot-icon";
+    private static final String KEY_MAP_VIEW = "mapView";
     /** Walking further than this suggests a vehicle at first; the user can change it. */
     private static final double WALK_LIMIT_METRES = 1_500;
-    private static final double FOLLOW_ZOOM = 17;
-    private static final double START_ZOOM = 15;
+    private static final float FOLLOW_ZOOM = 17;
+    private static final float START_ZOOM = 15;
     private static final int FIT_PADDING_DP = 96;
 
     private final PermissionHelper permissionHelper =
@@ -81,9 +75,15 @@ public class NavigateFragment extends Fragment {
     private NavigateViewModel viewModel;
     private LocationProvider locationProvider;
     @Nullable
-    private MapLibreMap map;
+    private GoogleMap map;
     @Nullable
-    private Style style;
+    private Marker userDot;
+    @Nullable
+    private Circle accuracy;
+    @Nullable
+    private Polyline routeCasing;
+    @Nullable
+    private Polyline routeLine;
     /** The camera stays on the user until they move the map themselves. */
     private boolean following = true;
     /** The route on the map, so it is only redrawn when it changes. */
@@ -112,7 +112,6 @@ public class NavigateFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
             @Nullable Bundle savedInstanceState) {
-        MapLibre.getInstance(requireContext()); // Required before a MapView is created.
         binding = FragmentNavigateBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -149,97 +148,94 @@ public class NavigateFragment extends Fragment {
     // ---------- Map ----------
 
     private void setUpMap(@Nullable Bundle savedInstanceState) {
-        binding.mapView.onCreate(savedInstanceState);
-        binding.mapView.getMapAsync(mapLibreMap -> {
+        binding.mapView.onCreate(savedInstanceState == null ? null
+                : savedInstanceState.getBundle(KEY_MAP_VIEW));
+        binding.mapView.getMapAsync(googleMap -> {
             if (binding == null) {
                 return;
             }
-            map = mapLibreMap;
-            MapStyles.setUp(mapLibreMap);
-            mapLibreMap.setCameraPosition(new CameraPosition.Builder()
-                    .target(new LatLng(latitude(), longitude())).zoom(START_ZOOM).build());
-            mapLibreMap.addOnCameraMoveStartedListener(reason -> {
-                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE
+            map = googleMap;
+            Context context = requireContext();
+            MapStyles.setUp(context, googleMap);
+            googleMap.moveCamera(CameraUpdateFactory.newCameraPosition(new CameraPosition.Builder()
+                    .target(new LatLng(latitude(), longitude())).zoom(START_ZOOM).build()));
+            googleMap.setOnCameraMoveStartedListener(reason -> {
+                if (reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE
                         && binding != null) {
                     following = false;
                     binding.followButton.setVisibility(View.VISIBLE);
                 }
             });
-            mapLibreMap.setStyle(new Style.Builder().fromUri(MapStyles.STYLE_URL), loaded -> {
-                if (binding == null) {
-                    return;
-                }
-                style = loaded;
-                addLayers(loaded);
-                drawnRoute = null;
-                render();
-                LocationFix fix = viewModel.getPosition().getValue();
-                if (fix != null) {
-                    drawUser(fix);
-                    moveToUser(false);
-                }
-            });
+            googleMap.setOnMarkerClickListener(marker -> true); // No info windows.
+            googleMap.addMarker(new MarkerOptions()
+                    .position(new LatLng(latitude(), longitude()))
+                    .icon(MapStyles.icon(context, R.drawable.ic_marker_place))
+                    .anchor(0.5f, 1f)
+                    .title(name()));
+            drawnRoute = null;
+            render();
+            LocationFix fix = viewModel.getPosition().getValue();
+            if (fix != null) {
+                drawUser(fix);
+                moveToUser(false);
+            }
         });
     }
 
-    private void addLayers(@NonNull Style loaded) {
-        Context context = requireContext();
-        int purple = ContextCompat.getColor(context, R.color.purple);
-        int white = ContextCompat.getColor(context, R.color.white);
-        loaded.addImage(ICON_SPOT, BitmapUtils.getBitmapFromDrawable(
-                AppCompatResources.getDrawable(context, R.drawable.ic_marker_place)));
-        loaded.addSource(new GeoJsonSource(SOURCE_ROUTE));
-        loaded.addSource(new GeoJsonSource(SOURCE_SPOT,
-                Point.fromLngLat(longitude(), latitude())));
-        loaded.addSource(new GeoJsonSource(SOURCE_USER));
-        // A white edge keeps the path visible on purple and dark roads.
-        loaded.addLayer(new LineLayer("nav-route-casing", SOURCE_ROUTE).withProperties(
-                PropertyFactory.lineColor(white),
-                PropertyFactory.lineWidth(10f),
-                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
-                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND)));
-        loaded.addLayer(new LineLayer("nav-route-line", SOURCE_ROUTE).withProperties(
-                PropertyFactory.lineColor(purple),
-                PropertyFactory.lineWidth(6f),
-                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
-                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND)));
-        loaded.addLayer(new SymbolLayer("nav-spot", SOURCE_SPOT).withProperties(
-                PropertyFactory.iconImage(ICON_SPOT),
-                PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
-                PropertyFactory.iconAllowOverlap(true)));
-        loaded.addLayer(new CircleLayer("nav-user-halo", SOURCE_USER).withProperties(
-                PropertyFactory.circleColor(purple),
-                PropertyFactory.circleOpacity(0.2f),
-                PropertyFactory.circleRadius(20f)));
-        loaded.addLayer(new CircleLayer("nav-user", SOURCE_USER).withProperties(
-                PropertyFactory.circleColor(purple),
-                PropertyFactory.circleRadius(8f),
-                PropertyFactory.circleStrokeColor(white),
-                PropertyFactory.circleStrokeWidth(3f)));
-    }
-
     private void drawUser(@NonNull LocationFix fix) {
-        if (style != null) {
-            GeoJsonSource source = (GeoJsonSource) style.getSource(SOURCE_USER);
-            if (source != null) {
-                source.setGeoJson(Point.fromLngLat(fix.longitude, fix.latitude));
+        if (map == null) {
+            return;
+        }
+        LatLng point = new LatLng(fix.latitude, fix.longitude);
+        if (userDot == null) {
+            Context context = requireContext();
+            int purple = ContextCompat.getColor(context, R.color.purple);
+            // The halo shows how exact the GPS fix is.
+            accuracy = map.addCircle(new CircleOptions()
+                    .center(point)
+                    .radius(Math.max(5, fix.accuracyMetres))
+                    .fillColor((purple & 0x00FFFFFF) | 0x33000000)
+                    .strokeWidth(0)
+                    .zIndex(3));
+            userDot = map.addMarker(new MarkerOptions()
+                    .position(point)
+                    .icon(BitmapDescriptorFactory.fromBitmap(MapStyles.dot(context)))
+                    .anchor(0.5f, 0.5f)
+                    .flat(true)
+                    .zIndex(4)
+                    .title(getString(R.string.nav_you)));
+        } else {
+            userDot.setPosition(point);
+            if (accuracy != null) {
+                accuracy.setCenter(point);
+                accuracy.setRadius(Math.max(5, fix.accuracyMetres));
             }
         }
     }
 
     private void drawRoute(@NonNull Route route) {
-        if (style == null || route == drawnRoute) {
+        if (map == null || route == drawnRoute) {
             return;
         }
-        GeoJsonSource source = (GeoJsonSource) style.getSource(SOURCE_ROUTE);
-        if (source == null) {
-            return;
-        }
-        List<Point> points = new ArrayList<>();
+        List<LatLng> points = new ArrayList<>();
         for (int i = 0; i < route.size(); i++) {
-            points.add(Point.fromLngLat(route.longitudes[i], route.latitudes[i]));
+            points.add(new LatLng(route.latitudes[i], route.longitudes[i]));
         }
-        source.setGeoJson(LineString.fromLngLats(points));
+        float density = getResources().getDisplayMetrics().density;
+        Context context = requireContext();
+        if (routeCasing != null) {
+            routeCasing.remove();
+            routeLine.remove();
+        }
+        // A white edge keeps the path visible on purple and dark roads.
+        routeCasing = map.addPolyline(new PolylineOptions().addAll(points)
+                .color(ContextCompat.getColor(context, R.color.white))
+                .width(10 * density).startCap(new RoundCap()).endCap(new RoundCap())
+                .jointType(JointType.ROUND).zIndex(1));
+        routeLine = map.addPolyline(new PolylineOptions().addAll(points)
+                .color(ContextCompat.getColor(context, R.color.purple))
+                .width(6 * density).startCap(new RoundCap()).endCap(new RoundCap())
+                .jointType(JointType.ROUND).zIndex(2));
         boolean first = drawnRoute == null;
         drawnRoute = route;
         if (first && !following) {
@@ -257,11 +253,7 @@ public class NavigateFragment extends Fragment {
             bounds.include(new LatLng(route.latitudes[i], route.longitudes[i]));
         }
         int padding = (int) (FIT_PADDING_DP * getResources().getDisplayMetrics().density);
-        try {
-            map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), padding));
-        } catch (RuntimeException tooSmall) {
-            // All points are in one place; the camera can stay where it is.
-        }
+        map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), padding));
     }
 
     private void moveToUser(boolean animate) {
@@ -269,13 +261,10 @@ public class NavigateFragment extends Fragment {
         if (map == null || fix == null) {
             return;
         }
-        double zoom = Math.max(map.getCameraPosition().zoom, FOLLOW_ZOOM);
+        float zoom = Math.max(map.getCameraPosition().zoom, FOLLOW_ZOOM);
         LatLng target = new LatLng(fix.latitude, fix.longitude);
-        if (animate) {
-            map.animateCamera(CameraUpdateFactory.newLatLngZoom(target, zoom));
-        } else {
-            map.easeCamera(CameraUpdateFactory.newLatLngZoom(target, zoom), 600);
-        }
+        map.animateCamera(CameraUpdateFactory.newLatLngZoom(target, zoom),
+                animate ? 400 : 600, null);
     }
 
     // ---------- What the screen says ----------
@@ -516,7 +505,9 @@ public class NavigateFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         if (binding != null) {
-            binding.mapView.onSaveInstanceState(outState);
+            Bundle mapState = new Bundle();
+            binding.mapView.onSaveInstanceState(mapState);
+            outState.putBundle(KEY_MAP_VIEW, mapState);
         }
     }
 
@@ -525,7 +516,10 @@ public class NavigateFragment extends Fragment {
         super.onDestroyView();
         binding.mapView.onDestroy();
         map = null;
-        style = null;
+        userDot = null;
+        accuracy = null;
+        routeCasing = null;
+        routeLine = null;
         drawnRoute = null;
         binding = null;
     }

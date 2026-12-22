@@ -1,4 +1,0 @@
-Nunito is used for all text in Food Hunter (res/font/nunito_*.ttf).
-
-Source: Google Fonts, Nunito version 32, static weights 500, 700 and 800, unchanged.
-Licence: SIL Open Font License 1.1, see Nunito-OFL.txt.

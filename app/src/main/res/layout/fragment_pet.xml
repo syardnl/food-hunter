@@ -75,22 +75,48 @@
 
             <TextView
                 android:id="@+id/streak"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
                 android:layout_marginTop="@dimen/spacing_4"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
+                android:background="@drawable/bg_level_chip"
+                android:backgroundTint="@color/flame_soft"
+                android:drawablePadding="@dimen/spacing_4"
                 android:gravity="center"
+                android:paddingHorizontal="@dimen/spacing_12"
+                android:paddingVertical="@dimen/spacing_4"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="@color/flame"
+                app:drawableStartCompat="@drawable/ic_streak_small"
                 tools:text="3-day check-in streak" />
 
-            <ImageView
-                android:id="@+id/pet"
-                android:layout_width="@dimen/pet_size"
-                android:layout_height="@dimen/pet_size"
+            <!-- The pet, with a burst in front when it is tapped or fed. -->
+            <FrameLayout
+                android:id="@+id/pet_stage"
+                android:layout_width="@dimen/pet_stage_size"
+                android:layout_height="@dimen/pet_stage_size"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="@dimen/spacing_8"
-                android:src="@drawable/pet_baby_happy"
-                tools:ignore="ContentDescription" />
+                android:clipChildren="false">
+
+                <ImageView
+                    android:id="@+id/pet"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:padding="@dimen/spacing_8"
+                    android:src="@drawable/pet_baby_happy"
+                    tools:ignore="ContentDescription" />
+
+                <ImageView
+                    android:id="@+id/impact"
+                    android:layout_width="@dimen/impact_size"
+                    android:layout_height="@dimen/impact_size"
+                    android:layout_gravity="start|top"
+                    android:layout_marginTop="@dimen/impact_top"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/fx_impact"
+                    android:visibility="invisible" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/mood"
@@ -103,13 +129,21 @@
                 android:gravity="center"
                 tools:text="Baby Nasi feels happy" />
 
+            <!-- Stats card -->
+            <LinearLayout
+                style="@style/Widget.FoodHunter.GameCard"
+                android:orientation="vertical">
+
             <TextView
                 android:id="@+id/fullness_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_12"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
+                android:drawablePadding="@dimen/spacing_8"
+                android:gravity="center_vertical"
+                app:drawableStartCompat="@drawable/ic_pet"
+                app:drawableTint="@color/flame"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnSurface"
                 tools:text="Fullness: 80%" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -118,6 +152,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_4"
                 android:importantForAccessibility="no"
+                app:indicatorColor="@color/flame"
+                app:indicatorTrackGapSize="0dp"
+                app:trackColor="@color/line"
+                app:trackStopIndicatorSize="0dp"
                 app:trackCornerRadius="@dimen/spacing_4"
                 app:trackThickness="@dimen/stat_bar_height"
                 tools:progress="80" />
@@ -126,9 +164,13 @@
                 android:id="@+id/energy_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:drawablePadding="@dimen/spacing_8"
+                android:gravity="center_vertical"
+                app:drawableStartCompat="@drawable/ic_bolt"
+                app:drawableTint="@color/gold_deep"
                 android:layout_marginTop="@dimen/spacing_12"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnSurface"
                 tools:text="Energy: 80%" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -137,6 +179,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_4"
                 android:importantForAccessibility="no"
+                app:indicatorColor="@color/gold_deep"
+                app:indicatorTrackGapSize="0dp"
+                app:trackColor="@color/line"
+                app:trackStopIndicatorSize="0dp"
                 app:trackCornerRadius="@dimen/spacing_4"
                 app:trackThickness="@dimen/stat_bar_height"
                 tools:progress="80" />
@@ -145,9 +191,13 @@
                 android:id="@+id/happiness_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:drawablePadding="@dimen/spacing_8"
+                android:gravity="center_vertical"
+                app:drawableStartCompat="@drawable/ic_heart"
+                app:drawableTint="@color/mint"
                 android:layout_marginTop="@dimen/spacing_12"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnSurface"
                 tools:text="Happiness: 80%" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -156,12 +206,18 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_4"
                 android:importantForAccessibility="no"
+                app:indicatorColor="@color/mint"
+                app:indicatorTrackGapSize="0dp"
+                app:trackColor="@color/line"
+                app:trackStopIndicatorSize="0dp"
                 app:trackCornerRadius="@dimen/spacing_4"
                 app:trackThickness="@dimen/stat_bar_height"
                 tools:progress="80" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/snack_button"
+                style="@style/Widget.FoodHunter.Button.Gold"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_24"

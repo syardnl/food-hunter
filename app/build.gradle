@@ -26,8 +26,26 @@ android {
         // Lives only in local.properties, never in Git. An empty key shows an error in the app.
         buildConfigField 'String', 'GEOAPIFY_API_KEY',
                 "\"${localProperties.getProperty('GEOAPIFY_API_KEY', '').replace('"', '').trim()}\""
+        // Google Maps Platform key, also from local.properties. Never commit it.
+        def googleMapsKey = localProperties.getProperty('GOOGLE_MAPS_API_KEY', '').replace('"', '').trim()
+        buildConfigField 'String', 'GOOGLE_MAPS_API_KEY', "\"${googleMapsKey}\""
+        manifestPlaceholders['MAPS_API_KEY'] = googleMapsKey
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // The release key and its passwords live only in local.properties, never in Git.
+    // Without them the release build is left unsigned instead of failing.
+    def releaseStoreFile = localProperties.getProperty('RELEASE_STORE_FILE', '')
+    signingConfigs {
+        release {
+            if (releaseStoreFile) {
+                storeFile file(releaseStoreFile)
+                storePassword localProperties.getProperty('RELEASE_STORE_PASSWORD')
+                keyAlias localProperties.getProperty('RELEASE_KEY_ALIAS')
+                keyPassword localProperties.getProperty('RELEASE_KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
@@ -37,6 +55,9 @@ android {
         release {
             buildConfigField 'boolean', 'USE_FIREBASE_EMULATOR', 'false'
             minifyEnabled false
+            if (releaseStoreFile) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -71,8 +92,8 @@ dependencies {
     implementation libs.credentials.play.services
     implementation libs.googleid
     implementation libs.play.services.location
-    implementation libs.maplibre
-    implementation libs.maplibre.turf
+    implementation libs.play.services.maps
+    implementation libs.maps.utils
     implementation libs.recyclerview
     implementation libs.exifinterface
     implementation libs.zxing.embedded

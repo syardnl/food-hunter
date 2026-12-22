@@ -16,12 +16,11 @@ import com.example.myapplication.databinding.FragmentLocationPickerBinding;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.MapStyles;
 
-import org.maplibre.android.MapLibre;
-import org.maplibre.android.camera.CameraPosition;
-import org.maplibre.android.geometry.LatLng;
-import org.maplibre.android.maps.MapLibreMap;
-import org.maplibre.android.maps.MapView;
-import org.maplibre.android.maps.Style;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.MapView;
+import com.google.android.gms.maps.model.CameraPosition;
+import com.google.android.gms.maps.model.LatLng;
 
 /** Lets the user move the map under a fixed pin. Answers with a fragment result. */
 public class LocationPickerFragment extends Fragment {
@@ -31,11 +30,11 @@ public class LocationPickerFragment extends Fragment {
     private static final String KEY_LATITUDE = "latitude";
     private static final String KEY_LONGITUDE = "longitude";
     private static final String KEY_ZOOM = "zoom";
-    private static final double START_ZOOM = 16;
+    private static final float START_ZOOM = 16;
 
     private FragmentLocationPickerBinding binding;
     @Nullable
-    private MapLibreMap map;
+    private GoogleMap map;
 
     @NonNull
     static Bundle location(double latitude, double longitude) {
@@ -57,7 +56,6 @@ public class LocationPickerFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
             @Nullable Bundle savedInstanceState) {
-        MapLibre.getInstance(requireContext()); // Required before a MapView is created.
         binding = FragmentLocationPickerBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -80,14 +78,13 @@ public class LocationPickerFragment extends Fragment {
                 return;
             }
             map = ready;
-            MapStyles.setUp(ready);
+            MapStyles.setUp(requireContext(), ready);
             if (start != null) {
-                ready.setCameraPosition(new CameraPosition.Builder()
+                ready.moveCamera(CameraUpdateFactory.newCameraPosition(new CameraPosition.Builder()
                         .target(new LatLng(latitude(start), longitude(start)))
-                        .zoom(start.getDouble(KEY_ZOOM, START_ZOOM))
-                        .build());
+                        .zoom(start.getFloat(KEY_ZOOM, START_ZOOM))
+                        .build()));
             }
-            ready.setStyle(new Style.Builder().fromUri(MapStyles.STYLE_URL));
             binding.confirmButton.setEnabled(true);
         });
     }
@@ -95,7 +92,7 @@ public class LocationPickerFragment extends Fragment {
     private void confirm() {
         LatLng target = map.getCameraPosition().target;
         getParentFragmentManager().setFragmentResult(RESULT_KEY,
-                location(target.getLatitude(), target.getLongitude()));
+                location(target.latitude, target.longitude));
         NavHostFragment.findNavController(this).popBackStack();
     }
 
@@ -104,8 +101,8 @@ public class LocationPickerFragment extends Fragment {
         super.onSaveInstanceState(outState);
         if (map != null) {
             CameraPosition camera = map.getCameraPosition();
-            outState.putAll(location(camera.target.getLatitude(), camera.target.getLongitude()));
-            outState.putDouble(KEY_ZOOM, camera.zoom);
+            outState.putAll(location(camera.target.latitude, camera.target.longitude));
+            outState.putFloat(KEY_ZOOM, camera.zoom);
         }
     }
 

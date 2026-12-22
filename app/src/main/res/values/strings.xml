@@ -97,8 +97,6 @@
     <string name="map_scan_qr">Scan a food spot QR code</string>
     <string name="map_content_description">Map of food spots near you. The Search tab shows the same spots as a list.</string>
     <string name="map_shake_hint">Can\'t decide? Tap Shake, then shake your phone.</string>
-    <string name="chip_within">Within 3 km</string>
-    <string name="chip_halal">Halal</string>
     <string name="location_locating">Finding your location…</string>
     <string name="location_approximate">Your location is approximate, so distances may be wrong by a few kilometres.</string>
     <string name="location_denied">Food Hunter cannot see your location.</string>
@@ -113,37 +111,25 @@
     <string name="action_turn_on_location">Turn on location</string>
     <string name="action_try_again">Try again</string>
     <string name="action_pin_here">Pin the map centre</string>
-    <string name="map_style_failed">The map background could not be loaded. Check your internet.</string>
-    <string name="map_credits">© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap · Powered by Geoapify</string>
-    <string name="map_credits_title">Map and place data</string>
-    <string name="map_credits_links"><![CDATA[Map data: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><br><br>Map tiles: <a href="https://openfreemap.org">OpenFreeMap</a>, <a href="https://openmaptiles.org">© OpenMapTiles</a><br><br>Food places: Powered by <a href="https://www.geoapify.com">Geoapify</a>]]></string>
+    <string name="map_credits">Places and photos: Google Maps · Directions: © OpenStreetMap contributors, Geoapify</string>
+    <string name="map_credits_title">Map, places and directions</string>
+    <string name="map_credits_links"><![CDATA[Map, food places and photos: <a href="https://www.google.com/maps">Google Maps</a>. Each photo names its author.<br><br>Directions: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, powered by <a href="https://www.geoapify.com">Geoapify</a>]]></string>
     <string name="action_close">Close</string>
 
     <!-- Food spots -->
     <string name="action_refresh">Refresh</string>
     <string name="map_refresh">Refresh food spots</string>
     <string name="source_community">Shared by a user</string>
-    <string name="source_geoapify">From Geoapify</string>
+    <string name="source_geoapify">From Google Maps</string>
     <string name="legend_community">Shared by users</string>
-    <string name="legend_geoapify">From Geoapify</string>
+    <string name="legend_geoapify">From Google Maps</string>
     <string name="price_unknown">Price unknown</string>
     <string name="price_range">RM%1$s–RM%2$s</string>
     <string name="price_exact">RM%1$s</string>
     <string name="price_from">From RM%1$s</string>
     <string name="price_up_to">Up to RM%1$s</string>
-    <string name="halal_unknown">Halal status unknown</string>
     <!-- One line on a spot card for everything that is missing -->
-    <string name="missing_price">Price not known yet</string>
-    <string name="missing_halal">Halal status not known yet</string>
     <string name="missing_distance">Distance not known yet</string>
-    <string name="missing_price_halal">Price and halal status not known yet</string>
-    <string name="missing_price_distance">Price and distance not known yet</string>
-    <string name="missing_distance_halal">Distance and halal status not known yet</string>
-    <string name="missing_all">Price, distance and halal status not known yet</string>
-    <string name="halal_yes">Halal</string>
-    <string name="halal_no">Non-Halal</string>
-    <string name="halal_reported">%1$s (user-reported)</string>
-    <string name="halal_openstreetmap">%1$s (from OpenStreetMap)</string>
     <string name="distance_metres">%1$d m</string>
     <string name="distance_kilometres">%1$s km</string>
     <string name="action_view_spot">View spot</string>
@@ -158,7 +144,7 @@
     <string name="nearby_places_missing">%1$s Showing only spots shared by users.</string>
     <string name="nearby_community_problem">Spots and ratings shared by users may be missing or out of date.</string>
     <string name="places_problem_network">Food places could not be updated. Check your internet.</string>
-    <string name="places_problem_limit">The daily limit for food place searches has been reached.</string>
+    <string name="places_problem_limit">The free limit for Google food places is used up for now, so nobody is charged. Spots shared by users still work.</string>
     <string name="places_problem_key">Food place search is not set up correctly in this build.</string>
     <string name="places_problem_other">The food place service did not answer correctly.</string>
 
@@ -169,24 +155,17 @@
     <string name="filters_active_spoken">Filters, %1$d active</string>
     <string name="filter_remove">Remove filter %1$s</string>
     <string name="filter_within">Within %1$s</string>
-    <string name="sort_current">Sort: %1$s</string>
     <string name="action_reset">Reset</string>
     <string name="action_show_results">Show results</string>
     <string name="filter_price">Price</string>
-    <string name="filter_halal">Halal</string>
     <string name="filter_distance">Distance</string>
-    <string name="filter_sort">Sort by</string>
-    <string name="halal_filter_all">All</string>
-    <string name="halal_filter_halal">Halal</string>
-    <string name="halal_filter_non_halal">Non-Halal</string>
-    <string name="sort_nearest">Nearest</string>
-    <string name="sort_cheapest">Cheapest</string>
-    <string name="sort_best_rated">Best rated</string>
     <string name="rating_none">No ratings yet</string>
     <string name="rating_value">★ %1$s (%2$d)</string>
     <string name="rating_spoken">Rated %1$s out of 5 by %2$d users</string>
     <string name="search_count">Showing %1$d of %2$d nearby spots</string>
     <string name="search_no_match">No spots match</string>
+    <string name="search_name_searching">Searching Google Maps…</string>
+    <string name="search_name_searching_hint">Looking for food places with this name nearby.</string>
     <string name="search_no_match_hint">Try other words or filters.</string>
     <string name="action_clear_filters">Clear filters</string>
     <string name="search_open_map_first">Open the map to load food spots near you.</string>
@@ -195,13 +174,10 @@
     <!-- Map filters -->
     <string name="map_no_match">No spots match your filters.</string>
     <string name="map_no_match_query">No spots match “%1$s” here. Try other words or a wider distance.</string>
-    <string name="price_any">Any price</string>
-    <string name="filter_max_price">Highest price</string>
 
     <!-- Spot detail -->
     <string name="action_back">Back</string>
     <string name="action_share_qr">Share via QR</string>
-    <string name="action_write_review">Write review</string>
     <string name="action_more">More options</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
@@ -234,8 +210,6 @@
     <string name="spot_price_min">Lowest (RM)</string>
     <string name="spot_price_max">Highest (RM)</string>
     <string name="spot_price_unknown">Price unknown</string>
-    <string name="spot_halal_note">Your answer is shown as user-reported. Food Hunter does not check or certify it.</string>
-    <string name="halal_dont_know">Don\'t know</string>
     <string name="photo_heading">Photo (optional)</string>
     <string name="photo_take">Take photo</string>
     <string name="photo_retake">Retake</string>
@@ -372,8 +346,6 @@
     <string name="rank_hunter">Hunter</string>
     <string name="rank_pro_hunter">Pro Hunter</string>
     <string name="rank_legend">Legend</string>
-    <string name="profile_points">%1$d Hunter Points</string>
-    <string name="profile_rank">Rank: %1$s</string>
     <string name="profile_streak">%1$d-day check-in streak</string>
     <string name="profile_no_streak">No check-in streak right now</string>
     <string name="profile_pet">%1$s feels %2$s</string>
@@ -497,4 +469,86 @@
     <string name="route_problem_limit">The daily limit for directions has been reached. Try again tomorrow.</string>
     <string name="route_problem_none">No path to this spot was found for this way of travelling.</string>
     <string name="route_problem_other">The directions service did not answer correctly.</string>
+
+    <!-- Game layer: levels, quests and badges -->
+    <string name="level_number">Lv %1$d</string>
+    <string name="level_rank">Level %1$d · %2$s</string>
+    <string name="level_progress">%1$d / %2$d points to Level %3$d</string>
+    <string name="level_top">Top level reached. Legendary!</string>
+    <string name="level_description">Level %1$d. %2$s</string>
+    <string name="stat_streak_label">day streak</string>
+    <string name="stat_points_label">points</string>
+    <string name="stat_badges_label">badges</string>
+    <string name="stat_badges_value">%1$d/%2$d</string>
+    <string name="stat_description">%1$s %2$s</string>
+    <string name="pet_card_title">Your food buddy</string>
+    <string name="quests_title">Today\'s quests</string>
+    <string name="quests_subtitle">Daily quests reset at midnight</string>
+    <string name="quests_all_done">All quests done. Great hunting!</string>
+    <string name="quest_check_in">Check in at a food spot</string>
+    <string name="quest_check_in_hint">+10 points and Si Nasi gets fed</string>
+    <string name="quest_happy_pet">Keep Si Nasi happy</string>
+    <string name="quest_happy_pet_hint">Feed Si Nasi at least every 8 hours</string>
+    <string name="quest_weekly">Earn %1$d points this week</string>
+    <string name="quest_weekly_hint">%1$d / %2$d points so far</string>
+    <string name="quest_done">Done</string>
+    <string name="quest_done_description">%1$s, done</string>
+    <string name="quest_open_description">%1$s, not done yet</string>
+    <string name="badges_title">Badges</string>
+    <string name="badges_count">%1$d of %2$d earned</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_earned">Earned!</string>
+    <string name="badge_earned_description">%1$s, earned</string>
+    <string name="badge_locked_description">%1$s, locked, %2$d of %3$d</string>
+    <string name="badge_first_bite">First Bite</string>
+    <string name="badge_first_bite_how">Earn your first 10 Hunter Points.</string>
+    <string name="badge_pro_hunter">Pro Hunter</string>
+    <string name="badge_pro_hunter_how">Reach 100 Hunter Points and become a Pro Hunter.</string>
+    <string name="badge_legend">Legend</string>
+    <string name="badge_legend_how">Reach 500 Hunter Points. Only true food legends get here.</string>
+    <string name="badge_on_fire">On Fire</string>
+    <string name="badge_on_fire_how">Keep a check-in streak of 3 days.</string>
+    <string name="badge_week_warrior">Week Warrior</string>
+    <string name="badge_week_warrior_how">Keep a check-in streak of 7 days.</string>
+    <string name="badge_busy_week">Busy Week</string>
+    <string name="badge_busy_week_how">Earn 50 points in one week.</string>
+    <string name="badge_month_star">Month Star</string>
+    <string name="badge_month_star_how">Earn 150 points in one month.</string>
+    <string name="badge_level_five">High Five</string>
+    <string name="badge_level_five_how">Reach Level 5.</string>
+    <string name="badge_live_note">Streak, week and month badges stay while you keep them going.</string>
+    <string name="check_in_level_up">Level up! You reached Level %1$d</string>
+    <string name="reward_level_up">%1$s. Level up: Level %2$d!</string>
+    <string name="hero_login">Find cheap eats, earn points and grow Si Nasi.</string>
+    <string name="hero_sign_up">Join the hunt. Your first check-in earns the First Bite badge.</string>
+    <string name="hero_reset">No worries, hunter. We will get you back in.</string>
+    <string name="hud_description">Level %1$d, %2$d-day streak, %3$d points</string>
+    <string name="tag_check_in">+10</string>
+    <string name="banner_review">Write a review to earn +5 points</string>
+    <string name="banner_new_spot">Share a new spot to earn +20 points</string>
+    <string name="banner_navigate">Arrive and check in to earn +10 points</string>
+    <string name="banner_shake">Mystery pick! Check in there to earn +10 points</string>
+    <string name="action_write_review_reward">Write review +5</string>
+
+    <string name="profile_dark_mode">Dark mode (purple)</string>
+
+    <!-- Food type, rating and distance filters -->
+    <string name="filter_food_type">Food type</string>
+    <string name="kind_all">All food</string>
+    <string name="kind_restaurant">Restaurant / stall</string>
+    <string name="kind_cafe">Café</string>
+    <string name="kind_fast_food">Fast food</string>
+    <string name="kind_food_court">Food court</string>
+    <string name="kind_bakery">Bakery &amp; desserts</string>
+    <string name="filter_rating">Rating</string>
+    <string name="rating_good_only">Rated 4★ and up</string>
+    <string name="rating_good_note">From Food Hunter users\' reviews. Spots nobody has rated yet are hidden.</string>
+    <string name="distance_anywhere">Anywhere</string>
+    <string name="distance_anywhere_switch">Anywhere in the world</string>
+    <string name="distance_anywhere_note">Type a food or a place, such as \"nasi lemak Penang\". Without words, the closest spots are shown.</string>
+
+    <!-- Google Maps -->
+    <string name="map_search_centre">Search centre</string>
+    <string name="nav_you">You are here</string>
+    <string name="photo_credit">Photo: %1$s · Google Maps</string>
 </resources>

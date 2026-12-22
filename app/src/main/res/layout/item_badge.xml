@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One badge in the grid: a medal and its name. Locked ones are pale with a lock. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_columnWeight="1"
+    android:foreground="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingVertical="@dimen/spacing_8">
+
+    <FrameLayout
+        android:layout_width="@dimen/medal_size"
+        android:layout_height="@dimen/medal_size"
+        android:importantForAccessibility="noHideDescendants">
+
+        <ImageView
+            android:id="@+id/medal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_medal_on"
+            android:padding="@dimen/spacing_12"
+            android:src="@drawable/ic_star"
+            app:tint="@color/gold_deep"
+            tools:ignore="ContentDescription" />
+
+        <ImageView
+            android:id="@+id/lock"
+            android:layout_width="@dimen/badge_size"
+            android:layout_height="@dimen/badge_size"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/bg_hero_avatar"
+            android:padding="3dp"
+            android:src="@drawable/ic_lock"
+            android:visibility="gone"
+            app:tint="@color/ink_soft"
+            tools:ignore="ContentDescription"
+            tools:visibility="visible" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/badge_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_4"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:maxLines="2"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="First Bite" />
+</LinearLayout>

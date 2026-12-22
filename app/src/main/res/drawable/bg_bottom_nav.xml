@@ -4,16 +4,16 @@
         <shape>
             <solid android:color="?attr/colorOutlineVariant" />
             <corners
-                android:topLeftRadius="@dimen/corner_medium"
-                android:topRightRadius="@dimen/corner_medium" />
+                android:topLeftRadius="@dimen/corner_large"
+                android:topRightRadius="@dimen/corner_large" />
         </shape>
     </item>
     <item android:top="@dimen/stroke_thin">
         <shape>
             <solid android:color="?attr/colorSurface" />
             <corners
-                android:topLeftRadius="@dimen/corner_medium"
-                android:topRightRadius="@dimen/corner_medium" />
+                android:topLeftRadius="@dimen/corner_large"
+                android:topRightRadius="@dimen/corner_large" />
         </shape>
     </item>
 </layer-list>

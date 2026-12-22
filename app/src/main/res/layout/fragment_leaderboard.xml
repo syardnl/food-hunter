@@ -38,9 +38,14 @@
         android:id="@+id/tabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?android:attr/colorBackground"
+        android:background="@android:color/transparent"
         android:minHeight="@dimen/touch_target_min"
-        app:tabMode="fixed">
+        app:tabIndicatorColor="@color/on_screen_accent"
+        app:tabMode="fixed"
+        app:tabRippleColor="@color/on_screen_faint"
+        app:tabSelectedTextColor="@color/on_screen"
+        app:tabTextAppearance="@style/TextAppearance.FoodHunter.Label"
+        app:tabTextColor="@color/on_screen_muted">
 
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"

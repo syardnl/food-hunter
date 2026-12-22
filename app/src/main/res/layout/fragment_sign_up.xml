@@ -12,14 +12,47 @@
         android:orientation="vertical"
         android:padding="@dimen/spacing_24">
 
-        <TextView
+        <!-- Welcome card with the mascot. -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            android:text="@string/sign_up_heading"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            android:textColor="?attr/colorOnBackground"
-            tools:ignore="UnusedAttribute" />
+            android:background="@drawable/bg_hero"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="@dimen/spacing_16">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="@string/sign_up_heading"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textColor="@color/white"
+                    tools:ignore="UnusedAttribute" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:text="@string/hero_sign_up"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="@color/white_muted" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/hero_pet"
+                android:layout_width="@dimen/card_pet_size"
+                android:layout_height="@dimen/card_pet_size"
+                android:layout_marginStart="@dimen/spacing_8"
+                android:importantForAccessibility="no"
+                android:src="@drawable/pet_baby_happy" />
+        </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/name_layout"
@@ -119,7 +152,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/back_to_login_button"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.FoodHunter.Button.OnBackground"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"

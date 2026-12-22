@@ -21,7 +21,6 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.FragmentSearchBinding;
 import com.example.myapplication.databinding.ItemFilterChipBinding;
-import com.example.myapplication.model.HalalStatus;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.ui.CreditsDialog;
@@ -79,6 +78,7 @@ public class SearchFragment extends Fragment {
             showFilter(filter);
             showResults();
         });
+        viewModel.isNameSearching().observe(getViewLifecycleOwner(), searching -> showResults());
     }
 
     private void setUpFilters() {
@@ -87,7 +87,6 @@ public class SearchFragment extends Fragment {
         StackedRow.apply(binding.filterRow);
         View.OnClickListener openSheet = v -> FilterSheet.show(getChildFragmentManager());
         binding.filtersButton.setOnClickListener(openSheet);
-        binding.sortButton.setOnClickListener(openSheet);
         binding.query.setText(filter().query);
         binding.query.addTextChangedListener(new TextWatcher() {
             @Override
@@ -114,23 +113,18 @@ public class SearchFragment extends Fragment {
                 : getString(R.string.filters_active, active));
         binding.filtersButton.setContentDescription(active == 0 ? null
                 : getString(R.string.filters_active_spoken, active));
-        binding.sortButton.setText(getString(R.string.sort_current, getString(
-                filter.sort == SpotFilter.Sort.CHEAPEST ? R.string.sort_cheapest
-                        : filter.sort == SpotFilter.Sort.BEST_RATED ? R.string.sort_best_rated
-                        : R.string.sort_nearest)));
         binding.activeFilters.removeAllViews();
         binding.activeFilters.setVisibility(active == 0 ? View.GONE : View.VISIBLE);
-        if (filter.maxPriceSen != null) {
-            addChip(SpotText.maxPrice(requireContext(), filter.maxPriceSen),
-                    () -> filter().withMaxPrice(null));
+        if (filter.kind != null) {
+            addChip(SpotText.kind(requireContext(), filter.kind),
+                    () -> filter().withKind(null));
         }
-        if (filter.halal != null) {
-            addChip(getString(filter.halal == HalalStatus.HALAL ? R.string.halal_filter_halal
-                    : R.string.halal_filter_non_halal), () -> filter().withHalal(null));
+        if (filter.goodRatingOnly) {
+            addChip(getString(R.string.rating_good_only),
+                    () -> filter().withGoodRatingOnly(false));
         }
         if (filter.maxDistanceMetres != SpotFilter.DEFAULT.maxDistanceMetres) {
-            addChip(getString(R.string.filter_within,
-                            SpotText.radius(requireContext(), filter.maxDistanceMetres)),
+            addChip(SpotText.distanceChoice(requireContext(), filter.maxDistanceMetres),
                     () -> filter().withMaxDistance(SpotFilter.DEFAULT.maxDistanceMetres));
         }
     }
@@ -197,7 +191,11 @@ public class SearchFragment extends Fragment {
     }
 
     private void showEmpty(@NonNull MapViewModel.Nearby nearby) {
-        if (!nearby.result.items.isEmpty()) {
+        if (Boolean.TRUE.equals(viewModel.isNameSearching().getValue())) {
+            binding.emptyScroll.setVisibility(View.VISIBLE);
+            EmptyState.show(binding.empty, R.string.search_name_searching,
+                    R.string.search_name_searching_hint);
+        } else if (!nearby.result.items.isEmpty()) {
             binding.emptyScroll.setVisibility(View.VISIBLE);
             EmptyState.show(binding.empty, R.string.search_no_match,
                     R.string.search_no_match_hint, R.string.action_clear_filters,

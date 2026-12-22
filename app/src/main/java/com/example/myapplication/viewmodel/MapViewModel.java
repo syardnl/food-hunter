@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.SavedStateHandle;
 
 import com.example.myapplication.data.NearbyResult;
+import com.example.myapplication.data.PlacesRepository;
 import com.example.myapplication.data.SearchThrottle;
 import com.example.myapplication.data.SpotRepository;
 import com.example.myapplication.model.SearchCentre;
@@ -20,7 +21,7 @@ import com.example.myapplication.util.DistanceUtils;
 import com.example.myapplication.util.RandomSpot;
 import com.example.myapplication.util.SpotFilters;
 
-import org.maplibre.android.camera.CameraPosition;
+import com.google.android.gms.maps.model.CameraPosition;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,6 +57,7 @@ public class MapViewModel extends AndroidViewModel {
     private final SearchThrottle throttle = new SearchThrottle();
     private final MutableLiveData<Nearby> nearby = new MutableLiveData<>(new Nearby(false, null));
     private final MutableLiveData<SpotFilter> filter;
+    private final MutableLiveData<Boolean> nameSearching = new MutableLiveData<>(false);
     /** Counts searches, so that a slow old search cannot replace a newer one. */
     private int searchNumber;
     /** How far around the centre the last search looked. */
@@ -102,13 +104,44 @@ public class MapViewModel extends AndroidViewModel {
     }
 
     public void setFilter(@NonNull SpotFilter newFilter) {
+        String oldQuery = filter.getValue().query;
         filter.setValue(newFilter);
+        if (!newFilter.query.equals(oldQuery)) {
+            searchByName(newFilter.query);
+        }
         saved.set(KEY_FILTER, newFilter.toSaved());
         // A wider distance needs spots that the last search did not ask for.
         SearchCentre around = centre.getValue();
         if (around != null && loadedRadius > 0 && fetchRadius() > loadedRadius) {
             load(around, false);
         }
+    }
+
+    /**
+     * A nearby search only gives the 20 closest places, so typed words are also sent to Google.
+     * New places then appear on the map and in the list like the others.
+     */
+    private void searchByName(@NonNull String words) {
+        SearchCentre around = centre.getValue();
+        if (around == null || words.trim().length() < PlacesRepository.MIN_NAME_LENGTH) {
+            return;
+        }
+        nameSearching.setValue(true);
+        repository.searchByName(words, around.latitude, around.longitude, fetchRadius())
+                .addOnCompleteListener(task -> {
+                    nameSearching.setValue(false);
+                    SearchCentre now = centre.getValue();
+                    if (task.isSuccessful() && Boolean.TRUE.equals(task.getResult())
+                            && now != null) {
+                        load(now, false);
+                    }
+                });
+    }
+
+    /** True while typed words are being looked up at Google. */
+    @NonNull
+    public LiveData<Boolean> isNameSearching() {
+        return nameSearching;
     }
 
     /** Never less than the usual 3 km, so that a smaller choice needs no new search. */

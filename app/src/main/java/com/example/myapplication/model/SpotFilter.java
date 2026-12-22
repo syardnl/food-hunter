@@ -8,99 +8,93 @@ import com.example.myapplication.util.DistanceUtils;
 /** The user's choices on Search and Map. Each with...() returns a changed copy. */
 public final class SpotFilter {
 
-    public enum Sort {
-        NEAREST,
-        /** By lowest known price; spots with an unknown price come last. */
-        CHEAPEST,
-        /** By average app rating; spots without ratings come last. */
-        BEST_RATED
-    }
+    /** No distance limit: typed words are searched all over the world. */
+    public static final int ANYWHERE = Integer.MAX_VALUE;
+    /** The lowest average app rating that "Rated 4★ and up" shows. */
+    public static final double GOOD_RATING = 4.0;
 
     public static final SpotFilter DEFAULT =
-            new SpotFilter("", null, null, (int) DistanceUtils.NEARBY_RADIUS_METRES,
-                    Sort.NEAREST);
+            new SpotFilter("", null, false, (int) DistanceUtils.NEARBY_RADIUS_METRES);
 
     @NonNull
     public final String query;
-    /** Highest starting price in sen the user will pay. Null means any price, including unknown. */
+    /** Null means every kind of food place. */
     @Nullable
-    public final Integer maxPriceSen;
-    /** Null means all spots, including those with unknown status. */
-    @Nullable
-    public final HalalStatus halal;
+    public final FoodKind kind;
+    /** True shows only spots that app users rated 4 stars or more on average. */
+    public final boolean goodRatingOnly;
+    /** Metres, or ANYWHERE. Results are always closest first. */
     public final int maxDistanceMetres;
-    @NonNull
-    public final Sort sort;
 
-    private SpotFilter(@NonNull String query, @Nullable Integer maxPriceSen,
-            @Nullable HalalStatus halal, int maxDistanceMetres, @NonNull Sort sort) {
+    private SpotFilter(@NonNull String query, @Nullable FoodKind kind, boolean goodRatingOnly,
+            int maxDistanceMetres) {
         this.query = query;
-        this.maxPriceSen = maxPriceSen;
-        this.halal = halal;
+        this.kind = kind;
+        this.goodRatingOnly = goodRatingOnly;
         this.maxDistanceMetres = maxDistanceMetres;
-        this.sort = sort;
     }
 
-    /** How many of price, halal and distance differ from the default. */
+    public boolean isAnywhere() {
+        return maxDistanceMetres == ANYWHERE;
+    }
+
+    /** How many of food type, rating and distance differ from the default. */
     public int activeCount() {
-        return (maxPriceSen == null ? 0 : 1) + (halal == null ? 0 : 1)
+        return (kind == null ? 0 : 1) + (goodRatingOnly ? 1 : 0)
                 + (maxDistanceMetres == DEFAULT.maxDistanceMetres ? 0 : 1);
     }
 
     /** For saving the choices when Android closes the app in the background. */
     @NonNull
     public String[] toSaved() {
-        return new String[]{query, maxPriceSen == null ? "" : String.valueOf(maxPriceSen),
-                halal == null ? "" : halal.name(), String.valueOf(maxDistanceMetres),
-                sort.name()};
+        return new String[]{query, kind == null ? "" : kind.name(),
+                String.valueOf(goodRatingOnly), String.valueOf(maxDistanceMetres)};
     }
 
+    /** Choices saved by older versions, with price, halal and sort, fall back to defaults. */
     @NonNull
     public static SpotFilter fromSaved(@Nullable String[] saved) {
-        return saved == null ? DEFAULT : new SpotFilter(saved[0],
-                priceFromSaved(saved[1]),
-                saved[2].isEmpty() ? null : HalalStatus.valueOf(saved[2]),
-                Integer.parseInt(saved[3]), Sort.valueOf(saved[4]));
+        if (saved == null || saved.length < 4) {
+            return DEFAULT;
+        }
+        int metres;
+        try {
+            metres = Integer.parseInt(saved[3]);
+        } catch (NumberFormatException e) {
+            metres = DEFAULT.maxDistanceMetres;
+        }
+        return new SpotFilter(saved[0], kindOrNull(saved[1]), Boolean.parseBoolean(saved[2]),
+                metres);
     }
 
-    /** Also reads the price bands that older versions saved. */
     @Nullable
-    private static Integer priceFromSaved(@NonNull String saved) {
-        if (saved.isEmpty()) {
-            return null;
-        }
-        if (saved.equals("UP_TO_RM7")) {
-            return 700;
-        }
+    private static FoodKind kindOrNull(@NonNull String name) {
         try {
-            return Integer.parseInt(saved);
-        } catch (NumberFormatException e) {
+            return name.isEmpty() ? null : FoodKind.valueOf(name);
+        } catch (IllegalArgumentException e) {
             return null;
         }
     }
 
     @NonNull
     public SpotFilter withQuery(@NonNull String newQuery) {
-        return new SpotFilter(newQuery, maxPriceSen, halal, maxDistanceMetres, sort);
+        return new SpotFilter(newQuery, kind, goodRatingOnly, maxDistanceMetres);
     }
 
     @NonNull
-    public SpotFilter withMaxPrice(@Nullable Integer sen) {
-        return new SpotFilter(query, sen, halal, maxDistanceMetres, sort);
+    public SpotFilter withKind(@Nullable FoodKind newKind) {
+        return new SpotFilter(query, newKind, goodRatingOnly, maxDistanceMetres);
     }
 
     @NonNull
-    public SpotFilter withHalal(@Nullable HalalStatus newHalal) {
-        return new SpotFilter(query, maxPriceSen, newHalal, maxDistanceMetres, sort);
+    public SpotFilter withGoodRatingOnly(boolean only) {
+        return new SpotFilter(query, kind, only, maxDistanceMetres);
     }
 
+    /** @param metres metres, or ANYWHERE */
     @NonNull
     public SpotFilter withMaxDistance(int metres) {
-        return new SpotFilter(query, maxPriceSen, halal, metres, sort);
+        return new SpotFilter(query, kind, goodRatingOnly, metres);
     }
 
-    @NonNull
-    public SpotFilter withSort(@NonNull Sort newSort) {
-        return new SpotFilter(query, maxPriceSen, halal, maxDistanceMetres, newSort);
-    }
 }

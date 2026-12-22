@@ -13,6 +13,41 @@
     <color name="white">#FFFFFF</color>
     <color name="error">#B3261E</color>
 
+    <!-- Game layer: the hero card gradient, streak flames and earned badges. -->
+    <!-- The screen backdrop: purple with a grid of faint white lines. White text reads on it. -->
+    <!--
+        Light mode. Dark mode (the purple backdrop) overrides these in values-night.
+        "Screen" colours are for what sits straight on the backdrop, not on white cards.
+    -->
+    <color name="screen_background">#F7F4FC</color>
+    <color name="grid_line">#1F6B3FB6</color>
+    <color name="on_screen">#2B2140</color>
+    <color name="on_screen_muted">#645B78</color>
+    <color name="on_screen_faint">#296B3FB6</color>
+    <color name="on_screen_accent">#6B3FB6</color>
+    <color name="on_screen_error">#B3261E</color>
+    <color name="field_background">#EEE7FA</color>
+    <color name="purple_deep">#4B2A8C</color>
+    <color name="gold_soft">#FFF3C4</color>
+    <color name="gold_deep">#B98A00</color>
+    <color name="flame">#F26B1D</color>
+    <color name="flame_soft">#FFE7D6</color>
+    <color name="mint">#22A57A</color>
+    <color name="mint_soft">#DDF5EC</color>
+    <color name="purple_edge">#5B34A3</color>
+    <color name="purple_edge_soft">#D6C6F5</color>
+    <color name="disabled_face">#EEEAF4</color>
+    <color name="disabled_edge">#DCD5E8</color>
+    <color name="silver">#C9CED8</color>
+    <color name="silver_soft">#EEF0F4</color>
+    <color name="bronze">#D08A4E</color>
+    <color name="bronze_soft">#F8E5D4</color>
+    <color name="card_gradient_end">#E9DEFF</color>
+    <color name="card_rim">#FFFFFF</color>
+    <color name="card_shadow">#66220A55</color>
+    <color name="white_translucent">#33FFFFFF</color>
+    <color name="white_muted">#D9FFFFFF</color>
+
     <color name="map_credits_background">#CCF5F0FF</color>
     <color name="search_area_fill">#1F7B4FC4</color>
 

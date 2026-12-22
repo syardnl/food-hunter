@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -7,6 +8,17 @@
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="@dimen/spacing_4">
+
+    <!-- A crown for first place, medals for the others. -->
+    <ImageView
+        android:id="@+id/medal"
+        android:layout_width="@dimen/touch_target_min"
+        android:layout_height="@dimen/touch_target_min"
+        android:background="@drawable/bg_medal_on"
+        android:importantForAccessibility="no"
+        android:padding="@dimen/spacing_12"
+        android:src="@drawable/ic_crown"
+        app:tint="@color/gold_deep" />
 
     <TextView
         android:id="@+id/name"
@@ -35,10 +47,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_4"
-        android:background="?attr/colorPrimary"
+        android:background="@drawable/bg_podium"
+        android:fontFeatureSettings="tnum"
         android:gravity="center"
         android:importantForAccessibility="no"
-        android:textAppearance="?attr/textAppearanceTitleLarge"
-        android:textColor="?attr/colorOnPrimary"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+        android:textColor="@color/ink"
         tools:text="#1" />
 </LinearLayout>

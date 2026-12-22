@@ -78,7 +78,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_4"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorError"
+                android:textColor="?attr/colorOnBackground"
                 android:text="@string/notify_blocked"
                 android:visibility="gone" />
 
@@ -104,6 +104,7 @@
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/pet_switch"
+                android:textColor="?attr/colorOnBackground"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_8"
@@ -130,6 +131,7 @@
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/review_switch"
+                android:textColor="?attr/colorOnBackground"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_8"

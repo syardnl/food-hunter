@@ -34,7 +34,6 @@ import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.data.NearbyResult;
 import com.example.myapplication.databinding.DialogShakeBinding;
 import com.example.myapplication.databinding.FragmentMapBinding;
-import com.example.myapplication.model.HalalStatus;
 import com.example.myapplication.model.SearchCentre;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
@@ -43,31 +42,38 @@ import com.example.myapplication.service.LocationFix;
 import com.example.myapplication.service.LocationProvider;
 import com.example.myapplication.service.ShakeDetector;
 import com.example.myapplication.ui.CreditsDialog;
+import com.example.myapplication.ui.Motion;
 import com.example.myapplication.ui.NearbyMessageView;
 import com.example.myapplication.ui.SpotText;
-import com.example.myapplication.ui.search.FilterSheet;
 import com.example.myapplication.ui.StackedRow;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.details.SpotDetailFragment;
 import com.example.myapplication.ui.notifications.NotificationsViewModel;
+import com.example.myapplication.ui.search.FilterSheet;
+import com.example.myapplication.util.GameRules;
+import com.example.myapplication.util.PeriodKeys;
 import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.PermissionHelper.LocationAccess;
+import com.example.myapplication.util.StreakCalculator;
 import com.example.myapplication.viewmodel.MapViewModel;
 import com.example.myapplication.viewmodel.MapViewModel.LocationStatus;
+import com.example.myapplication.viewmodel.ProfileViewModel;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
-import org.maplibre.android.MapLibre;
-import org.maplibre.android.geometry.LatLng;
-import org.maplibre.android.maps.MapView;
+import com.google.android.gms.maps.MapView;
+import com.google.android.gms.maps.model.LatLng;
 
+import java.text.NumberFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 public class MapFragment extends Fragment {
 
     private static final int MAX_BADGE = 9;
+    private static final String KEY_MAP_VIEW = "mapView";
     private static final int SHORT_SCREEN_DP = 480;
     private static final int WIDE_SCREEN_DP = 640;
     /** How long the phone listens after "Shake" is tapped. */
@@ -97,6 +103,9 @@ public class MapFragment extends Fragment {
     @Nullable
     private SpotMapController map;
     private boolean locating;
+    /** The search words and match count the camera last zoomed to. */
+    @Nullable
+    private String lastFitted;
     /** The map follows a change of centre type, but not every small GPS movement. */
     @Nullable
     private SearchCentre.Kind lastKind;
@@ -113,7 +122,6 @@ public class MapFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
             @Nullable Bundle savedInstanceState) {
-        MapLibre.getInstance(requireContext()); // Required before a MapView is created.
         binding = FragmentMapBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -127,26 +135,19 @@ public class MapFragment extends Fragment {
         viewModel.getLocationStatus().observe(getViewLifecycleOwner(), status -> renderBanner());
         viewModel.getCentre().observe(getViewLifecycleOwner(), this::showCentre);
         viewModel.getNearby().observe(getViewLifecycleOwner(), this::showNearby);
+        viewModel.isNameSearching().observe(getViewLifecycleOwner(), searching -> showMarkers());
     }
 
     private void setUpMap(@Nullable Bundle savedInstanceState) {
         MapView mapView = binding.mapView;
-        mapView.onCreate(savedInstanceState);
-        mapView.addOnDidFailLoadingMapListener(error -> {
-            if (binding != null) {
-                Snackbar.make(binding.getRoot(), R.string.map_style_failed, Snackbar.LENGTH_LONG)
-                        .setAction(R.string.action_try_again, v -> {
-                            if (map != null) {
-                                map.loadStyle();
-                            }
-                        }).show();
-            }
-        });
-        mapView.getMapAsync(mapLibreMap -> {
+        // Its own bundle: Google's map process cannot read the app's other saved values.
+        mapView.onCreate(savedInstanceState == null ? null
+                : savedInstanceState.getBundle(KEY_MAP_VIEW));
+        mapView.getMapAsync(googleMap -> {
             if (binding == null) {
                 return;
             }
-            map = new SpotMapController(requireContext(), mapLibreMap, viewModel.getCamera(),
+            map = new SpotMapController(requireContext(), googleMap, viewModel.getCamera(),
                     this::showSpotCard);
             map.setRadius(filter().maxDistanceMetres);
             showNearby(viewModel.getNearby().getValue());
@@ -175,7 +176,7 @@ public class MapFragment extends Fragment {
         binding.pinButton.setOnClickListener(v -> {
             if (map != null) {
                 LatLng target = map.getCamera().target;
-                viewModel.usePin(target.getLatitude(), target.getLongitude());
+                viewModel.usePin(target.latitude, target.longitude);
             }
         });
         CreditsDialog.showOnClick(binding.credits);
@@ -197,6 +198,8 @@ public class MapFragment extends Fragment {
             binding.shakePicture.setVisibility(View.GONE); // Leaves more room for the words.
         }
         setUpUnreadBadge();
+        setUpHud();
+        binding.mapFrame.setClipToOutline(true); // Rounds the map's corners.
     }
 
     /** On its side, a phone would otherwise have no height left for the map. */
@@ -210,6 +213,36 @@ public class MapFragment extends Fragment {
             half.weight = 1;
             pair.getChildAt(i).setLayoutParams(half);
         }
+    }
+
+    /** The level, streak and points of a signed-in hunter, over the map. */
+    private void setUpHud() {
+        String uid = new AuthRepository(requireContext()).getUid();
+        if (uid == null) {
+            return;
+        }
+        ProfileViewModel profile = new ViewModelProvider(this).get(ProfileViewModel.class);
+        profile.getProfile().observe(getViewLifecycleOwner(), hunter -> {
+            if (hunter == null) {
+                return;
+            }
+            int points = hunter.getTotalPoints();
+            int level = GameRules.levelFor(points);
+            int streak = StreakCalculator.displayStreak(hunter.getLastActiveLocalDate(),
+                    hunter.getCurrentStreak(), PeriodKeys.localDate(System.currentTimeMillis()));
+            NumberFormat number = NumberFormat.getIntegerInstance();
+            boolean first = binding.hud.getVisibility() != View.VISIBLE;
+            binding.hud.setVisibility(View.VISIBLE);
+            binding.hudLevel.setText(getString(R.string.level_number, level));
+            binding.hudStreak.setText(number.format(streak));
+            binding.hudPoints.setText(number.format(points));
+            binding.hud.setContentDescription(
+                    getString(R.string.hud_description, level, streak, points));
+            if (first) {
+                Motion.pop(binding.hud, 200);
+            }
+        });
+        profile.observe(uid);
     }
 
     private void setUpUnreadBadge() {
@@ -310,31 +343,30 @@ public class MapFragment extends Fragment {
         binding.noMatch.setVisibility(
                 spots.isEmpty() && !result.items.isEmpty() ? View.VISIBLE : View.GONE);
         String query = filter().query;
+        boolean asking = Boolean.TRUE.equals(viewModel.isNameSearching().getValue());
         binding.noMatch.setText(query.isEmpty() ? getString(R.string.map_no_match)
+                : asking ? getString(R.string.search_name_searching)
                 : getString(R.string.map_no_match_query, query));
+        // Places found by name can arrive after the typing stopped: show them too.
+        String shown = query + "|" + spots.size();
+        if (map != null && !query.isEmpty() && !spots.isEmpty() && !shown.equals(lastFitted)) {
+            lastFitted = shown;
+            map.fitTo(spots);
+        }
         if (map != null) {
             map.setSpots(spots);
         }
     }
 
     private void setUpFilterChips() {
-        // The view model remembers the choices, also when they are changed on Search.
-        binding.filterChips.setSaveFromParentEnabled(false);
-        // Clicks only, so that showing the current choice does not count as a new one.
-        // Distance and price can be any value, so both open the sheet to choose one.
-        binding.chipDistance.setOnClickListener(v -> openFilters());
-        binding.chipPrice.setOnClickListener(v -> openFilters());
-        binding.chipHalal.setOnClickListener(v -> viewModel.setFilter(filter()
-                .withHalal(binding.chipHalal.isChecked() ? HalalStatus.HALAL : null)));
+        binding.filtersButton.setOnClickListener(
+                v -> FilterSheet.show(getChildFragmentManager()));
         viewModel.getFilter().observe(getViewLifecycleOwner(), filter -> {
-            Context context = requireContext();
-            binding.chipDistance.setChecked(true);
-            binding.chipDistance.setText(getString(R.string.filter_within,
-                    SpotText.radius(context, filter.maxDistanceMetres)));
-            binding.chipPrice.setChecked(filter.maxPriceSen != null);
-            binding.chipPrice.setText(filter.maxPriceSen == null
-                    ? getString(R.string.price_any)
-                    : SpotText.maxPrice(context, filter.maxPriceSen));
+            int active = filter.activeCount();
+            binding.filtersButton.setText(active == 0 ? getString(R.string.filters)
+                    : getString(R.string.filters_active, active));
+            binding.filtersButton.setContentDescription(active == 0 ? null
+                    : getString(R.string.filters_active_spoken, active));
             Editable shown = binding.mapQuery.getText();
             if (shown == null || !shown.toString().trim().equals(filter.query)) {
                 binding.mapQuery.setText(filter.query); // Changed on Search.
@@ -342,22 +374,9 @@ public class MapFragment extends Fragment {
             if (map != null) {
                 map.setRadius(filter.maxDistanceMetres);
             }
-            binding.chipHalal.setChecked(filter.halal == HalalStatus.HALAL);
             showCardRoom(false); // Its marker may be gone.
             showMarkers();
         });
-    }
-
-    /** A tap must not toggle the chip; the sheet decides what it shows. */
-    private void openFilters() {
-        showFilterChips();
-        FilterSheet.show(getChildFragmentManager());
-    }
-
-    private void showFilterChips() {
-        SpotFilter current = filter();
-        binding.chipDistance.setChecked(true);
-        binding.chipPrice.setChecked(current.maxPriceSen != null);
     }
 
     @NonNull
@@ -384,9 +403,14 @@ public class MapFragment extends Fragment {
         }
         Context context = requireContext();
         binding.spotCardName.setText(spot.getName());
-        binding.spotCardDetails.setText(TextUtils.join(" · ", new String[]{
-                SpotText.distance(context, spot), SpotText.price(context, spot),
-                SpotText.halal(context, spot), SpotText.source(context, spot)}));
+        List<String> details = new ArrayList<>();
+        details.add(SpotText.distance(context, spot));
+        details.add(SpotText.kind(context, spot));
+        if (SpotText.hasPrice(spot)) {
+            details.add(SpotText.price(context, spot));
+        }
+        details.add(SpotText.source(context, spot));
+        binding.spotCardDetails.setText(TextUtils.join(" · ", details));
         binding.spotCard.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.spotDetailFragment, SpotDetailFragment.arguments(spotKey)));
     }
@@ -695,7 +719,9 @@ public class MapFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         if (binding != null) {
-            binding.mapView.onSaveInstanceState(outState);
+            Bundle mapState = new Bundle();
+            binding.mapView.onSaveInstanceState(mapState);
+            outState.putBundle(KEY_MAP_VIEW, mapState);
         }
     }
 

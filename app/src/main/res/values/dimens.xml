@@ -25,16 +25,28 @@
     <dimen name="scan_frame_size">260dp</dimen>
     <dimen name="pet_preview_size">120dp</dimen>
     <dimen name="badge_size">20dp</dimen>
-    <dimen name="avatar_size">48dp</dimen>
-    <dimen name="profile_pet_size">128dp</dimen>
     <dimen name="empty_picture_size">112dp</dimen>
     <dimen name="list_row_height">48dp</dimen>
     <dimen name="podium_first">104dp</dimen>
     <dimen name="podium_second">76dp</dimen>
     <dimen name="podium_third">52dp</dimen>
-    <dimen name="pet_size">220dp</dimen>
     <dimen name="stat_bar_height">12dp</dimen>
     <dimen name="qr_size">280dp</dimen>
     <dimen name="login_logo_height">72dp</dimen>
     <dimen name="header_logo_height">40dp</dimen>
+    <dimen name="hero_avatar_size">56dp</dimen>
+    <dimen name="xp_bar_height">10dp</dimen>
+    <dimen name="medal_size">56dp</dimen>
+    <dimen name="quest_icon_size">28dp</dimen>
+    <dimen name="card_pet_size">96dp</dimen>
+    <dimen name="pet_bob">6dp</dimen>
+    <!-- The darker bottom edge that makes game buttons look pressable. -->
+    <dimen name="button_edge">4dp</dimen>
+    <dimen name="grid_cell">18dp</dimen>
+    <dimen name="grid_line">1dp</dimen>
+    <dimen name="corner_card">20dp</dimen>
+    <dimen name="card_lift">6dp</dimen>
+    <dimen name="pet_stage_size">240dp</dimen>
+    <dimen name="impact_size">72dp</dimen>
+    <dimen name="impact_top">40dp</dimen>
 </resources>

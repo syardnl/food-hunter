@@ -13,27 +13,21 @@ import org.junit.Test;
 public class SpotTextTest {
 
     @Test
-    public void everythingMissingIsNamedInOneLine() {
+    public void onlyAnUnknownDistanceIsMentioned() {
         double unknown = Double.NaN;
-        assertEquals(0, missing(300, HalalStatus.HALAL, 100));
-        assertEquals(0, missing(300, HalalStatus.NON_HALAL, 100));
-        assertEquals(R.string.missing_price, missing(null, HalalStatus.HALAL, 100));
-        assertEquals(R.string.missing_halal, missing(300, HalalStatus.UNKNOWN, 100));
-        assertEquals(R.string.missing_distance, missing(300, HalalStatus.HALAL, unknown));
-        assertEquals(R.string.missing_price_halal, missing(null, HalalStatus.UNKNOWN, 100));
-        assertEquals(R.string.missing_price_distance,
-                missing(null, HalalStatus.HALAL, unknown));
-        assertEquals(R.string.missing_distance_halal,
-                missing(300, HalalStatus.UNKNOWN, unknown));
-        assertEquals(R.string.missing_all, missing(null, HalalStatus.UNKNOWN, unknown));
+        // Most places have no price, so an unknown price is not called out on every card.
+        assertEquals(0, missing(300, 100));
+        assertEquals(0, missing(null, 100));
+        assertEquals(R.string.missing_distance, missing(300, unknown));
+        assertEquals(R.string.missing_distance, missing(null, unknown));
     }
 
-    private static int missing(Integer maxSen, HalalStatus halal, double distance) {
+    private static int missing(Integer maxSen, double distance) {
         Spot spot = new Spot();
         spot.setName("Warung");
         spot.setLocation(new GeoPoint(3, 101));
         spot.setPriceMaxSen(maxSen);
-        spot.setHalalStatus(halal);
+        spot.setHalalStatus(HalalStatus.UNKNOWN);
         return SpotText.missing(SpotItem.fromCommunity("community_1", spot, null, distance));
     }
 }

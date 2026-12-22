@@ -14,6 +14,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.myapplication.R;
 import com.example.myapplication.data.AuthError;
 import com.example.myapplication.databinding.FragmentResetPasswordBinding;
+import com.example.myapplication.ui.Motion;
 import com.example.myapplication.util.AccountInput;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -33,6 +34,7 @@ public class ResetPasswordFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        Motion.stance(binding.heroPet);
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
         binding.sendButton.setOnClickListener(v -> send());

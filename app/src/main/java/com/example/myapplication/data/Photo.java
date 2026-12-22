@@ -11,21 +11,31 @@ import com.example.myapplication.util.SpotKeys;
 /** Which stored photo to show. A new version means the owner has replaced it. */
 public final class Photo {
 
+    /** The Firestore document, or Google's photo name for a Google place. */
     @NonNull
     final String path;
     private final long version;
+    /** True if the photo comes from Google Places instead of Firestore. */
+    final boolean fromGoogle;
 
-    private Photo(String path, long version) {
+    private Photo(String path, long version, boolean fromGoogle) {
         this.path = path;
         this.version = version;
+        this.fromGoogle = fromGoogle;
     }
 
-    /** Returns null if the spot has no photo. Geoapify places never have one. */
+    /** Returns null if the spot has no photo. A user's own photo wins over Google's. */
     @Nullable
     public static Photo ofSpot(@NonNull SpotItem spot) {
         SpotKeys.Parsed key = SpotKeys.parse(spot.getSpotKey());
-        return !spot.getHasPhoto() || key == null || key.getSource() != SpotSource.COMMUNITY
-                ? null : new Photo(spotPath(key.getId()), spot.getPhotoVersion());
+        if (key == null) {
+            return null;
+        }
+        if (key.getSource() == SpotSource.COMMUNITY && spot.getHasPhoto()) {
+            return new Photo(spotPath(key.getId()), spot.getPhotoVersion(), false);
+        }
+        String google = spot.getGooglePhotoName();
+        return google == null ? null : new Photo(google, 0, true);
     }
 
     /** Returns null if the review has no photo. */
@@ -33,7 +43,8 @@ public final class Photo {
     public static Photo ofReview(@NonNull String spotKey, @NonNull Review review) {
         return !review.getHasPhoto() ? null : new Photo(
                 "spotMeta/" + spotKey + "/reviews/" + review.getAuthorId() + "/photos/main",
-                review.getUpdatedAt() == null ? 0 : review.getUpdatedAt().toDate().getTime());
+                review.getUpdatedAt() == null ? 0 : review.getUpdatedAt().toDate().getTime(),
+                false);
     }
 
     @NonNull

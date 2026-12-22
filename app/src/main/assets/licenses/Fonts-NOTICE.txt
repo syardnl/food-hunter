@@ -1,0 +1,10 @@
+Food Hunter uses three fonts for its cyberpunk game look (res/font/):
+
+- Orbitron: headings and big numbers. Static weights 700 and 900, made from the
+  variable font Orbitron[wght].ttf with fontTools; the outlines are unchanged.
+- Rajdhani: buttons, chips and labels. Rajdhani-Bold.ttf, unchanged.
+- Exo 2: reading text. Static weights 500 and 700, made from the variable font
+  Exo2[wght].ttf with fontTools; the outlines are unchanged.
+
+Source: Google Fonts (github.com/google/fonts, ofl/orbitron, ofl/rajdhani, ofl/exo2).
+Licence: SIL Open Font License 1.1, see Orbitron-OFL.txt, Rajdhani-OFL.txt and Exo2-OFL.txt.

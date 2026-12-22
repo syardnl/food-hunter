@@ -6,7 +6,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
 import com.example.myapplication.R;
-import com.example.myapplication.model.HalalStatus;
+import com.example.myapplication.model.FoodKind;
+import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.model.SpotItem;
 import com.example.myapplication.model.SpotSource;
 import com.example.myapplication.util.SpotFormat;
@@ -46,10 +47,33 @@ public final class SpotText {
                                 : SpotFormat.kilometres(metres));
     }
 
-    /** "Up to RM7" for a chosen highest price. */
+    /** "Within 5 km", or "Anywhere" for no limit. */
     @NonNull
-    public static String maxPrice(@NonNull Context context, int sen) {
-        return context.getString(R.string.price_up_to, SpotFormat.ringgit(sen));
+    public static String distanceChoice(@NonNull Context context, int metres) {
+        return metres == SpotFilter.ANYWHERE ? context.getString(R.string.distance_anywhere)
+                : context.getString(R.string.filter_within, radius(context, metres));
+    }
+
+    /** Such as "Café", for a spot. */
+    @NonNull
+    public static String kind(@NonNull Context context, @NonNull SpotItem spot) {
+        return kind(context, spot.getKind());
+    }
+
+    @NonNull
+    public static String kind(@NonNull Context context, @NonNull FoodKind kind) {
+        switch (kind) {
+            case CAFE:
+                return context.getString(R.string.kind_cafe);
+            case FAST_FOOD:
+                return context.getString(R.string.kind_fast_food);
+            case FOOD_COURT:
+                return context.getString(R.string.kind_food_court);
+            case BAKERY:
+                return context.getString(R.string.kind_bakery);
+            default:
+                return context.getString(R.string.kind_restaurant);
+        }
     }
 
     @NonNull
@@ -64,44 +88,18 @@ public final class SpotText {
                         SpotFormat.kilometres(spot.getDistanceMetres()));
     }
 
-    /** Always names who said so: the app does not certify anything. */
-    @NonNull
-    public static String halal(@NonNull Context context, @NonNull SpotItem spot) {
-        if (!hasHalal(spot)) {
-            return context.getString(R.string.halal_unknown);
-        }
-        String status = context.getString(spot.getHalalStatus() == HalalStatus.HALAL
-                ? R.string.halal_yes : R.string.halal_no);
-        return context.getString(
-                SpotItem.HALAL_SOURCE_OPENSTREETMAP.equals(spot.getHalalSource())
-                        ? R.string.halal_openstreetmap : R.string.halal_reported, status);
-    }
-
-    /** One sentence for everything that is not known, or 0 if nothing is missing. */
+    /** A sentence when the distance is not known, or 0. An unknown price is not mentioned. */
     @StringRes
     public static int missing(@NonNull SpotItem spot) {
-        boolean price = !hasPrice(spot);
-        boolean distance = !hasDistance(spot);
-        if (hasHalal(spot)) {
-            return price && distance ? R.string.missing_price_distance
-                    : price ? R.string.missing_price
-                    : distance ? R.string.missing_distance : 0;
-        }
-        return price && distance ? R.string.missing_all
-                : price ? R.string.missing_price_halal
-                : distance ? R.string.missing_distance_halal : R.string.missing_halal;
+        return hasDistance(spot) ? 0 : R.string.missing_distance;
     }
 
-    static boolean hasPrice(@NonNull SpotItem spot) {
+    public static boolean hasPrice(@NonNull SpotItem spot) {
         return spot.getPriceMinSen() != null || spot.getPriceMaxSen() != null;
     }
 
-    static boolean hasDistance(@NonNull SpotItem spot) {
+    public static boolean hasDistance(@NonNull SpotItem spot) {
         return !Double.isNaN(spot.getDistanceMetres());
-    }
-
-    static boolean hasHalal(@NonNull SpotItem spot) {
-        return spot.getHalalStatus() != HalalStatus.UNKNOWN;
     }
 
     /** @param spoken true for a wording that TalkBack reads well */

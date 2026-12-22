@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light theme only: the design tokens define no dark palette. -->
+    <!--
+        Light cards and sheets in both modes. Only the backdrop and what sits on it change:
+        light mode in values/colors.xml, dark (purple) mode in values-night/colors.xml.
+        The app chooses the mode itself (see Appearance), not the phone's setting.
+    -->
     <style name="Base.Theme.MyApplication" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/purple</item>
         <item name="colorOnPrimary">@color/white</item>
@@ -17,8 +21,8 @@
 
         <!-- White cards and sheets on lavender. Without this switch Material mixes purple into them. -->
         <item name="elevationOverlayEnabled">false</item>
-        <item name="android:colorBackground">@color/lavender</item>
-        <item name="colorOnBackground">@color/ink</item>
+        <item name="android:colorBackground">@color/screen_background</item>
+        <item name="colorOnBackground">@color/on_screen</item>
         <item name="colorSurface">@color/white</item>
         <item name="colorOnSurface">@color/ink</item>
         <item name="colorSurfaceVariant">@color/white</item>
@@ -56,13 +60,17 @@
         <item name="textInputStyle">@style/Widget.FoodHunter.TextInput</item>
         <item name="materialCardViewStyle">@style/Widget.FoodHunter.Card</item>
         <item name="bottomNavigationStyle">@style/Widget.FoodHunter.BottomNavigation</item>
+        <item name="chipStyle">@style/Widget.FoodHunter.Chip.Filter</item>
+        <!-- Icon buttons sit on the backdrop, so their icons follow its text colour. -->
+        <item name="imageButtonStyle">@style/Widget.FoodHunter.ImageButton</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.FoodHunter.LinearProgress</item>
         <item name="floatingActionButtonStyle">@style/Widget.Material3.FloatingActionButton.Surface</item>
     </style>
 
     <style name="Theme.MyApplication" parent="Base.Theme.MyApplication" />
 
     <style name="Theme.MyApplication.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/lavender</item>
+        <item name="windowSplashScreenBackground">@color/screen_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.MyApplication</item>
     </style>

@@ -598,6 +598,41 @@ service cloud.firestore {
       }
     }
 
+    // ---------- Google Maps Platform budget ----------
+
+    // One document per month (Pacific time, like Google's billing), such as 2026-12. Every
+    // phone takes requests in small blocks before calling Google, and the total can never pass
+    // the limit, so the app stays inside Google's free monthly usage. Guests use the app too,
+    // so no sign-in is needed; a stranger could only use up the budget, never cause a bill.
+    // Keep these limits the same as GoogleBudget.java.
+    function googleLimits() {
+      return {'nearby': 4500, 'text': 4500, 'details': 4500, 'photo': 900};
+    }
+
+    function validUsage(month) {
+      let data = request.resource.data;
+      let before = resource == null ? {} : resource.data;
+      return month.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$')
+          && data.keys().hasOnly(['nearby', 'text', 'details', 'photo'])
+          && validCount(data, before, 'nearby')
+          && validCount(data, before, 'text')
+          && validCount(data, before, 'details')
+          && validCount(data, before, 'photo');
+    }
+
+    // A count only grows, by at most one block of 10, and never past its limit.
+    function validCount(data, before, name) {
+      let old = before.get(name, 0);
+      let now = data.get(name, 0);
+      return now is int && now >= old && now - old <= 10 && now <= googleLimits()[name];
+    }
+
+    match /googleUsage/{month} {
+      allow get: if true;
+      allow create: if validUsage(month);
+      allow update: if validUsage(month);
+    }
+
     // Anything not allowed above is denied.
   }
 }

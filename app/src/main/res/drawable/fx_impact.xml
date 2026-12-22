@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original artwork: the burst that pops when the pet pounces. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#FBD111"
+        android:pathData="M32,2L37,22L54,8L44,26L62,28L45,36L58,52L39,42L36,62L30,43L14,58L22,38L2,36L20,28L8,10L27,22z"
+        android:strokeWidth="2"
+        android:strokeColor="#F26B1D"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,18L35,28L45,27L37,33L41,43L32,37L23,43L27,33L19,27L29,28z" />
+</vector>

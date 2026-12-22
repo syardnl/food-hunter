@@ -86,7 +86,7 @@ public class SpotRepository {
             long fetchedAt = 0;
             if (placesTask.isSuccessful()) {
                 PlacesResult result = placesTask.getResult();
-                foundPlaces = result.places;
+                foundPlaces = places.withFoundByName(result.places);
                 placesProblem = result.problem;
                 fetchedAt = result.fetchedAt;
             } else if (placesTask.getException() instanceof PlacesException) {
@@ -106,6 +106,16 @@ public class SpotRepository {
             return addMeta(community, foundPlaces, latitude, longitude, radiusMetres,
                     placesProblem, fetchedAt, communityProblem);
         });
+    }
+
+    /**
+     * Asks Google for food places by name. True if new places were found; then call
+     * loadNearby() again to show them.
+     */
+    @NonNull
+    public Task<Boolean> searchByName(@NonNull String words, double latitude, double longitude,
+            double radiusMetres) {
+        return places.searchByName(words, latitude, longitude, radiusMetres);
     }
 
     /**

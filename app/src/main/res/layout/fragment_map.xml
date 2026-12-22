@@ -11,9 +11,13 @@
         android:id="@+id/top_pair"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_8"
+        android:layout_marginTop="@dimen/spacing_8"
+        android:background="@drawable/bg_header_top"
         android:baselineAligned="false"
         android:gravity="center_vertical"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingTop="@dimen/spacing_8">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -59,7 +63,8 @@
                     android:layout_height="@dimen/touch_target_min"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/map_notifications"
-                    android:src="@drawable/ic_notifications" />
+                    android:src="@drawable/ic_notifications"
+                    app:tint="@color/purple" />
                 <!-- The button's description says the number to TalkBack. -->
                 <TextView
                     android:id="@+id/unread_badge"
@@ -86,6 +91,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/spacing_16"
+            android:layout_marginTop="@dimen/spacing_4"
+            app:boxBackgroundColor="@color/lavender"
             app:endIconMode="clear_text"
             app:hintEnabled="false"
             app:startIconDrawable="@drawable/ic_tab_search">
@@ -97,9 +104,12 @@
                 android:hint="@string/map_search_hint"
                 android:imeOptions="actionSearch"
                 android:importantForAutofill="no"
+                android:gravity="center_vertical"
                 android:inputType="text"
                 android:maxLines="1"
-                android:minHeight="@dimen/touch_target_min" />
+                android:minHeight="@dimen/touch_target_min"
+                android:paddingTop="@dimen/spacing_12"
+                android:paddingBottom="@dimen/spacing_12" />
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 
@@ -107,43 +117,25 @@
         android:id="@+id/filter_pair"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_8"
+        android:layout_marginBottom="@dimen/spacing_8"
+        android:background="@drawable/bg_header_bottom"
         android:baselineAligned="false"
         android:gravity="center_vertical"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/spacing_4">
 
-        <HorizontalScrollView
-            android:layout_width="match_parent"
+        <!-- One button, like on Search. The sheet holds every choice. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/filters_button"
+            style="@style/Widget.FoodHunter.Button.Outlined.Small"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:scrollbars="none">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/filter_chips"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/spacing_16"
-                app:singleLine="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_distance"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="@string/chip_within" />
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_price"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/price_any" />
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_halal"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/chip_halal" />
-            </com.google.android.material.chip.ChipGroup>
-        </HorizontalScrollView>
+            android:layout_marginHorizontal="@dimen/spacing_16"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/filters"
+            app:icon="@drawable/ic_filter" />
 
         <!-- What the markers mean, and the button that loads them again. -->
         <LinearLayout
@@ -179,7 +171,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/legend_community"
                         android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnBackground" />
+                        android:textColor="@color/ink" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -198,7 +190,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/legend_geoapify"
                         android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnBackground" />
+                        android:textColor="@color/ink" />
                 </LinearLayout>
             </com.google.android.material.chip.ChipGroup>
 
@@ -271,12 +263,16 @@
         android:id="@+id/nearby"
         layout="@layout/view_nearby_message" />
 
+    <!-- As wide as the header, with rounded corners. -->
     <FrameLayout
+        android:id="@+id/map_frame"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_marginHorizontal="@dimen/spacing_8"
+        android:layout_weight="1"
+        android:background="@drawable/bg_map_frame">
 
-        <org.maplibre.android.maps.MapView
+        <com.google.android.gms.maps.MapView
             android:id="@+id/map_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -289,6 +285,67 @@
             android:importantForAccessibility="no"
             android:src="@drawable/ic_my_location"
             android:visibility="gone" />
+
+        <!-- Game HUD: level, streak and points of the signed-in hunter. -->
+        <LinearLayout
+            android:id="@+id/hud"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_margin="@dimen/spacing_12"
+            android:background="@drawable/bg_hud"
+            android:elevation="@dimen/elevation_floating"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/spacing_4"
+            android:paddingTop="@dimen/spacing_4"
+            android:paddingEnd="@dimen/spacing_12"
+            android:paddingBottom="@dimen/spacing_4"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/hud_level"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_level_chip"
+                android:fontFeatureSettings="tnum"
+                android:importantForAccessibility="no"
+                android:paddingHorizontal="@dimen/spacing_8"
+                android:paddingVertical="2dp"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="@color/ink"
+                tools:text="Lv 3" />
+
+            <TextView
+                android:id="@+id/hud_streak"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_8"
+                android:drawablePadding="2dp"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="no"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="@color/flame"
+                app:drawableStartCompat="@drawable/ic_streak_small"
+                tools:text="3" />
+
+            <TextView
+                android:id="@+id/hud_points"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_8"
+                android:drawablePadding="2dp"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="no"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="@color/ink"
+                app:drawableStartCompat="@drawable/ic_star_small"
+                tools:text="120" />
+        </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -362,19 +419,21 @@
             android:id="@+id/credits"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-                android:gravity="center_vertical"
+            android:gravity="center_vertical"
             android:minHeight="@dimen/touch_target_min"
             android:paddingHorizontal="@dimen/spacing_8"
             android:paddingVertical="@dimen/spacing_4"
             android:text="@string/map_credits"
             android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/ink" />
+            android:textColor="?attr/colorOnBackground" />
 
         <LinearLayout
             android:id="@+id/shake_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorSurface"
+            android:layout_marginHorizontal="@dimen/spacing_8"
+            android:layout_marginBottom="@dimen/spacing_8"
+            android:background="@drawable/bg_hud"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="@dimen/spacing_8">

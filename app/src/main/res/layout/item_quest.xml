@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One daily quest: a tick or an empty circle, what to do, and how far along it is. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/touch_target_min"
+    android:orientation="horizontal"
+    android:paddingVertical="@dimen/spacing_8">
+
+    <ImageView
+        android:id="@+id/quest_icon"
+        android:layout_width="@dimen/quest_icon_size"
+        android:layout_height="@dimen/quest_icon_size"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_circle_outline"
+        app:tint="@color/line" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_12"
+        android:layout_weight="1"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/quest_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Check in at a food spot" />
+
+        <TextView
+            android:id="@+id/quest_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="+10 points and Si Nasi gets fed" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/quest_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_4"
+            android:visibility="gone"
+            app:indicatorTrackGapSize="0dp"
+            app:trackCornerRadius="@dimen/corner_small"
+            app:trackStopIndicatorSize="0dp"
+            app:trackThickness="@dimen/spacing_8"
+            tools:progress="40"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/quest_done"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_8"
+        android:background="@drawable/bg_level_chip"
+        android:backgroundTint="@color/mint_soft"
+        android:importantForAccessibility="no"
+        android:paddingHorizontal="@dimen/spacing_8"
+        android:paddingVertical="@dimen/spacing_4"
+        android:text="@string/quest_done"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        android:textColor="@color/mint"
+        android:visibility="gone"
+        tools:visibility="visible" />
+</LinearLayout>

@@ -54,6 +54,11 @@
             android:padding="@dimen/spacing_16">
 
             <TextView
+                android:id="@+id/reward_banner"
+                style="@style/Widget.FoodHunter.RewardBanner"
+                android:layout_marginTop="0dp"
+                android:text="@string/banner_review" />
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_16"
@@ -71,7 +76,10 @@
                 android:contentDescription="@string/review_rating_description"
                 android:minHeight="@dimen/touch_target_min"
                 android:numStars="5"
-                android:stepSize="1" />
+                android:stepSize="1"
+                android:progressBackgroundTint="@color/on_screen_faint"
+                android:progressTint="@color/gold"
+                android:secondaryProgressTint="@color/gold" />
 
             <TextView
                 android:id="@+id/rating_hint"

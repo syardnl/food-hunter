@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A floating spot card. A soft dark shadow sits 6 dp lower than the card, so the card seems
+    to hover above the purple backdrop. The face fades from white to light lavender.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Shadow -->
+    <item
+        android:left="4dp"
+        android:right="4dp"
+        android:top="@dimen/card_lift">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/card_shadow" />
+            <corners android:radius="@dimen/corner_card" />
+        </shape>
+    </item>
+    <!-- Face -->
+    <item android:bottom="@dimen/card_lift">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="@color/card_gradient_end"
+                android:startColor="@color/white" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/card_rim" />
+            <corners android:radius="@dimen/corner_card" />
+        </shape>
+    </item>
+</layer-list>

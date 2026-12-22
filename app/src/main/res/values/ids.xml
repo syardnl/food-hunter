@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tags that hold a view's running animation. -->
+    <item name="motion_count" type="id" />
+    <item name="motion_bob" type="id" />
+</resources>

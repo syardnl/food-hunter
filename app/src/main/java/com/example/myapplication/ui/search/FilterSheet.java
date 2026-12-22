@@ -13,7 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.SheetFiltersBinding;
-import com.example.myapplication.model.HalalStatus;
+import com.example.myapplication.model.FoodKind;
 import com.example.myapplication.model.SpotFilter;
 import com.example.myapplication.ui.SpotText;
 import com.example.myapplication.ui.StackedRow;
@@ -23,14 +23,11 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
-/** Price, halal, distance and sort. Nothing changes until "Show results" is tapped. */
+/** Food type, rating and distance. Nothing changes until "Show results" is tapped. */
 public class FilterSheet extends BottomSheetDialogFragment {
 
     private static final String TAG = "filters";
     private static final String KEY_CHOICES = "choices";
-    private static final int MIN_PRICE_RM = 1;
-    private static final int MAX_PRICE_RM = 50;
-    private static final int SUGGESTED_PRICE_RM = 7;
 
     private SheetFiltersBinding binding;
     private MapViewModel viewModel;
@@ -64,11 +61,7 @@ public class FilterSheet extends BottomSheetDialogFragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(MapViewModel.class);
         StackedRow.apply(binding.buttons);
-        binding.priceSlider.setValueFrom(MIN_PRICE_RM);
-        binding.priceSlider.setValueTo(MAX_PRICE_RM);
-        binding.priceSlider.setLabelFormatter(value -> priceText(Math.round(value)));
-        binding.priceSlider.addOnChangeListener((slider, value, fromUser) -> showChoices());
-        binding.priceAny.setOnCheckedChangeListener((button, any) -> showChoices());
+        binding.distanceAnywhere.setOnCheckedChangeListener((button, any) -> showChoices());
         binding.distanceSlider.setValueFrom((float) (DistanceUtils.MIN_RADIUS_METRES / 1000));
         binding.distanceSlider.setValueTo((float) (DistanceUtils.MAX_RADIUS_METRES / 1000));
         binding.distanceSlider.setLabelFormatter(value -> distanceText(metres(value)));
@@ -98,40 +91,28 @@ public class FilterSheet extends BottomSheetDialogFragment {
     }
 
     private void select(@NonNull SpotFilter filter) {
-        binding.priceAny.setChecked(filter.maxPriceSen == null);
-        int ringgit = filter.maxPriceSen == null ? SUGGESTED_PRICE_RM
-                : Math.round(filter.maxPriceSen / 100f);
-        binding.priceSlider.setValue(Math.max(MIN_PRICE_RM, Math.min(MAX_PRICE_RM, ringgit)));
-        binding.halalChips.check(filter.halal == HalalStatus.HALAL ? R.id.halal_only
-                : filter.halal == HalalStatus.NON_HALAL ? R.id.halal_non : R.id.halal_all);
-        float km = filter.maxDistanceMetres / 1000f;
+        binding.kindChips.check(chipFor(filter.kind));
+        binding.ratingGood.setChecked(filter.goodRatingOnly);
+        binding.distanceAnywhere.setChecked(filter.isAnywhere());
+        float km = filter.isAnywhere() ? SpotFilter.DEFAULT.maxDistanceMetres / 1000f
+                : filter.maxDistanceMetres / 1000f;
         float step = binding.distanceSlider.getStepSize();
         km = Math.round(km / step) * step; // The slider only accepts whole steps.
         binding.distanceSlider.setValue(Math.max(binding.distanceSlider.getValueFrom(),
                 Math.min(binding.distanceSlider.getValueTo(), km)));
-        binding.sortChips.check(filter.sort == SpotFilter.Sort.CHEAPEST ? R.id.sort_by_cheapest
-                : filter.sort == SpotFilter.Sort.BEST_RATED ? R.id.sort_by_rating
-                : R.id.sort_by_nearest);
         showChoices();
     }
 
     /** The values next to the headings, also for TalkBack. */
     private void showChoices() {
-        boolean any = binding.priceAny.isChecked();
-        binding.priceSlider.setEnabled(!any);
-        binding.priceValue.setText(any ? getString(R.string.price_any)
-                : priceText(Math.round(binding.priceSlider.getValue())));
-        binding.distanceValue.setText(distanceText(metres(binding.distanceSlider.getValue())));
-    }
-
-    @NonNull
-    private String priceText(int ringgit) {
-        return SpotText.maxPrice(requireContext(), ringgit * 100);
+        boolean anywhere = binding.distanceAnywhere.isChecked();
+        binding.distanceSlider.setEnabled(!anywhere);
+        binding.distanceValue.setText(distanceText(selectedDistance()));
     }
 
     @NonNull
     private String distanceText(int metres) {
-        return getString(R.string.filter_within, SpotText.radius(requireContext(), metres));
+        return SpotText.distanceChoice(requireContext(), metres);
     }
 
     private static int metres(float km) {
@@ -141,35 +122,45 @@ public class FilterSheet extends BottomSheetDialogFragment {
     /** The choices in the sheet, with the search text as it is on the screen behind it. */
     @NonNull
     private SpotFilter selected() {
-        return viewModel.getFilter().getValue().withMaxPrice(selectedPrice())
-                .withHalal(selectedHalal()).withMaxDistance(selectedDistance())
-                .withSort(selectedSort());
+        return viewModel.getFilter().getValue().withKind(selectedKind())
+                .withGoodRatingOnly(binding.ratingGood.isChecked())
+                .withMaxDistance(selectedDistance());
+    }
+
+    private static int chipFor(@Nullable FoodKind kind) {
+        if (kind == null) {
+            return R.id.kind_all;
+        }
+        switch (kind) {
+            case CAFE:
+                return R.id.kind_cafe;
+            case FAST_FOOD:
+                return R.id.kind_fast_food;
+            case FOOD_COURT:
+                return R.id.kind_food_court;
+            case BAKERY:
+                return R.id.kind_bakery;
+            default:
+                return R.id.kind_restaurant;
+        }
     }
 
     @Nullable
-    private Integer selectedPrice() {
-        return binding.priceAny.isChecked() ? null
-                : Math.round(binding.priceSlider.getValue()) * 100;
-    }
-
-    @Nullable
-    private HalalStatus selectedHalal() {
-        int id = binding.halalChips.getCheckedChipId();
-        return id == R.id.halal_only ? HalalStatus.HALAL
-                : id == R.id.halal_non ? HalalStatus.NON_HALAL : null;
+    private FoodKind selectedKind() {
+        int id = binding.kindChips.getCheckedChipId();
+        for (FoodKind kind : FoodKind.values()) {
+            if (chipFor(kind) == id) {
+                return kind;
+            }
+        }
+        return null;
     }
 
     private int selectedDistance() {
-        return metres(binding.distanceSlider.getValue());
+        return binding.distanceAnywhere.isChecked() ? SpotFilter.ANYWHERE
+                : metres(binding.distanceSlider.getValue());
     }
 
-    @NonNull
-    private SpotFilter.Sort selectedSort() {
-        int id = binding.sortChips.getCheckedChipId();
-        return id == R.id.sort_by_cheapest ? SpotFilter.Sort.CHEAPEST
-                : id == R.id.sort_by_rating ? SpotFilter.Sort.BEST_RATED
-                : SpotFilter.Sort.NEAREST;
-    }
 
     @Override
     public void onDestroyView() {

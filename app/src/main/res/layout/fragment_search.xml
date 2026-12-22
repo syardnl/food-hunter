@@ -16,7 +16,7 @@
             android:id="@+id/filters"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?android:attr/colorBackground"
+            android:background="@android:color/transparent"
             app:elevation="0dp">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -38,7 +38,7 @@
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Both open the same sheet. -->
+            <!-- Opens the filter sheet. -->
             <LinearLayout
                 android:id="@+id/filter_row"
                 android:layout_width="match_parent"
@@ -57,16 +57,6 @@
                     android:minHeight="@dimen/touch_target_min"
                     android:text="@string/filters"
                     app:icon="@drawable/ic_filter" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/sort_button"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="start|center_vertical"
-                    android:minHeight="@dimen/touch_target_min"
-                    tools:text="Sort: Nearest" />
             </LinearLayout>
 
             <!-- Only the choices that differ from the default. A tap removes one. -->
@@ -96,7 +86,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/results_button"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.FoodHunter.Button.OnBackground"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/spacing_4"

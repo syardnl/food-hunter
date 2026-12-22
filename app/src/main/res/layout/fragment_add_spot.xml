@@ -62,8 +62,14 @@
             android:padding="@dimen/spacing_16">
 
             <TextView
+                android:id="@+id/reward_banner"
+                style="@style/Widget.FoodHunter.RewardBanner"
+                android:layout_marginTop="0dp"
+                android:text="@string/banner_new_spot" />
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
                 android:layout_marginBottom="@dimen/spacing_8"
                 android:accessibilityHeading="true"
                 android:text="@string/spot_details"
@@ -163,55 +169,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/touch_target_min"
-                android:text="@string/spot_price_unknown" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_24"
-                android:accessibilityHeading="true"
-                android:text="@string/filter_halal"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:text="@string/spot_price_unknown"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textColor="?attr/colorOnBackground"
-                tools:ignore="UnusedAttribute" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/halal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:checkedChip="@id/halal_dont_know"
-                app:chipSpacingVertical="0dp"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/halal_yes"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/halal_yes" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/halal_no"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/halal_no" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/halal_dont_know"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/halal_dont_know" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/spot_halal_note"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnBackground" />
+                app:buttonTint="@color/checkbox_on_background" />
 
             <include
                 android:id="@+id/photo_field"
@@ -237,12 +198,16 @@
                 android:layout_marginTop="@dimen/spacing_8"
                 android:visibility="gone">
 
-                <ImageView
+                <!-- Lite mode: a still picture, so it does not catch scrolling. -->
+                <com.google.android.gms.maps.MapView
                     android:id="@+id/location_map"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:clickable="false"
                     android:contentDescription="@string/location_preview"
-                    android:scaleType="centerCrop" />
+                    android:importantForAccessibility="no"
+                    app:liteMode="true"
+                    app:mapType="normal" />
 
                 <!-- The tip of the pin is at the bottom, so its lower half stays empty. -->
                 <ImageView

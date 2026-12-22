@@ -12,10 +12,8 @@ import com.google.android.gms.tasks.Task;
 
 import org.junit.Test;
 
-import java.io.File;
 import java.util.ArrayDeque;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 import java.util.Queue;
 
 public class PlacesRepositoryTest {
@@ -28,9 +26,7 @@ public class PlacesRepositoryTest {
 
     private final Queue<Runnable> waiting = new ArrayDeque<>();
     private final FakeClient client = new FakeClient();
-    private final FakeCache cache = new FakeCache();
-    private final PlacesRepository repository =
-            new PlacesRepository(client, cache, waiting::add);
+    private final PlacesRepository repository = new PlacesRepository(client, waiting::add);
 
     @Test
     public void openingTheMapAgainDoesNotSearchAgain() {
@@ -100,6 +96,23 @@ public class PlacesRepositoryTest {
         assertEquals(1, client.detailRequests);
     }
 
+    @Test
+    public void nameSearchAddsPlacesOnceAndRepeatsCostNothing() {
+        search(LAT, false);
+        Task<Boolean> first = repository.searchByName("  Teh   O Beng ", LAT, LNG, 3000);
+        runWaiting();
+        assertEquals(Boolean.TRUE, first.getResult());
+        assertEquals(1, client.textRequests);
+        // The same words in the same area, and words that are too short, send nothing.
+        repository.searchByName("teh o beng", LAT, LNG, 3000);
+        repository.searchByName("te", LAT, LNG, 3000);
+        runWaiting();
+        assertEquals(1, client.textRequests);
+        List<Place> all = repository.withFoundByName(search(LAT, false).getResult().places);
+        assertEquals(2, all.size());
+        assertEquals("Teh O Beng", all.get(1).name);
+    }
+
     private Task<PlacesResult> search(double latitude, boolean refresh) {
         Task<PlacesResult> task = repository.searchNearby(latitude, LNG, refresh);
         runWaiting();
@@ -112,10 +125,21 @@ public class PlacesRepositoryTest {
         }
     }
 
-    private static class FakeClient extends GeoapifyClient {
+    private static class FakeClient extends GooglePlacesClient {
 
         int requests;
         int detailRequests;
+        int textRequests;
+
+        @NonNull
+        @Override
+        String searchText(@NonNull String words, double latitude, double longitude,
+                double radiusMetres) {
+            textRequests++;
+            return "{\"places\":[{\"id\":\"t\",\"displayName\":{\"text\":\"Teh O Beng\"},"
+                    + "\"location\":{\"latitude\":3.07,\"longitude\":101.5},"
+                    + "\"types\":[\"restaurant\"]}]}";
+        }
         @Nullable
         PlacesException.Reason problem;
 
@@ -127,62 +151,16 @@ public class PlacesRepositoryTest {
             if (problem != null) {
                 throw new PlacesException(problem);
             }
-            return "{\"features\":[{\"properties\":"
-                    + "{\"place_id\":\"a\",\"name\":\"A\",\"lat\":3.07,\"lon\":101.5}}]}";
+            return "{\"places\":[{\"id\":\"a\",\"displayName\":{\"text\":\"A\"},"
+                    + "\"location\":{\"latitude\":3.07,\"longitude\":101.5}}]}";
         }
 
         @NonNull
         @Override
         String details(@NonNull String placeId) {
             detailRequests++;
-            return "{\"features\":[{\"properties\":{\"place_id\":\"" + placeId
-                    + "\",\"name\":\"B\",\"lat\":3.07,\"lon\":101.5}}]}";
-        }
-    }
-
-    /** Keeps the answer in memory, because AtomicFile only works on Android. */
-    private static class FakeCache extends PlacesCache {
-
-        @Nullable
-        private String answer;
-        private long fetchedAt;
-        private final Map<String, String> details = new HashMap<>();
-
-        FakeCache() {
-            super(new File("unused"));
-        }
-
-        @Override
-        void saveDetails(@NonNull String placeId, @NonNull String answer) {
-            details.put(placeId, answer);
-        }
-
-        @Nullable
-        @Override
-        Place loadDetails(@NonNull String placeId, long maxAgeMillis) {
-            try {
-                String saved = details.get(placeId);
-                return saved == null ? null : PlacesParser.parse(saved).get(0);
-            } catch (org.json.JSONException e) {
-                throw new AssertionError(e);
-            }
-        }
-
-        @Override
-        void save(@NonNull String answer, long fetchedAt) {
-            this.answer = answer;
-            this.fetchedAt = fetchedAt;
-        }
-
-        @Nullable
-        @Override
-        PlacesResult load(@NonNull PlacesException.Reason problem) {
-            try {
-                return answer == null ? null
-                        : new PlacesResult(PlacesParser.parse(answer), fetchedAt, problem);
-            } catch (org.json.JSONException e) {
-                throw new AssertionError(e);
-            }
+            return "{\"id\":\"" + placeId + "\",\"displayName\":{\"text\":\"B\"},"
+                    + "\"location\":{\"latitude\":3.07,\"longitude\":101.5}}";
         }
     }
 }

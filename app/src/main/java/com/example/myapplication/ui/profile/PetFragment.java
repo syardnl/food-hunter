@@ -1,6 +1,7 @@
 package com.example.myapplication.ui.profile;
 
 import android.os.Bundle;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +19,7 @@ import com.example.myapplication.databinding.FragmentPetBinding;
 import com.example.myapplication.model.HunterProfile;
 import com.example.myapplication.model.PetStage;
 import com.example.myapplication.ui.ErrorText;
+import com.example.myapplication.ui.Motion;
 import com.example.myapplication.ui.PetText;
 import com.example.myapplication.ui.RewardText;
 import com.example.myapplication.ui.TimeLeft;
@@ -31,7 +33,6 @@ import com.google.android.material.snackbar.Snackbar;
 /** Si Nasi. The stats are calculated when the screen opens, not by a background timer. */
 public class PetFragment extends Fragment {
 
-    private static final long BOUNCE_MILLIS = 150;
 
     private FragmentPetBinding binding;
     private ProfileViewModel profiles;
@@ -70,6 +71,11 @@ public class PetFragment extends Fragment {
         actions = new ViewModelProvider(this).get(PetViewModel.class);
         binding.snackButton.setOnClickListener(v -> actions.snack(uid));
         binding.tapButton.setOnClickListener(v -> actions.tap(uid));
+        // Poking the pet makes it pounce, just for fun.
+        binding.pet.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            Motion.pounce(binding.petStage, binding.impact);
+        });
         actions.getState().observe(getViewLifecycleOwner(), this::renderAction);
     }
 
@@ -89,17 +95,9 @@ public class PetFragment extends Fragment {
                     TimeLeft.until(requireContext(), state.result.availableAt));
         } else {
             message = getString(state.snack ? R.string.pet_snack_done : R.string.pet_tap_done);
-            bounce();
+            Motion.pounce(binding.petStage, binding.impact);
         }
         Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
-    }
-
-    /** Android skips this by itself when the user has turned off animations. */
-    private void bounce() {
-        View pet = binding.pet;
-        pet.animate().scaleX(1.12f).scaleY(1.12f).setDuration(BOUNCE_MILLIS)
-                .withEndAction(() -> pet.animate().scaleX(1).scaleY(1)
-                        .setDuration(BOUNCE_MILLIS));
     }
 
     @Override
@@ -120,16 +118,17 @@ public class PetFragment extends Fragment {
         binding.streak.setText(streak == 0 ? getString(R.string.profile_no_streak)
                 : getString(R.string.profile_streak, streak));
         binding.pet.setImageResource(PetText.picture(stage, now.getMood()));
+        Motion.stance(binding.pet);
         binding.pet.setContentDescription(
                 PetText.describe(requireContext(), stage, now.getMood()));
         binding.mood.setText(getString(R.string.profile_pet,
                 getString(RewardText.stage(stage)), getString(PetText.mood(now.getMood()))));
         binding.fullnessLabel.setText(getString(R.string.pet_fullness, now.getFullness()));
-        binding.fullnessBar.setProgress(now.getFullness());
+        binding.fullnessBar.setProgressCompat(now.getFullness(), true);
         binding.energyLabel.setText(getString(R.string.pet_energy, now.getEnergy()));
-        binding.energyBar.setProgress(now.getEnergy());
+        binding.energyBar.setProgressCompat(now.getEnergy(), true);
         binding.happinessLabel.setText(getString(R.string.pet_happiness, now.getHappiness()));
-        binding.happinessBar.setProgress(now.getHappiness());
+        binding.happinessBar.setProgressCompat(now.getHappiness(), true);
     }
 
     @Override

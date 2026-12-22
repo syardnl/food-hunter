@@ -19,6 +19,7 @@ public final class EmptyState {
         views.emptyText.setText(text);
         views.emptyButton.setVisibility(View.GONE);
         views.getRoot().setVisibility(View.VISIBLE);
+        Motion.stance(views.emptyPicture); // Si Nasi waits for the user, floating gently.
     }
 
     /** With a button for the next step. */

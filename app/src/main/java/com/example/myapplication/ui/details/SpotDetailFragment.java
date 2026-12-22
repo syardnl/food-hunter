@@ -41,6 +41,7 @@ import com.example.myapplication.service.LocationProvider;
 import com.example.myapplication.ui.CreditsDialog;
 import com.example.myapplication.ui.navigate.NavigateFragment;
 import com.example.myapplication.ui.ErrorText;
+import com.example.myapplication.ui.Motion;
 import com.example.myapplication.ui.PetText;
 import com.example.myapplication.ui.PhotoViews;
 import com.example.myapplication.ui.RewardText;
@@ -52,6 +53,7 @@ import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.qr.QrShareDialog;
 import com.example.myapplication.util.CheckInRules;
+import com.example.myapplication.util.GameRules;
 import com.example.myapplication.util.PermissionHelper;
 import com.example.myapplication.util.RankRules;
 import com.example.myapplication.util.SpotKeys;
@@ -221,9 +223,9 @@ public class SpotDetailFragment extends Fragment {
         DialogCheckInBinding views = DialogCheckInBinding.inflate(getLayoutInflater());
         PetStage stage = RankRules.petStageFor(result.totalPoints);
         views.pet.setImageResource(PetText.picture(stage, PetMood.HAPPY)); // Just fed.
+        Motion.stance(views.pet);
         views.pet.setContentDescription(
                 PetText.describe(requireContext(), stage, PetMood.HAPPY));
-        views.points.setText(getString(R.string.check_in_points, result.pointsAwarded));
         views.total.setText(getString(R.string.check_in_total, result.totalPoints));
         views.streak.setText(getString(R.string.check_in_streak, result.streak));
         if (result.evolvedTo != null) {
@@ -231,7 +233,23 @@ public class SpotDetailFragment extends Fragment {
             views.evolved.setText(getString(R.string.pet_evolved,
                     getString(RewardText.stage(result.evolvedTo))));
         }
+        int before = result.totalPoints - result.pointsAwarded;
+        if (GameRules.levelledUp(before, result.totalPoints)) {
+            views.levelUp.setVisibility(View.VISIBLE);
+            views.levelUp.setText(getString(R.string.check_in_level_up,
+                    GameRules.levelFor(result.totalPoints)));
+        }
         boolean again = checkedInDialogShown;
+        if (again) {
+            views.points.setText(getString(R.string.check_in_points, result.pointsAwarded));
+        } else {
+            // Celebrate once, not again when the dialog comes back after the phone turns.
+            Motion.countUp(views.points, 0, result.pointsAwarded,
+                    value -> getString(R.string.check_in_points, value));
+            Motion.pop(views.pet, 0);
+            Motion.pop(views.levelUp, 350);
+            views.confetti.burst();
+        }
         checkedInDialogShown = true;
         // Turning the phone closes the dialog without this listener, so it is shown again.
         checkedInDialog = new MaterialAlertDialogBuilder(requireContext())
@@ -358,7 +376,7 @@ public class SpotDetailFragment extends Fragment {
         binding.name.setText(spot.getName());
         binding.priceDistance.setText(TextUtils.join(" · ", new String[]{
                 SpotText.price(context, spot), SpotText.distance(context, spot)}));
-        binding.halal.setText(SpotText.halal(context, spot));
+        binding.kind.setText(SpotText.kind(context, spot));
         binding.rating.setText(getString(R.string.rating_label,
                 SpotText.rating(context, spot, false)));
         binding.rating.setContentDescription(getString(R.string.rating_label,
@@ -376,6 +394,7 @@ public class SpotDetailFragment extends Fragment {
         binding.moreButton.setOnClickListener(v -> showOwnerMenu(spot));
         binding.photo.setVisibility(photo == null ? View.GONE : View.VISIBLE);
         binding.photo.setContentDescription(getString(R.string.spot_photo, spot.getName()));
+        PhotoViews.showCredit(binding.photoCredit, spot, photo);
         PhotoViews.show(binding.photo, photo, photos,
                 getResources().getDisplayMetrics().widthPixels);
         binding.shareButton.setOnClickListener(v -> QrShareDialog.show(
@@ -396,7 +415,7 @@ public class SpotDetailFragment extends Fragment {
                 items.size() > reviewsShown ? View.VISIBLE : View.GONE);
 
         String uid = new AuthRepository(requireContext()).getUid();
-        binding.writeReviewButton.setText(R.string.action_write_review);
+        binding.writeReviewButton.setText(R.string.action_write_review_reward);
         binding.reviewRows.removeAllViews();
         for (int i = 0; i < items.size(); i++) {
             if (i < reviewsShown) {

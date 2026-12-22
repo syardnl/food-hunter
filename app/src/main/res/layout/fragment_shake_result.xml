@@ -84,113 +84,142 @@
             android:gravity="center"
             android:text="@string/shake_rolling"
             android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            android:textColor="@color/on_screen_muted" />
     </LinearLayout>
 
-    <ScrollView
-        android:id="@+id/content"
+    <!-- Confetti over the pick. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <LinearLayout
+        <ScrollView
+            android:id="@+id/content"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="@dimen/spacing_16">
+            android:layout_height="match_parent">
 
-            <ImageView
-                android:id="@+id/photo"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/spot_photo_height"
-                android:background="@drawable/bg_card"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_logo"
-                tools:ignore="ContentDescription" />
-
-            <TextView
-                android:id="@+id/name"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_12"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:textColor="?attr/colorOnBackground"
-                android:accessibilityHeading="true"
-                android:accessibilityLiveRegion="polite"
-                tools:ignore="UnusedAttribute"
-                tools:text="Warung Mak Teh" />
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_16">
 
-            <TextView
-                android:id="@+id/price_distance"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
-                tools:text="RM3–RM7 · 450 m" />
+                <ImageView
+                    android:id="@+id/photo"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/spot_photo_height"
+                    android:background="@drawable/bg_card"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_logo"
+                    tools:ignore="ContentDescription" />
 
-            <TextView
-                android:id="@+id/halal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
-                tools:text="Halal" />
+                <!-- Google requires naming who took its photos. -->
+                <TextView
+                    android:id="@+id/photo_credit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/on_screen_muted"
+                    android:visibility="gone"
+                    tools:text="Photo: Ali · Google Maps"
+                    tools:visibility="visible" />
 
-            <TextView
-                android:id="@+id/rating"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
-                tools:text="4.5" />
+                <TextView
+                    android:id="@+id/reward_banner"
+                    style="@style/Widget.FoodHunter.RewardBanner"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:text="@string/banner_shake" />
+                <TextView
+                    android:id="@+id/name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textColor="?attr/colorOnBackground"
+                    android:accessibilityHeading="true"
+                    android:accessibilityLiveRegion="polite"
+                    tools:ignore="UnusedAttribute"
+                    tools:text="Warung Mak Teh" />
 
-            <TextView
-                android:id="@+id/source"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnBackground"
-                tools:text="Geoapify" />
+                <TextView
+                    android:id="@+id/price_distance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnBackground"
+                    tools:text="RM3–RM7 · 450 m" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/details_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_24"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/action_details" />
+                <TextView
+                    android:id="@+id/kind"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnBackground"
+                    tools:text="Café" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/directions_button"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/action_directions" />
+                <TextView
+                    android:id="@+id/rating"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnBackground"
+                    tools:text="4.5" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/again_button"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/action_try_another" />
+                <TextView
+                    android:id="@+id/source"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnBackground"
+                    tools:text="Geoapify" />
 
-            <TextView
-                android:id="@+id/credits"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_16"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnBackground"
-                android:gravity="center_vertical"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/map_credits" />
-        </LinearLayout>
-    </ScrollView>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/details_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_24"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/action_details" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/directions_button"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/action_directions" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/again_button"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/action_try_another" />
+
+                <TextView
+                    android:id="@+id/credits"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_16"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/map_credits" />
+            </LinearLayout>
+        </ScrollView>
+
+        <com.example.myapplication.ui.ConfettiView
+            android:id="@+id/confetti"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
 </LinearLayout>

@@ -22,6 +22,8 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myapplication.databinding.ActivityMainBinding;
 import com.example.myapplication.service.AccountWatcher;
+import com.example.myapplication.ui.Appearance;
+import com.example.myapplication.ui.GridBackground;
 import com.example.myapplication.ui.auth.AccountGate;
 import com.example.myapplication.ui.auth.PendingAction;
 import com.example.myapplication.ui.notifications.NotificationLink;
@@ -58,6 +60,7 @@ public class MainActivity extends AppCompatActivity {
                 .setKeepOnScreenCondition(() -> !firstScreenChosen);
         super.onCreate(savedInstanceState);
         enableLightEdgeToEdge();
+        getWindow().setBackgroundDrawable(GridBackground.create(this));
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         applyWindowInsets();
@@ -160,10 +163,16 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    /** The app is light-only, so keep dark bar icons even when the phone is in dark mode. */
+    /**
+     * White status bar icons over the purple backdrop, dark ones over the light backdrop. The
+     * bottom bar is white in both modes, so the navigation bar keeps dark icons.
+     */
     private void enableLightEdgeToEdge() {
-        SystemBarStyle style = SystemBarStyle.light(Color.TRANSPARENT,
+        SystemBarStyle status = Appearance.isShownDark(this)
+                ? SystemBarStyle.dark(Color.TRANSPARENT)
+                : SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT);
+        SystemBarStyle navigation = SystemBarStyle.light(Color.TRANSPARENT,
                 getColor(R.color.navigation_bar_scrim_legacy));
-        EdgeToEdge.enable(this, style, style);
+        EdgeToEdge.enable(this, status, navigation);
     }
 }

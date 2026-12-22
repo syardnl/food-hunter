@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <org.maplibre.android.maps.MapView
+    <com.google.android.gms.maps.MapView
         android:id="@+id/map_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -131,7 +131,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/mode_walk"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="@style/Widget.FoodHunter.Button.Toggle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -140,7 +140,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/mode_motorcycle"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="@style/Widget.FoodHunter.Button.Toggle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -149,13 +149,19 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/mode_drive"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="@style/Widget.FoodHunter.Button.Toggle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:minHeight="@dimen/touch_target_min"
                         android:text="@string/nav_mode_drive" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:id="@+id/reward_banner"
+                    style="@style/Widget.FoodHunter.RewardBanner"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:text="@string/banner_navigate" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/action_button"

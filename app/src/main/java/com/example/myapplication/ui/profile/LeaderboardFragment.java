@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.profile;
 
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +9,7 @@ import android.view.ViewGroup;
 import androidx.annotation.DimenRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -20,6 +22,7 @@ import com.example.myapplication.databinding.ItemPodiumBinding;
 import com.example.myapplication.model.LeaderboardEntry;
 import com.example.myapplication.ui.EmptyState;
 import com.example.myapplication.ui.ErrorText;
+import com.example.myapplication.ui.Motion;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.tabs.TabLayout;
 
@@ -121,6 +124,17 @@ public class LeaderboardFragment extends Fragment {
         place.points.setText(getString(R.string.leaderboard_points, entry.points));
         place.rank.setText(getString(R.string.leaderboard_rank, rank));
         place.rank.setMinHeight(getResources().getDimensionPixelSize(height));
+        int step = rank == 1 ? R.color.gold : rank == 2 ? R.color.silver : R.color.bronze;
+        int soft = rank == 1 ? R.color.gold_soft : rank == 2 ? R.color.silver_soft
+                : R.color.bronze_soft;
+        place.rank.setBackgroundTintList(
+                ColorStateList.valueOf(ContextCompat.getColor(requireContext(), step)));
+        place.medal.setImageResource(rank == 1 ? R.drawable.ic_crown : R.drawable.ic_medal);
+        place.medal.setBackgroundTintList(
+                ColorStateList.valueOf(ContextCompat.getColor(requireContext(), soft)));
+        place.medal.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(
+                requireContext(), rank == 1 ? R.color.gold_deep : step)));
+        Motion.pop(place.medal, rank * 120L);
         place.getRoot().setContentDescription(spoken(entry, rank));
         place.getRoot().setBackgroundColor(background(entry, place.getRoot(),
                 android.R.attr.colorBackground));

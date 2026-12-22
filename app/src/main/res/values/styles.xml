@@ -21,31 +21,139 @@
         <item name="cornerSize">@dimen/corner_large</item>
     </style>
 
-    <!-- The one main action of a screen. Every other button is outlined or text only. -->
+    <!-- The one main action of a screen: a chunky game button with a darker edge below it.
+         Every other button is the white game button or text only. -->
     <style name="Widget.FoodHunter.Button.Main" parent="Widget.Material3.Button">
-        <item name="backgroundTint">@color/button_main_background</item>
+        <item name="android:background">@drawable/btn_game_main</item>
+        <item name="backgroundTint">@null</item>
         <item name="android:textColor">@color/button_main_content</item>
         <item name="iconTint">@color/button_main_content</item>
-        <item name="rippleColor">@color/button_main_ripple</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingTop">@dimen/spacing_8</item>
+        <item name="android:paddingBottom">@dimen/spacing_12</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 
-    <!-- Secondary actions: a light wash of the brand colour, so they read as buttons but stay
+    <!-- Secondary actions: white with a soft purple edge, so they read as buttons but stay
          quieter than the main one. -->
     <style name="Widget.FoodHunter.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
-        <item name="backgroundTint">@color/button_secondary_background</item>
-        <item name="strokeColor">@color/button_secondary_stroke</item>
+        <item name="android:background">@drawable/btn_game_outline</item>
+        <item name="backgroundTint">@null</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingTop">@dimen/spacing_8</item>
+        <item name="android:paddingBottom">@dimen/spacing_12</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 
-    <style name="Widget.FoodHunter.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxBackgroundColor">?attr/colorSurface</item>
+    <!-- A smaller game button for tight headers, such as Filters on the map. -->
+    <style name="Widget.FoodHunter.Button.Outlined.Small">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingTop">@dimen/spacing_4</item>
+        <item name="android:paddingBottom">@dimen/spacing_8</item>
+        <item name="android:paddingStart">@dimen/spacing_12</item>
+        <item name="android:paddingEnd">@dimen/spacing_16</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconPadding">@dimen/spacing_4</item>
+    </style>
+
+    <!-- Text buttons on the purple backdrop. Inside white cards keep the standard one. -->
+    <style name="Widget.FoodHunter.Button.OnBackground" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/on_screen</item>
+        <item name="iconTint">@color/on_screen</item>
+        <item name="rippleColor">@color/on_screen_faint</item>
+    </style>
+
+    <style name="Widget.FoodHunter.ImageButton" parent="Widget.AppCompat.ImageButton">
+        <item name="tint">@color/on_screen</item>
+    </style>
+
+    <!-- Gold on a light track: visible on purple and on white cards. -->
+    <style name="Widget.FoodHunter.LinearProgress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="indicatorColor">@color/gold</item>
+        <item name="trackColor">@color/purple_soft</item>
+    </style>
+
+    <!-- Travel mode toggles keep the standard outlined look, which shows the chosen one. -->
+    <style name="Widget.FoodHunter.Button.Toggle" parent="Widget.Material3.Button.OutlinedButton">
         <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
+    </style>
+
+    <!-- Rewards: claim, check in and other moments that give points. -->
+    <style name="Widget.FoodHunter.Button.Gold" parent="Widget.FoodHunter.Button.Main">
+        <item name="android:background">@drawable/btn_game_gold</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="iconTint">@color/ink</item>
+    </style>
+
+    <!-- Filter chips are round pills with a bold label. -->
+    <style name="Widget.FoodHunter.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Pill</item>
+        <item name="android:textAppearance">@style/TextAppearance.FoodHunter.Label.Small</item>
+        <item name="chipStrokeColor">@color/purple_edge_soft</item>
+        <item name="chipBackgroundColor">@color/chip_background</item>
+        <item name="chipStrokeWidth">2dp</item>
+    </style>
+
+    <style name="ShapeAppearance.FoodHunter.Pill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- A small reward tag such as "+10 pts". -->
+    <style name="Widget.FoodHunter.RewardTag" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_reward_tag</item>
+        <item name="android:drawablePadding">@dimen/spacing_4</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">@dimen/spacing_8</item>
+        <item name="android:paddingEnd">@dimen/spacing_8</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.FoodHunter.Label.Small</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="drawableStartCompat">@drawable/ic_star_small</item>
+    </style>
+
+    <!-- A white banner that says what an action earns. -->
+    <style name="Widget.FoodHunter.RewardBanner" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_reward_banner</item>
+        <item name="android:drawablePadding">@dimen/spacing_12</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:padding">@dimen/spacing_12</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="drawableStartCompat">@drawable/ic_star_badge</item>
+    </style>
+
+    <!-- Filled white boxes keep the label inside, so it never sits on the purple backdrop.
+         The texts below a box (errors, hints, counters) are on the backdrop, so they follow it. -->
+    <style name="Widget.FoodHunter.TextInput" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="boxBackgroundColor">@color/field_background</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Control</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="errorTextColor">@color/on_screen_error</item>
+        <item name="helperTextTextColor">@color/on_screen_muted</item>
+        <item name="counterTextColor">@color/on_screen_muted</item>
+        <item name="placeholderTextColor">@color/ink_soft</item>
     </style>
 
     <!-- White cards on the lavender screen need no outline. -->
     <style name="Widget.FoodHunter.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="strokeColor">@color/line</item>
+        <item name="strokeWidth">2dp</item>
     </style>
 
     <style name="Widget.FoodHunter.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
@@ -55,6 +163,13 @@
         <item name="itemTextColor">@color/bottom_nav_item</item>
         <item name="itemTextAppearanceActive">@style/TextAppearance.FoodHunter.Label.Small</item>
         <item name="itemTextAppearanceInactive">@style/TextAppearance.FoodHunter.Label.Small</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.FoodHunter.NavIndicator</item>
+    </style>
+
+    <!-- The pill behind the chosen tab. -->
+    <style name="Widget.FoodHunter.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/purple_soft</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.FoodHunter.Pill</item>
     </style>
 
     <!-- One row of a simple list: icon, text and an arrow to another screen. -->
@@ -82,5 +197,56 @@
         <item name="android:textColor">@color/list_row_content_quiet</item>
         <item name="drawableTint">@color/list_row_content_quiet</item>
         <item name="drawableEndCompat">@null</item>
+    </style>
+
+    <!-- Game layer -->
+    <!-- A white card on the lavender screen, one per section of the profile. -->
+    <style name="Widget.FoodHunter.GameCard" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/spacing_12</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:padding">@dimen/spacing_16</item>
+    </style>
+
+    <style name="Widget.FoodHunter.StatTile" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">@dimen/spacing_12</item>
+        <item name="android:paddingBottom">@dimen/spacing_12</item>
+        <item name="android:paddingStart">@dimen/spacing_4</item>
+        <item name="android:paddingEnd">@dimen/spacing_4</item>
+        <!-- TalkBack reads the tile as one item. -->
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Widget.FoodHunter.StatIcon" parent="">
+        <item name="android:layout_width">@dimen/touch_target_min</item>
+        <item name="android:layout_height">@dimen/touch_target_min</item>
+        <item name="android:padding">@dimen/spacing_12</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Widget.FoodHunter.StatValue" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/spacing_8</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">?attr/textAppearanceHeadlineSmall</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.FoodHunter.StatLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 </resources>

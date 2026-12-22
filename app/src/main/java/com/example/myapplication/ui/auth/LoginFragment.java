@@ -18,6 +18,7 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.AuthError;
 import com.example.myapplication.data.AuthRepository;
 import com.example.myapplication.databinding.FragmentLoginBinding;
+import com.example.myapplication.ui.Motion;
 import com.example.myapplication.util.AccountInput;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -40,6 +41,7 @@ public class LoginFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        Motion.stance(binding.heroPet);
         NavController navController = NavHostFragment.findNavController(this);
         // Single top: a quick double tap must not open the screen twice.
         NavOptions once = new NavOptions.Builder().setLaunchSingleTop(true).build();

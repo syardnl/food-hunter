@@ -156,6 +156,7 @@ public class ShakeResultFragment extends Fragment {
         content.setScaleY(POP_START_SCALE);
         content.animate().alpha(1).scaleX(1).scaleY(1).setDuration(POP_MILLIS)
                 .setInterpolator(new OvershootInterpolator());
+        binding.confetti.burst();
         Haptics.success(requireContext());
     }
 
@@ -169,6 +170,7 @@ public class ShakeResultFragment extends Fragment {
         }
         Context context = requireContext();
         Photo photo = Photo.ofSpot(spot);
+        PhotoViews.showCredit(binding.photoCredit, spot, photo);
         PhotoViews.show(binding.photo, photo, photos,
                 getResources().getDisplayMetrics().widthPixels);
         binding.photo.setContentDescription(photo == null ? getString(R.string.spot_no_photo)
@@ -176,7 +178,7 @@ public class ShakeResultFragment extends Fragment {
         binding.name.setText(spot.getName());
         binding.priceDistance.setText(TextUtils.join(" · ", new String[]{
                 SpotText.price(context, spot), SpotText.distance(context, spot)}));
-        binding.halal.setText(SpotText.halal(context, spot));
+        binding.kind.setText(SpotText.kind(context, spot));
         binding.rating.setText(getString(R.string.rating_label,
                 SpotText.rating(context, spot, false)));
         binding.rating.setContentDescription(getString(R.string.rating_label,

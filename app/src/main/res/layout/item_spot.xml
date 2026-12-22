@@ -5,14 +5,20 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/spacing_16"
-    android:layout_marginVertical="@dimen/spacing_4">
+    android:layout_marginVertical="@dimen/spacing_4"
+    app:cardBackgroundColor="@android:color/transparent"
+    app:cardCornerRadius="@dimen/corner_card"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
 
     <!-- The content is read as one sentence: SpotCard describes it, so its parts are silent. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_spot_card"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingBottom="@dimen/card_lift">
 
         <LinearLayout
             android:id="@+id/content"
@@ -21,8 +27,8 @@
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/spacing_12"
-            android:paddingVertical="@dimen/spacing_8">
+            android:paddingHorizontal="@dimen/spacing_16"
+            android:paddingVertical="@dimen/spacing_12">
 
             <!-- Only for spots that have a photo. -->
             <com.google.android.material.imageview.ShapeableImageView
@@ -61,13 +67,13 @@
                     tools:text="RM3–RM7 · 450 m" />
 
                 <TextView
-                    android:id="@+id/halal"
+                    android:id="@+id/kind"
                     android:importantForAccessibility="no"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurface"
-                    tools:text="Halal (user-reported)" />
+                    tools:text="Café" />
 
                 <TextView
                     android:id="@+id/missing"
@@ -76,7 +82,7 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    tools:text="@string/missing_price_halal" />
+                    tools:text="@string/missing_distance" />
 
                 <LinearLayout
                     android:id="@+id/source_row"
@@ -104,6 +110,13 @@
                         android:textAppearance="?attr/textAppearanceBodySmall"
                         android:textColor="?attr/colorOnSurface"
                         tools:text="Shared by a user · No ratings yet" />
+
+                    <!-- What a check-in here earns. -->
+                    <TextView
+                        style="@style/Widget.FoodHunter.RewardTag"
+                        android:layout_marginStart="@dimen/spacing_4"
+                        android:importantForAccessibility="no"
+                        android:text="@string/tag_check_in" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -115,6 +128,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/favourite_remove"
             android:visibility="gone"
-            android:src="@drawable/ic_heart" />
+            android:src="@drawable/ic_heart"
+            app:tint="@color/flame" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

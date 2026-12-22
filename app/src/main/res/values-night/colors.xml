@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode: the purple backdrop with a white grid. Light mode is in values. -->
+    <color name="screen_background">#6B3FB6</color>
+    <color name="grid_line">#2EFFFFFF</color>
+    <color name="on_screen">#FFFFFF</color>
+    <color name="on_screen_muted">#D9FFFFFF</color>
+    <color name="on_screen_faint">#33FFFFFF</color>
+    <color name="on_screen_accent">#FBD111</color>
+    <color name="on_screen_error">#FBD111</color>
+    <color name="field_background">#FFFFFF</color>
+</resources>
