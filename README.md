@@ -1,85 +1,42 @@
-# Food Hunter
+<p align="center">
+  <img src="app/src/main/res/drawable-nodpi/logo_wordmark.webp" alt="Food Hunter logo" width="320">
+</p>
 
-Android app (Java, XML) for finding, sharing and checking in at food spots. ICT602 group project.
+<p align="center"><b>Hunt good food. Spend less. Grow a pet.</b></p>
 
-- Decisions: `docs/decisions.md`
-- Shared contracts: `docs/contracts.md`
-- Plan: `docs/implementation_Plan.md`
-- Tests that were actually run: `docs/test_log.md`
+Food Hunter is an Android app that helps students find affordable food nearby, from about RM7, including the warung, pasar malam and roadside stalls that normal map apps often miss. If a spot is missing, anyone can add it for others to find.
 
-## Build
+<p align="center">
+  <img src="docs/images/main-screen.png" alt="Food Hunter main map screen" width="300">
+</p>
 
-| Tool | Version |
-|---|---|
-| Android Gradle Plugin | 8.10.1 |
-| Gradle | 8.11.1 (wrapper) |
-| JDK | the one bundled with Android Studio |
-| compileSdk / targetSdk / minSdk | 36 / 35 / 24 |
+## What you can do
 
-```text
-gradlew.bat assembleDebug testDebugUnitTest
-```
+- **Find food near you:** open the map to see food spots around you. Yellow pins are spots shared by other users. Purple pins come from Google Maps.
+- **Search and filter:** look for something specific, or filter by price, Halal status and distance.
+- **Let the app decide:** can't choose? Tap **Shake** and shake your phone to get a random spot nearby.
+- **Add a spot:** share a stall you know with its name, price, an optional photo and its location.
+- **Check in and review:** check in when you are at a spot, then leave a review for other hunters.
+- **Save favourites:** keep the places you love in one list.
+- **Share with friends:** show a spot's QR code and let a friend scan it in their own Food Hunter app.
 
-`local.properties` holds secrets such as `GEOAPIFY_API_KEY`. Git ignores it. Never commit the key.
+## Hunt, earn and grow Si Nasi
 
-## Firebase emulators
+Every visit counts. Checking in, adding new spots and writing first reviews earn **Hunter Points**. Climb the weekly, monthly and all-time leaderboards, and rise from **Hunter** to **Pro Hunter** to **Legend**.
 
-They run on your computer, are free and never touch the real project. You need Node.js 20 or newer and Java 21 or newer.
+Along the way, look after **Si Nasi**, your rice-ball pet. Si Nasi grows from Baby Nasi to Hunter Nasi to Legend Nasi as you explore. Don't worry, Si Nasi gets hungry but never dies.
 
-```text
-npx firebase-tools@16.0.1 emulators:start
-```
+## Do I need an account?
 
-The Emulator UI is at http://127.0.0.1:4000. `.firebaserc` points to `demo-food-hunter`, a name that cannot reach a real project.
+No. Anyone can browse the map, search, read reviews, get directions and scan QR codes. Sign in when you want to add spots, review, save favourites, check in, earn points and care for Si Nasi.
 
-To make the app use the emulators, add this line to `local.properties` and rebuild:
+## Good to know
 
-```text
-useFirebaseEmulator=true
-```
+- Prices and Halal status come from users or public map data. When they are not known, the app says so instead of guessing. Food Hunter does not certify Halal status.
+- The app works on Android 7.0 and newer.
 
-It only works in a debug build on the Android emulator. A physical phone always uses the real project. Remove the line to go back.
+## About the project
 
-## Food places
+Food Hunter is a group project for the ICT602 course at UiTM.
 
-Put your Geoapify key in `local.properties` as `GEOAPIFY_API_KEY=...` and rebuild. Without it the map still works, but only shows spots shared by users.
-
-## Firestore index
-
-The map needs one composite index: collection `spots`, `status` ascending, `location` ascending (`firestore.indexes.json`).
-
-## Security rules tests
-
-```text
-cd firestore-tests
-npm ci
-npm test
-```
-
-## Limitations
-
-The project uses the free Firebase Spark plan, so there is no trusted server (no Cloud Functions). The app itself writes points, check-ins and pet rewards, each in one Firestore transaction, and `firestore.rules` checks them.
-
-**What the rules guarantee**
-
-- Points rise only by the exact amount: check-in +10, new spot +20, first review of a spot +5. The snack, petting Si Nasi and QR codes give 0.
-- Every reward has a permanent record in `pointEvents` that nobody can change or delete, so it cannot be claimed twice. Deleting a review or spot and adding it again gives nothing.
-- The 24-hour cooldown, weeks, months and streak days use the server's clock.
-- The leaderboards and the public profile always equal the user's own points. Nobody can write the rewards of another user.
-
-**What they cannot prevent**
-
-- **False locations.** The phone measures the distance, GPS accuracy and age of the position. Someone with a fake GPS app or a modified app can check in without being there. "Checked in nearby" is not proof of a visit.
-- **Invented Geoapify places.** The rules can check how a place ID is written, but not whether the place exists. A modified app could check in at, and review, invented places without a daily limit.
-- **Low-quality content.** A user can add up to 5 rewarded spots in 24 hours. The rules cannot tell whether a spot or review is honest, and a renamed copy of a spot counts as a new one.
-- **Pet stats.** They may be up to one hour of decay too high, which allows for phone clocks that are slightly behind. This never affects points.
-- **Several accounts.** One person can create more than one.
-
-**Notifications**
-
-- **New reviews are only noticed while the app is open.** Sending a push message to another user's closed app needs a trusted server. Instead, the app watches the user's own spots (up to 30) while it is on the screen, and also reports reviews that arrived while it was closed the next time it is opened. There is no automatic FCM message.
-- **FCM is only the transport.** The app saves its token and can receive messages, but nothing sends them automatically. The only sender is a person using the Firebase console. The app contains no server key.
-- **The Si Nasi reminder is not exact.** Android may deliver it later to save battery, and not at all after a force-stop.
-- **No alert near saved spots.** Step 19.7 was not built, so the app has no switch or channel for it and never asks for background location.
-
-A phone with a wrong date or time cannot earn rewards until its clock is corrected. Preventing false locations and invented places needs a trusted server, such as Cloud Functions with App Check, which needs billing.
+Developers can find the build steps, setup and technical notes in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
