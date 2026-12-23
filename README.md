@@ -4,7 +4,7 @@
 
 <p align="center"><b>Hunt good food. Spend less. Grow a pet.</b></p>
 
-Food Hunter is an Android app that helps students find affordable food nearby, from about RM7, including the warung, pasar malam and roadside stalls that normal map apps often miss. If a spot is missing, anyone can add it for others to find.
+Food Hunter is an Android app that helps students find cheap food nearby, including the warung, pasar malam and roadside stalls that normal map apps often miss. If a spot is missing, anyone can add it for others to find.
 
 <p align="center">
   <img src="docs/images/main-screen.png" alt="Food Hunter main map screen" width="300">
@@ -13,7 +13,7 @@ Food Hunter is an Android app that helps students find affordable food nearby, f
 ## What you can do
 
 - **Find food near you:** open the map to see food spots around you. Yellow pins are spots shared by other users. Purple pins come from Google Maps.
-- **Search and filter:** look for something specific, or filter by price, Halal status and distance.
+- **Search and filter:** look for something specific, or filter by food type, rating and distance.
 - **Let the app decide:** can't choose? Tap **Shake** and shake your phone to get a random spot nearby.
 - **Add a spot:** share a stall you know with its name, price, an optional photo and its location.
 - **Check in and review:** check in when you are at a spot, then leave a review for other hunters.
@@ -22,7 +22,7 @@ Food Hunter is an Android app that helps students find affordable food nearby, f
 
 ## Hunt, earn and grow Si Nasi
 
-Every visit counts. Checking in, adding new spots and writing first reviews earn **Hunter Points**. Climb the weekly, monthly and all-time leaderboards, and rise from **Hunter** to **Pro Hunter** to **Legend**.
+Every visit counts. Checking in, adding new spots and writing first reviews earn **Hunter Points**. Complete quests, collect badges, climb the weekly, monthly and all-time leaderboards, and rise from **Hunter** to **Pro Hunter** to **Legend**.
 
 Along the way, look after **Si Nasi**, your rice-ball pet. Si Nasi grows from Baby Nasi to Hunter Nasi to Legend Nasi as you explore. Don't worry, Si Nasi gets hungry but never dies.
 
@@ -32,7 +32,7 @@ No. Anyone can browse the map, search, read reviews, get directions and scan QR 
 
 ## Good to know
 
-- Prices and Halal status come from users or public map data. When they are not known, the app says so instead of guessing. Food Hunter does not certify Halal status.
+- Prices of shared spots come from the users who added them. When a price is not known, the app says so instead of guessing.
 - The app works on Android 7.0 and newer.
 
 ## About the project
